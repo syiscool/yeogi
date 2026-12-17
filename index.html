@@ -9,8 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
   <!-- 여기어때 잘난체 (제목·로고·버튼용) & 여기어때 잘난체 고딕 (본문·딩벳용) -->
-  <link rel="stylesheet" href="https://fontzip.co.kr/webfonts/jalnan-otf.css" />
-  <link rel="stylesheet" href="https://fontzip.co.kr/webfonts/jalnan-gothic.css" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -39,6 +37,11 @@
   <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=7zr550txzm"></script>
 
   <style>
+    @font-face {
+      font-family: 'JalnanGothic';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_231029@1.1/JalnanGothic.woff') format('woff');
+      font-weight: normal; font-style: normal; font-display: swap;
+    }
     @font-face {
       font-family: 'yg-jalnan';
       src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff') format('woff');
@@ -97,7 +100,7 @@
 
   <!-- 상단 네비게이션 -->
   <header class="sticky top-0 z-30 bg-navy/95 backdrop-blur-md text-white border-b border-white/10 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <button type="button" onclick="showHomeView()" class="flex items-center gap-2 text-left group cursor-pointer">
         <span class="w-8 h-8 rounded-xl bg-terracotta flex items-center justify-center text-base shadow-sm group-hover:scale-105 transition">🧭</span>
         <div>
@@ -106,14 +109,14 @@
         </div>
       </button>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button type="button" onclick="openApiModal()" class="nav-btn px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1">
-          🔑 <span class="hidden sm:inline">내 API키 등록</span>
+      <div class="grid grid-cols-3 sm:flex items-stretch gap-1.5 sm:gap-2 w-full sm:w-auto">
+        <button type="button" onclick="openApiModal()" class="nav-btn px-1 sm:px-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1">
+          🔑 <span>내 API키 등록</span>
         </button>
-        <button type="button" onclick="openFamilyModal()" class="nav-btn px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer hidden sm:inline-flex items-center gap-1">
+        <button type="button" onclick="openFamilyModal()" class="nav-btn px-1 sm:px-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1">
           👨‍👩‍👧 가족과 함께쓰기
         </button>
-        <button type="button" onclick="openWizard('international')" class="nav-btn px-3 py-1.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+        <button type="button" onclick="openWizard('international')" class="nav-btn px-1 sm:px-3 min-h-[44px] rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-sm transition cursor-pointer">
           + 새 여행
         </button>
       </div>
@@ -346,12 +349,12 @@
             <span class="w-1.5 h-5 rounded-full bg-terracotta inline-block"></span>
             가족 공유 메모
           </h2>
-          <p class="text-xs text-gray-500 mt-0.5">쇼핑 목록, 예약 메모, 떠오른 아이디어를 태그와 함께 남겨보세요. 공유 링크에 모든 메모·태그가 함께 저장됩니다.</p>
+          <p class="text-xs text-gray-500 mt-0.5">쇼핑 목록, 예약 메모, 떠오른 아이디어를 태그와 함께 남겨보세요. 실시간 공유를 시작하면 가족의 메모와 수정사항이 자동 반영됩니다.</p>
         </div>
         <div class="flex items-center gap-2">
           <span id="family-memo-total-badge" class="px-3 py-1.5 rounded-full bg-white border border-gray-200 text-xs font-bold text-navy shadow-2xs">총 0개</span>
           <button type="button" onclick="shareCurrentTripWithFamily()" class="px-3 py-1.5 rounded-full bg-terracottaLight hover:bg-terracotta hover:text-white text-terracotta text-xs font-bold transition cursor-pointer">
-            🔗 가족에게 최신 상태 공유
+            🔗 가족 초대 링크
           </button>
         </div>
       </div>
@@ -807,6 +810,8 @@
   </div>
 
   <!-- ==================== 5. 가족 전용 AES-256 암호화 링크 모달 ==================== -->
+<div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><h2 class="text-lg font-title">가족 초대 링크</h2><p class="text-sm">이 링크를 받은 사람은 여행을 읽고 수정할 수 있습니다. 가족 단톡방에만 보내세요. AI API 키는 포함되지 않습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full min-h-[44px] bg-terracotta text-white rounded-xl" onclick="copyTextValue(document.getElementById('live-share-url').value,'가족 초대 링크를 복사했습니다!')">링크 복사하기</button><button class="w-full min-h-[44px] bg-white rounded-xl" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
+
   <div id="family-modal" class="hidden fixed inset-0 z-50 bg-navy/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-ivory w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-fade-up">
       <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
@@ -818,6 +823,7 @@
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto text-xs">
+        <p class="rounded-xl bg-sageLight p-3 text-sage">여행을 가족과 함께 수정하려면 가이드북의 [가족과 실시간 공유]를 누르세요. 별도 설정이 필요 없습니다.</p>
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-amber-900 space-y-1.5 leading-relaxed">
           <div class="font-bold">⚠️ 보안 및 요금 주의사항</div>
           <p>• 가족 비밀번호를 아는 사람만 내 API 키를 잠금 해제해 쓸 수 있습니다.</p>
@@ -1274,9 +1280,11 @@
     function upsertTrip(record) {
       const list = getSavedTrips();
       const idx = list.findIndex(t => t.id === record.id);
+      const before = idx >= 0 ? list[idx] : null;
       if (idx >= 0) list[idx] = record;
       else list.unshift(record);
       saveAllTrips(list);
+      liveQueueChange(before, record);
     }
 
     function getCurrentTripRecord() {
@@ -1288,6 +1296,7 @@
     // 2. 홈 화면 & 저장된 여행 관리
     // =========================================================================
     function showHomeView() {
+      liveStop();
       document.getElementById('guide-view').classList.add('hidden');
       document.getElementById('home-view').classList.remove('hidden');
       renderSavedTripsHome();
@@ -1343,6 +1352,9 @@
     }
 
     function deleteSavedTrip(id) {
+      const rooms=liveRead(LIVE_ROOMS),q=liveRead(LIVE_QUEUE);
+      if(rooms[id]&&!confirm('이 기기에서만 여행을 삭제합니다. 가족의 공유방은 유지되며, 아직 공유하지 못한 변경사항은 사라집니다. 계속할까요?'))return;
+      if(liveSession?.id===id)liveStop();delete rooms[id];delete q[id];liveWrite(LIVE_ROOMS,rooms);liveWrite(LIVE_QUEUE,q);
       saveAllTrips(getSavedTrips().filter(t => t.id !== id));
       renderSavedTripsHome();
       showToast('저장된 여행 가이드북을 삭제했습니다.');
@@ -2627,6 +2639,7 @@ ${ratingRule}
     }
 
     function renderGuidebookView() {
+      liveStop();
       document.getElementById('home-view').classList.add('hidden');
       document.getElementById('guide-view').classList.remove('hidden');
       currentDayIndex = 0;
@@ -2663,10 +2676,13 @@ ${ratingRule}
             ${meta.currency ? `<span class="px-3 py-1 rounded-full bg-white/10 text-white/90 font-medium">💱 ${escapeHtml(meta.currency)}</span>` : ''}
             <span id="header-wishlist-badge" class="px-3 py-1 rounded-full bg-terracotta text-white font-bold">★ 찜한 곳 ${wishCount}개</span>
           </div>
+          <div id="live-sync-status" class="text-xs text-amber-200" role="status">내 기기에 저장된 여행</div>
+          <button type="button" onclick="liveRetry()" id="live-retry-btn" class="hidden text-xs underline text-amber-200 min-h-[32px]">다시 연결하기</button>
           <div class="pt-2 flex flex-wrap gap-2">
             <button type="button" onclick="shareCurrentTripWithFamily()" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
-              🔗 가족과 공유 (짧은 링크)
+              🔗 가족과 실시간 공유
             </button>
+            <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-bold">공유 해제</button>
             <button type="button" onclick="showHomeView()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer">
               ← 내 목록
             </button>
@@ -2675,6 +2691,7 @@ ${ratingRule}
       `;
 
       switchGuideTab('timeline');
+      liveStart(currentTripId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -4355,7 +4372,7 @@ ${ratingRule}
       return null;
     }
 
-    async function shareCurrentTripWithFamily() {
+    async function shareCurrentTripSnapshotLegacy() {
       const rec = getCurrentTripRecord();
       if (!rec) return;
       showToast('⏳ 짧은 공유 링크를 생성하고 있습니다...');
@@ -4409,6 +4426,271 @@ ${ratingRule}
       }
     }
 
+    // Family live sync: public Firebase web configuration (not an AI or administrator secret).
+    const LIVE_CONFIG = 'yogi_live_config_v1', LIVE_ROOMS = 'yogi_live_rooms_v1', LIVE_QUEUE = 'yogi_live_queue_v1';
+    const LIVE_PUBLIC = Object.freeze({apiKey:'AIzaSyCcqHpVJNeDNXeu703y4AyauDwMCihBfq0',authDomain:'tripguidemaker.firebaseapp.com',projectId:'tripguidemaker',databaseURL:'https://tripguidemaker-default-rtdb.firebaseio.com',storageBucket:'tripguidemaker.firebasestorage.app',messagingSenderId:'187235537527',appId:'1:187235537527:web:4992adefe5cdedf2db6c72'});
+    const liveClients = new Map(), liveBusy = new Set();
+    let liveSession=null, liveStarting=false, liveRetryAt=0, liveHiddenAt=0, liveSharing=false;
+    const LIVE_LIMIT=80, LIVE_LEASE_MS=90000, LIVE_HEARTBEAT=30000, LIVE_IDLE_MS=300000;
+    const liveDelay=()=>35000+Math.floor(Math.random()*35000);
+    let liveUnsubscribe = null, liveConnectionUnsubscribe=null, liveActiveId = null, liveRefreshPending = false, liveEpoch = 0;
+    const liveRead = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
+    const liveWrite = (k,v) => localStorage.setItem(k,JSON.stringify(v));
+    const liveRandom = n => bytesToBase64Url(crypto.getRandomValues(new Uint8Array(n)));
+    const liveEqual = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+    function liveStatus(s) { const el = document.getElementById('live-sync-status'); if (el) el.textContent = s; const b=document.getElementById('live-retry-btn'); if(b)b.classList.toggle('hidden', !/대기|실패|오류|중단/.test(s)); }
+    function liveValidConfig(c) {
+      if (!c || typeof c.apiKey !== 'string' || !c.apiKey.trim() || typeof c.projectId !== 'string' || !/^[a-z0-9-]+$/.test(c.projectId)) throw Error('Firebase 설정을 확인해 주세요.');
+      const u = new URL(c.databaseURL);
+      if (u.protocol !== 'https:' || u.username || u.password || u.port || u.search || u.hash || u.pathname !== '/' || !/^[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/.test(u.hostname)) throw Error('Firebase 데이터베이스 주소를 확인해 주세요.');
+      return {apiKey:c.apiKey.trim(),projectId:c.projectId,databaseURL:u.origin};
+    }
+    // Kept as compatibility entry points; ordinary users never configure Firebase.
+    function openLiveSettings(){showToast('가이드북에서 가족과 실시간 공유를 누르면 자동 연결됩니다.');}
+    function saveLiveSettings(){openLiveSettings();}
+    async function liveClient(c) {
+      c=liveValidConfig(c); const k=JSON.stringify(c);
+      if(!liveClients.has(k)) {
+        const promise=(async()=>{
+          const [a,b,d]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js')]);
+          const app=a.initializeApp(c,'yogi-live-'+c.projectId+'-'+c.databaseURL.replace(/[^a-z0-9]/gi,'')); const auth=b.getAuth(app);
+          await auth.authStateReady(); if(!auth.currentUser) await b.signInAnonymously(auth);
+          const db=d.getDatabase(app); d.goOffline(db); return {auth,db,d};
+        })(); liveClients.set(k,promise); promise.catch(()=>liveClients.delete(k));
+      } return liveClients.get(k);
+    }
+    async function liveCrypt(room,record) {
+      const key=await crypto.subtle.importKey('raw',base64UrlToBytes(room.secret),'AES-GCM',false,['encrypt']);
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      let plain=new TextEncoder().encode(JSON.stringify(record));
+      // Self-describing gzip magic bytes; old JSON payloads remain readable. No rule schema change for legacy rooms.
+      if(room.v===2&&typeof CompressionStream==='function'){
+        const zipped=new Uint8Array(await new Response(new Blob([plain]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+        if(zipped.length<plain.length)plain=zipped;
+      }
+      const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+      return {iv:bytesToBase64Url(iv),cipher:bytesToBase64Url(new Uint8Array(cipher))};
+    }
+    async function liveDecrypt(room,p) {
+      if(!p || typeof p.iv!=='string' || typeof p.cipher!=='string') throw Error('공유 데이터를 찾을 수 없습니다.');
+      const key=await crypto.subtle.importKey('raw',base64UrlToBytes(room.secret),'AES-GCM',false,['decrypt']);
+      let plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:base64UrlToBytes(p.iv)},key,base64UrlToBytes(p.cipher)));
+      if(plain[0]===31&&plain[1]===139){if(typeof DecompressionStream!=='function')throw Error('브라우저를 최신 버전으로 업데이트해 주세요.');plain=new Uint8Array(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());}
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+    const liveSafeField=k=>/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(k)&&!['constructor','prototype'].includes(k);
+    async function liveInvite(room){return bytesToBase64Url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('yogi-invite-v2:'+room.secret))));}
+    async function liveEncodeFields(room,record){const out={};for(const [k,v] of Object.entries(record))if(liveSafeField(k))out[k]=await liveCrypt(room,{present:true,value:v});return out;}
+    async function liveDecodeFields(room,fields){const out={};for(const [k,p] of Object.entries(fields||{}))if(liveSafeField(k)){const x=await liveDecrypt(room,p);if(x.present)out[k]=x.value;}if(!out.id||!out.data)throw Error('여행 데이터 오류');return out;}
+    function livePath(room){return (room.v===2?'yogiRoomsV2/':'yogiRooms/')+room.room;}
+    // Three-way merge: independent object properties / ID-based list items / set entries survive concurrent changes.
+    function liveMerge(base,local,remote) {
+      if(liveEqual(base,local)) return remote;
+      if(liveEqual(base,remote) || liveEqual(local,remote)) return local;
+      if(Array.isArray(base)&&Array.isArray(local)&&Array.isArray(remote)) {
+        if([...base,...local,...remote].every(x=>typeof x==='string')) return [...new Set([...remote.filter(x=>!base.includes(x)||local.includes(x)),...local.filter(x=>!base.includes(x))])];
+        if([...base,...local,...remote].every(x=>x&&typeof x.id==='string')) {
+          const ids=[...new Set([...local,...remote].map(x=>x.id))];
+          return ids.map(id=>liveMerge(base.find(x=>x.id===id),local.find(x=>x.id===id),remote.find(x=>x.id===id))).filter(x=>x!==undefined);
+        }
+      }
+      if([base,local,remote].every(x=>x && typeof x==='object' && !Array.isArray(x))) {
+        const out={}; for(const k of new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)])) {
+          if(['__proto__','constructor','prototype'].includes(k)) continue;
+          const v=liveMerge(base[k],local[k],remote[k]); if(v!==undefined) out[k]=v;
+        } return out;
+      }
+      return local; // simultaneous edit of the same value: latest successful save wins
+    }
+    function liveQueueChange(before,after) {
+      if(!before || liveEqual(before,after) || !liveRead(LIVE_ROOMS)[after.id]) return;
+      const q=liveRead(LIVE_QUEUE), room=liveRead(LIVE_ROOMS)[after.id];
+      const changes=q[after.id] ||= [];
+      if(room.v===2){
+        // Queue only modified sections. Coalesce offline edits, never mutate the in-flight entry.
+        const b={},a={};for(const k of new Set([...Object.keys(before),...Object.keys(after)]))if(liveSafeField(k)&&!liveEqual(before[k],after[k])){if(before[k]!==undefined)b[k]=before[k];if(after[k]!==undefined)a[k]=after[k];}
+        if(!Object.keys(b).length&&!Object.keys(a).length)return;
+        const last=changes[changes.length-1];
+        if(last&&(!liveBusy.has(after.id)||changes.length>1)){
+          for(const k of new Set([...Object.keys(b),...Object.keys(a)])){
+            if(!Object.hasOwn(last.before,k)&&!Object.hasOwn(last.after,k)&&Object.hasOwn(b,k))last.before[k]=b[k];
+            if(Object.hasOwn(a,k))last.after[k]=a[k];else delete last.after[k];
+          }
+        }else changes.push({before:b,after:a});
+      }else changes.push({before,after});
+      try{liveWrite(LIVE_QUEUE,q);}catch(e){showToast('기기 저장 공간 부족: 변경사항 공유 대기열을 저장하지 못했습니다.',true);return;}
+      if(liveSession?.id===after.id)liveFlush(after.id);
+    }
+    function liveStoreRemote(r) {
+      const list=getSavedTrips(), i=list.findIndex(t=>t.id===r.id);
+      if(i>=0)list[i]=r; else list.unshift(r); saveAllTrips(list);
+      if(currentTripId===r.id) {currentTripData=r.data; liveRefreshPending=true; liveRefresh();}
+      else if(!document.getElementById('home-view').classList.contains('hidden')) renderSavedTripsHome();
+    }
+    function liveRefresh() {
+      if(!liveRefreshPending || document.getElementById('guide-view').classList.contains('hidden')) return;
+      const active=document.activeElement;
+      if(editingMemoId || isBookingFormOpen || editingBookingId || editingExpenseId || editingMemberId || (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
+      liveRefreshPending=false; updateHeaderWishlistBadge();
+      const panel=[...document.querySelectorAll('.guide-tab-panel')].find(p=>!p.classList.contains('hidden'));
+      if(panel) switchGuideTab(panel.id.replace('tab-panel-',''));
+    }
+    async function liveRequest(config,client,path,method='GET',body,etag) {
+      const token=await client.auth.currentUser.getIdToken();
+      const url=config.databaseURL+'/'+path+'.json?auth='+encodeURIComponent(token);
+      const headers=method==='GET'?{'X-Firebase-ETag':'true'}:{'Content-Type':'application/json'};
+      if(etag)headers['if-match']=etag;
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+      try{return await fetch(url,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:controller.signal});}finally{clearTimeout(timer);}
+    }
+    async function liveRest(room,client,method='GET',body,etag,suffix='') {return liveRequest(room.config,client,livePath(room)+suffix,method,body,etag);}
+    async function liveGet(room,client,suffix='') {const r=await liveRest(room,client,'GET',undefined,undefined,suffix);if(!r.ok)throw Error('읽기 실패 ('+r.status+')');return {value:await r.json(),etag:r.headers.get('etag')};}
+    // Fixed 80 lease slots. REST admission before opening a persistent listener; abandoned leases expire.
+    async function liveAcquire(room,client){
+      const config=room.config, uid=client.auth.currentUser.uid, token=liveRandom(18);
+      const all=await liveRequest(config,client,'yogiSlots');if(!all.ok)throw Error('공유 연결 규칙을 확인해 주세요 ('+all.status+')');
+      const slots=await all.json()||{}, start=Math.floor(Math.random()*LIVE_LIMIT);
+      for(let i=0;i<LIVE_LIMIT;i++){
+        const n=(start+i)%LIVE_LIMIT, path='yogiSlots/'+n;
+        if(slots[n]?.expires>Date.now())continue;
+        const get=await liveRequest(config,client,path);if(!get.ok)continue;
+        const old=await get.json(),etag=get.headers.get('etag');if(!etag||old?.expires>Date.now())continue;
+        const expires=Date.now()+LIVE_LEASE_MS;
+        const put=await liveRequest(config,client,path,'PUT',{uid,token,expires},etag);
+        if(put.ok)return {config,client,path,uid,token,expires};
+      }return null;
+    }
+    async function liveRelease(lease){if(!lease)return;try{const {config,client,path,token}=lease;const r=await liveRequest(config,client,path);if(!r.ok)return;const v=await r.json(),etag=r.headers.get('etag');if(v?.token===token&&etag)await liveRequest(config,client,path,'PUT',null,etag);}catch{}}
+    async function liveRenew(session){
+      if(session.renewing)return;session.renewing=true;
+      try{const l=session.lease,{config,client,path,token,uid}=l;const r=await liveRequest(config,client,path);if(!r.ok)throw Error();const v=await r.json(),etag=r.headers.get('etag');if(v?.token!==token||!etag||liveSession!==session)throw Error();const expires=Date.now()+LIVE_LEASE_MS;const p=await liveRequest(config,client,path,'PUT',{uid,token,expires},etag);if(!p.ok)throw Error();l.expires=expires;}
+      catch{if(liveSession===session){liveStop();liveRetryAt=Date.now()+liveDelay();liveStatus('⚠️ 공유 연결 대기 · 내 기기에 저장 중');}}
+      finally{session.renewing=false;}
+    }
+    async function liveFlush(id) {
+      const session=liveSession;if(!session||session.id!==id||session.lease.expires<=Date.now()||liveBusy.has(id))return;
+      const {room,client}=session;liveBusy.add(id);let failed=false;
+      try {
+        while(liveSession===session&&(liveRead(LIVE_QUEUE)[id]||[]).length) {
+          const change=liveRead(LIVE_QUEUE)[id][0];let merged=change.after;
+          liveStatus('☁️ 변경사항 공유 중…');
+          if(room.v===2){
+            merged={...change.after};
+            for(const k of new Set([...Object.keys(change.before),...Object.keys(change.after)])){
+              if(!liveSafeField(k)||liveEqual(change.before[k],change.after[k]))continue;
+              let committed=false;
+              for(let attempt=0;attempt<6;attempt++){
+                if(liveSession!==session||session.lease.expires<=Date.now())throw Error('연결 중단');
+                const suffix='/fields/'+k,{value,etag}=await liveGet(room,client,suffix);if(!etag)throw Error('동시 수정 확인 실패');
+                const old=value?await liveDecrypt(room,value):{present:false};const v=liveMerge(change.before[k],change.after[k],old.present?old.value:undefined);
+                const p=await liveRest(room,client,'PUT',await liveCrypt(room,v===undefined?{present:false}:{present:true,value:v}),etag);
+                if(p.status===412)continue;if(!p.ok)throw Error('저장 실패 ('+p.status+')');
+                if(v===undefined)delete merged[k];else merged[k]=v;committed=true;break;
+              }if(!committed)throw Error('동시 수정 재시도 필요');
+            }
+          }else{
+            let committed=false;
+            for(let attempt=0;attempt<6;attempt++){
+              if(liveSession!==session||session.lease.expires<=Date.now())throw Error('연결 중단');
+              const {value,etag}=await liveGet(room,client);if(!etag)throw Error('동시 수정 확인 실패');
+              const remote=await liveDecrypt(room,value);if(remote.id!==id)throw Error('여행 ID 오류');
+              merged=liveMerge(change.before,change.after,remote);
+              const p=await liveRest(room,client,'PUT',await liveCrypt(room,merged),etag);if(p.status===412)continue;if(!p.ok)throw Error('저장 실패');committed=true;break;
+            }if(!committed)throw Error('동시 수정 재시도 필요');
+          }
+          const q=liveRead(LIVE_QUEUE);if(q[id]?.length){q[id].shift();liveWrite(LIVE_QUEUE,q);}
+          const local=getSavedTrips().find(t=>t.id===id);if(local&&liveSession===session)liveStoreRemote(liveMerge(change.after,local,merged));
+        }
+      }catch(e){failed=true;if(liveSession===session)liveStatus('⚠️ 공유 대기 · 수정사항은 내 기기에 저장됨');}
+      finally{liveBusy.delete(id);if(!failed&&liveSession===session)liveStatus(session.connected?'● 가족과 실시간 공유 중':'⚠️ 공유 연결 대기 · 내 기기에 저장 중');}
+    }
+    function liveStop(){liveEpoch++;if(liveUnsubscribe)liveUnsubscribe();if(liveConnectionUnsubscribe)liveConnectionUnsubscribe();liveConnectionUnsubscribe=null;liveUnsubscribe=null;const session=liveSession;liveSession=null;liveActiveId=null;liveRefreshPending=false;if(session){session.client.d.goOffline(session.client.db);void liveRelease(session.lease);}}
+    function liveIsViewing(id){return currentTripId===id&&!document.getElementById('guide-view').classList.contains('hidden');}
+    async function liveStart(id) {
+      if(liveStarting||!liveIsViewing(id)||document.hidden||!liveRead(LIVE_ROOMS)[id])return;
+      if(liveSession?.id===id)return;
+      liveStop();const epoch=liveEpoch,room=liveRead(LIVE_ROOMS)[id];liveStarting=true;liveActiveId=id;liveStatus('☁️ 가족 공유 연결 중…');let lease=null;
+      try {
+        const client=await liveClient(room.config);if(epoch!==liveEpoch)return;
+        lease=await liveAcquire(room,client);if(epoch!==liveEpoch||!liveIsViewing(id)||document.hidden){void liveRelease(lease);return;}
+        if(!lease){liveRetryAt=Date.now()+liveDelay();liveStatus('⏳ 공유 이용자가 많아요 · 내 기기에 저장하며 연결 대기');return;}
+        const session={id,room,client,lease,lastRenew:Date.now(),connected:false};liveSession=session;client.d.goOnline(client.db);
+        liveConnectionUnsubscribe=client.d.onValue(client.d.ref(client.db,'.info/connected'),snap=>{if(liveSession===session){session.connected=snap.val()===true;if(!session.connected)liveStatus('⚠️ 공유 연결 대기 · 내 기기에 저장 중');}});
+        let revision=0;
+        liveUnsubscribe=client.d.onValue(client.d.ref(client.db,livePath(room)+(room.v===2?'/fields':'')),async snap=>{
+          const rev=++revision;try{
+            let r=room.v===2?await liveDecodeFields(room,snap.val()):await liveDecrypt(room,snap.val());
+            if(liveSession!==session||rev!==revision||r.id!==id)return;
+            for(const c of liveRead(LIVE_QUEUE)[id]||[])r=liveMerge(c.before,c.after,r);
+            if(!liveEqual(r,getSavedTrips().find(t=>t.id===id)))liveStoreRemote(r);
+            liveStatus((liveRead(LIVE_QUEUE)[id]||[]).length?'☁️ 변경사항 공유 중…':session.connected?'● 가족과 실시간 공유 중':'⚠️ 공유 연결 대기 · 내 기기에 저장 중');
+          }catch{if(liveSession===session)liveStatus('⚠️ 공유 데이터 읽기 오류');}
+        },()=>{if(liveSession===session){liveStop();liveRetryAt=Date.now()+liveDelay();liveStatus('⚠️ 공유 연결 오류 · 다시 연결 대기');}});
+        if((liveRead(LIVE_QUEUE)[id]||[]).length)liveFlush(id);
+      }catch(e){if(lease)void liveRelease(lease);if(epoch===liveEpoch){liveStop();liveRetryAt=Date.now()+liveDelay();liveStatus('⚠️ 공유 연결 실패 · 인터넷 또는 보안 규칙 확인');}}
+      finally{liveStarting=false;}
+    }
+    function liveRetry(){liveRetryAt=0;if(currentTripId)liveStart(currentTripId);}
+    async function shareCurrentTripWithFamily() {
+      if(liveSharing)return;const rec=getCurrentTripRecord();if(!rec)return;liveSharing=true;
+      let room=liveRead(LIVE_ROOMS)[rec.id];
+      try {
+        if(!room) {
+          const config=liveValidConfig(LIVE_PUBLIC),client=await liveClient(config);
+          room={v:2,config,room:liveRandom(24),secret:liveRandom(32)};
+          const invite=await liveInvite(room),uid=client.auth.currentUser.uid;
+          const initial=await liveRest(room,client,'PUT',{owner:uid,invite,members:{[uid]:invite},fields:await liveEncodeFields(room,rec)},'null_etag');
+          if(!initial.ok)throw Error('Firebase 저장 실패: '+initial.status);
+          const rooms=liveRead(LIVE_ROOMS);rooms[rec.id]=room;liveWrite(LIVE_ROOMS,rooms);
+          const latest=getSavedTrips().find(t=>t.id===rec.id);if(latest)liveQueueChange(rec,latest);
+          if(liveIsViewing(rec.id)){document.getElementById('live-leave-btn')?.classList.remove('hidden');liveStart(rec.id);}
+        }
+        const linkRoom=room.v===2?{v:2,room:room.room,secret:room.secret}:room;
+        const url=location.href.split('#')[0]+'#live='+bytesToBase64Url(new TextEncoder().encode(JSON.stringify(linkRoom)));
+        document.getElementById('live-share-url').value=url;document.getElementById('live-share-dialog').classList.remove('hidden');
+      }catch(e){showToast('실시간 공유를 시작하지 못했습니다. '+e.message,true);}finally{liveSharing=false;}
+    }
+    async function liveLeave(){
+      if(liveSharing)return;const rec=getCurrentTripRecord(),room=rec&&liveRead(LIVE_ROOMS)[rec.id];if(!room)return;
+      liveSharing=true;
+      try{
+        let removeServer=false;
+        if(room.v===2){
+          let client=null,owner=null;try{client=await liveClient(room.config);owner=(await liveGet(room,client,'/owner')).value;}catch{}
+          if(client&&owner===client.auth.currentUser.uid)removeServer=confirm('모든 가족의 실시간 공유방을 서버에서 삭제할까요? 가족의 기기에 이미 저장된 여행은 삭제되지 않습니다. 취소하면 이 기기에서만 공유를 해제할 수 있습니다.');
+          if(removeServer){liveStop();const res=await liveRest(room,client,'PUT',null);if(!res.ok)throw Error('서버 삭제 실패 ('+res.status+')');}
+        }
+        if(!removeServer&&!confirm('이 기기에서만 실시간 공유를 해제할까요? 여행 내용은 유지됩니다. 아직 전송하지 않은 변경은 내 기기에만 남습니다.'))return;
+        if(liveSession?.id===rec.id)liveStop();const rooms=liveRead(LIVE_ROOMS),q=liveRead(LIVE_QUEUE);delete rooms[rec.id];delete q[rec.id];liveWrite(LIVE_ROOMS,rooms);liveWrite(LIVE_QUEUE,q);
+        if(liveIsViewing(rec.id)){document.getElementById('live-leave-btn')?.classList.add('hidden');liveStatus('내 기기에 저장된 여행');}
+        showToast(removeServer?'공유방을 삭제했습니다.':'이 기기의 공유를 해제했습니다.');
+      }catch(e){showToast('공유 해제 실패: '+e.message,true);}finally{liveSharing=false;}
+    }
+    async function liveJoin(encoded) {
+      try {
+        const raw=JSON.parse(new TextDecoder().decode(base64UrlToBytes(encoded)));
+        if(!/^[A-Za-z0-9_-]{32}$/.test(raw.room)||!/^[A-Za-z0-9_-]{43}$/.test(raw.secret))throw Error('잘못된 링크');
+        const room={v:raw.v===2?2:1,config:liveValidConfig(raw.v===2?LIVE_PUBLIC:raw.config),room:raw.room,secret:raw.secret};
+        const client=await liveClient(room.config);let r;
+        if(room.v===2){const uid=client.auth.currentUser.uid,invite=await liveInvite(room);const join=await liveRest(room,client,'PUT',invite,undefined,'/members/'+uid);if(!join.ok)throw Error('초대 권한 확인 실패 ('+join.status+')');r=await liveDecodeFields(room,(await liveGet(room,client,'/fields')).value);}
+        else{r=await liveDecrypt(room,(await liveGet(room,client)).value);if(!r.id||!r.data)throw Error('여행 데이터 오류');}
+        const rooms=liveRead(LIVE_ROOMS);if(rooms[r.id]&&rooms[r.id].room!==room.room)throw Error('이미 다른 공유방에 연결된 여행입니다.');
+        rooms[r.id]=room;liveWrite(LIVE_ROOMS,rooms);if(!(liveRead(LIVE_QUEUE)[r.id]||[]).length)liveStoreRemote(r);
+        openSavedTrip(r.id);history.replaceState(null,'',location.href.split('#')[0]);showToast('가족 여행을 내 기기에 저장했습니다!');
+      }catch(e){showToast('공유 여행 연결 실패: '+e.message,true);}
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){liveHiddenAt=Date.now();}else{if(liveSession&&(Date.now()-liveHiddenAt>=LIVE_IDLE_MS||liveSession.lease.expires<=Date.now()))liveStop();liveHiddenAt=0;liveRetryAt=0;liveRetry();}});
+    window.addEventListener('pagehide',()=>liveStop());
+    window.addEventListener('pageshow',()=>{if(!document.hidden)liveRetry();});
+    window.addEventListener('online',()=>liveRetry());
+    setInterval(()=>{
+      const now=Date.now(),session=liveSession;
+      if(document.hidden&&liveHiddenAt&&now-liveHiddenAt>=LIVE_IDLE_MS){if(session){liveStop();liveStatus('공유 연결 중단 · 화면을 열면 다시 연결');}return;}
+      if(session){if(session.lease.expires<=now){liveStop();liveRetryAt=now+liveDelay();liveStatus('⏳ 공유 연결 대기 · 내 기기에 저장');return;}if(now-session.lastRenew>=LIVE_HEARTBEAT){session.lastRenew=now;void liveRenew(session);}if((liveRead(LIVE_QUEUE)[session.id]||[]).length)liveFlush(session.id);}
+      else if(!document.hidden&&now>=liveRetryAt&&currentTripId&&liveIsViewing(currentTripId)&&liveRead(LIVE_ROOMS)[currentTripId])liveStart(currentTripId);
+      liveRefresh();
+    },4000);
+
     // =========================================================================
     // 10. 초기 로드
     // =========================================================================
@@ -4417,7 +4699,9 @@ ${ratingRule}
       updateGuestSummary();
 
       const hash = window.location.hash || '';
-      if (hash.startsWith('#family=')) {
+      if (hash.startsWith('#live=')) {
+        await liveJoin(hash.slice(6));
+      } else if (hash.startsWith('#family=')) {
         pendingEncryptedHash = hash.slice('#family='.length);
         document.getElementById('family-unlock-modal').classList.remove('hidden');
       } else if (hash.startsWith('#t=')) {
