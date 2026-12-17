@@ -968,6 +968,42 @@
     let naverMapOverlays = [];
     let lastMapBounds = null;
     let pendingEncryptedHash = null;
+
+    // 번역기 & 큰 글씨 모달 음성 상태
+    let lastTranslatorResult = { ko: '', local: '', pron: '', langCode: 'en-US', langLabel: '현지어' };
+    let bigModalSpeechState = { text: '', langCode: 'en-US' };
+
+    // 가족 공유 메모 기본 태그 및 상태
+    const DEFAULT_MEMO_TAGS = [
+      { id: 'tag_dad', emoji: '👨', label: '아빠' },
+      { id: 'tag_mom', emoji: '👩', label: '엄마' },
+      { id: 'tag_snack', emoji: '🍪', label: '간식' },
+      { id: 'tag_meal', emoji: '🍽️', label: '식사' },
+      { id: 'tag_pack', emoji: '🎒', label: '준비물' },
+      { id: 'tag_shop', emoji: '🛍️', label: '쇼핑' }
+    ];
+    const MEMO_EMOJI_PRESETS = ['👨', '👩', '👶', '👴', '🍽️', '☕', '🍵', '🍺', '🛍️', '🎒', '✈️', '🏨', '🚆', '🎁', '💊', '📸', '⭐', '❤️', '🔥', '💡'];
+    let selectedMemoTagIds = [];
+    let memoFilterTagId = 'ALL';
+    let editingMemoId = null;
+    let isMemoTagDeleteMode = false;
+
+    // 예약 현황 & 1/N 정산 UI 상태
+    let isBookingFormOpen = false;
+    let editingBookingId = null;
+    let editingExpenseId = null;
+    let editingMemberId = null;
+    let selectedExpenseParticipants = [];
+
+    const BOOKING_CATEGORY_META = {
+      flight: { label: '항공', icon: '✈️', badgeClass: 'bg-sky-100 text-sky-800' },
+      hotel: { label: '숙소', icon: '🏨', badgeClass: 'bg-emerald-100 text-emerald-800' },
+      rental: { label: '렌터카', icon: '🚗', badgeClass: 'bg-amber-100 text-amber-800' },
+      activity: { label: '액티비티·티켓', icon: '🎢', badgeClass: 'bg-rose-100 text-rose-800' },
+      transport: { label: '열차·패스', icon: '🚆', badgeClass: 'bg-indigo-100 text-indigo-800' },
+      food: { label: '식당·바', icon: '🍽️', badgeClass: 'bg-orange-100 text-orange-800' },
+      etc: { label: '기타 예약', icon: '📌', badgeClass: 'bg-gray-100 text-gray-700' }
+    };
     function clearNaverMapOverlays() {
       naverMapOverlays.forEach(ov => { try { ov.setMap(null); } catch (e) {} });
       naverMapOverlays = [];
