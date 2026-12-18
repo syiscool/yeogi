@@ -143,7 +143,7 @@ body button.nav-btn{font-size:14px;padding-inline:2px;flex-wrap:wrap;align-conte
 #wizard-modal p{font-size:14px;color:#516174}
 #wiz-legacy{color:#a54214}
 @media(max-width:520px){#wizard-modal div:has(>#wiz-prev-btn){padding:8px;gap:3px}#wizard-modal div:has(>#wiz-prev-btn) button{padding:8px;font-size:14px}#wiz-step-3 .flex{flex-wrap:wrap}}
-</style></head>
+</style><style>#updateProgress::backdrop{background:rgba(13,27,46,.68)}#updateProgress>div:not([hidden]){color:#356653;font-weight:bold}</style><style>#updateProgress h2{background:#192c45;color:white;margin:-24px -24px 20px;padding:22px 12px;border-bottom:4px solid #ce4b10}#updateProgress p{line-height:1.65;word-break:keep-all}#updateProgress button{font-size:16px;min-height:48px}</style></head>
 <body class="min-h-screen flex flex-col">
 
   <!-- 상단 네비게이션 -->
@@ -1443,12 +1443,52 @@ function hydrate(r){
  const m=r.data.tripMeta||{},p=r.data.planInput?editClone(r.data.planInput):{},bs=r.bookings||[];
  W('name').value=m.title||'';
  if(!r.data.planInput){
- W('legacy').textContent='이전 여행입니다. 여행지를 입력하고 날짜와 예약 정보를 확인해 주세요. 원래 입력값이 없는 항목은 비어 있거나 기본값입니다.';
  const a=(m.dateRange||'').match(/(20\d\d)[.\/-]\s*(\d{1,2})[.\/-]\s*(\d{1,2})/);
  if(a){const d=Date.UTC(+a[1],a[2]-1,+a[3]);p.startDate=new Date(d).toISOString().slice(0,10);p.endDate=new Date(d+86400000*(r.data.timelineDays.length-1)).toISOString().slice(0,10)}
  p.guests={adult:+m.travelers?.match(/성인\s*(\d+)/)?.[1]||2,child:+m.travelers?.match(/아동\s*(\d+)/)?.[1]||0,infant:+m.travelers?.match(/영유아\s*(\d+)/)?.[1]||0};
  p.hotels=bs.filter(b=>b.category==='hotel').map(b=>({name:b.title,bookingCode:b.bookingCode,bookingUrl:b.url,checkIn:b.datetime?.match(/\d{4}-\d\d-\d\d/g)?.[0],checkOut:b.datetime?.match(/\d{4}-\d\d-\d\d/g)?.[1],breakfast:b.detail?.includes('조식 포함'),dinner:b.detail?.includes('석식 포함')}));
  const f=bs.find(b=>b.category==='flight');if(f){p.air=1;p.flightCode=f.bookingCode;p.flightUrl=f.url;p.out=[{text:f.detail?.split('\n')[0]||''}];p.in=[{text:f.detail?.split('\n')[1]||''}]}
+ // Older guides lack the wizard payload. Work only on this edit draft.
+ for(const key of Object.keys(inputsMap)){
+   const value=[m,r.data,r].map(source=>source[key]).find(v=>typeof v==='string'&&v.trim());
+   if(value)p[key]=value;
+ }
+ const first=r.data.timelineDays?.[0],event=first?.events?.[0];
+ const cleanPlace=value=>String(value||'').replace(/^[^가-힣a-zA-Z0-9一-龥ぁ-んァ-ン]+/u,'').trim();
+ const flightDest=f?.title?.match(/^(.+?)\s+왕복 항공편$/)?.[1];
+ const candidate=cleanPlace(m.title)
+   .replace(/(?:\d+박\s*\d+일|\d+일간|\d+년\s*\d+월)/g,' ')
+   .replace(/여유롭고|포근한|즐거운|행복한|특별한|신나는|여유로운|따뜻한|우리 가족|온 가족|아이와 함께|부모님과 함께|가족|힐링|완전|정복|렌터카|자유여행|여행|가이드북|일정|나들이|투어|맛집|탐방|호캉스|코스|휴가/g,' ')
+   .replace(/[^가-힣a-zA-Z0-9一-龥ぁ-んァ-ン]+/gu,' ').trim();
+ const inferred=[];
+ if(!p.destination){
+   const dest=flightDest||candidate;
+   if(dest&&dest.length<60){p.destination=dest;inferred.push('여행지')}
+ }
+ if(!p.origin){
+   const route=event?.transit?.route||'';
+   const from=cleanPlace([event?.title,event?.desc].map(x=>String(x||'').match(/^(.{1,28}?)(?:에서|부터|\s+)\s*출발/)?.[1]).find(Boolean)
+     || (/[→➜]|->/.test(route)?route.split(/→|➜|->/)[0]:'')
+     || (/출발/.test(first?.mapStops?.[0]?.note||'')?first.mapStops[0].name:''));
+   if(from&&from.length<=30&&!/^(출발지|숙소|호텔|집|여행|아침|오전|오후)$/.test(from)){p.origin=from;inferred.push('출발지')}
+ }
+ const car=bs.find(b=>b.category==='rental');
+ if(car){
+   const times=car.datetime?.match(/\d{4}-\d\d-\d\d[ T]\d\d:\d\d/g)||[];
+   p.transports=['렌터카'];p.rent=1;
+   p.rentalCode=car.bookingCode||p.rentalCode;p.rentalUrl=car.url||p.rentalUrl;
+   p.rentalNote=car.detail||p.rentalNote;
+   p.rentalPickup=times[0]?.replace(' ','T')||p.rentalPickup;
+   p.rentalReturn=times[1]?.replace(' ','T')||p.rentalReturn;
+ }
+ if(f){
+   const lines=(f.detail||'').split('\n').filter(Boolean);
+   const inbound=x=>/^\[?(오는\s*편|귀국|복귀)/.test(x);
+   const segment=x=>x?[{text:x.replace(/^\[?(가는\s*편|오는\s*편)\]?\s*[:：]?\s*/,'')}]:[];
+   p.out=segment(lines.find(x=>!inbound(x)));
+   p.in=segment(lines.find(inbound)||lines.filter(x=>!inbound(x))[1]);
+ }
+ W('legacy').textContent='기존 가이드북에서 정보를 불러왔습니다. '+(inferred.length?inferred.join('·')+'는 추정한 값이니 확인해 주세요. ':'')+'기록이 없는 항목은 비어 있거나 기본값입니다.';
  }
  for(const [k,id] of Object.entries(inputsMap))W(id).value=p[k]||'';
  guestCounts=p.guests||guestCounts;updateGuestSummary();onTripDateChanged();
@@ -1996,6 +2036,7 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
     function updateLoadingStatus(msg) {
       const el = document.getElementById('wiz-loading-status');
       if (el) el.textContent = msg;
+const progress=document.querySelector('#updateProgress [role=status]');if(progress&&!progress.nextElementSibling.hidden)progress.textContent=msg;
     }
 
     function repairJsonString(str) {
@@ -2532,23 +2573,87 @@ ${ratingRule}
         categories: { food: places.slice(0, 3), cafe: places.slice(3, 5), bar: [], shopping: [], nature: places.slice(5, 7), activity: [], indoor: [] }
       }];
     }
+async function wizardQuestion(title,message,choices){
+ const ui=wizardProgress();
+ try{return await ui.ask(title,message,choices)}finally{ui.close()}
+}
 
+    function wizardProgress(){
+      const box=document.createElement('dialog');
+      box.id='updateProgress';
+      box.style.cssText='margin:auto;width:min(92vw,410px);max-height:90dvh;overflow:auto;border-radius:20px;padding:24px;color:#192c45;text-align:center';
+      box.innerHTML='<h2 style="font-size:20px"></h2><p role="status" style="margin:14px 0;font-size:16px;overflow-wrap:anywhere"></p><div></div><section style="display:grid;gap:10px"></section>';
+box.setAttribute('aria-labelledby','updateTitle');box.firstElementChild.id='updateTitle';
+      document.body.append(box);box.showModal();
+      const [heading,desc,clock,buttons]=box.children;
+      const start=Date.now();
+      const timer=setInterval(()=>clock.textContent='진행 중 · '+Math.floor((Date.now()-start)/1000)+'초',1000);
+      box.oncancel=e=>e.preventDefault();
+      function show(title,msg){
+        heading.textContent=title;desc.textContent=msg;buttons.replaceChildren();clock.hidden=false;
+      }
+      function ask(title,msg,choices){
+        show(title,msg);clock.hidden=true;
+        return new Promise(resolve=>choices.forEach(([key,label],i)=>{
+          const b=document.createElement('button');b.type='button';b.textContent=label;
+          b.style.cssText='padding:12px;border-radius:12px;background:'+(i?'#edf1f5;color:#192c45':'#bc430d;color:white');
+          b.onclick=()=>{buttons.replaceChildren();resolve(key)};
+          buttons.append(b);if(!i)b.focus();
+        }));
+      }
+      return {show,ask,close(){clearInterval(timer);box.close();box.remove()}};
+    }
+    function wizardError(err){
+      const msg=String(err.message||err).replace(/https?:\/\/\S+/g,'[연결 주소]').replace(/AIza[\w-]+/g,'[키]');
+      if(err.name==='QuotaExceededError')return '이 기기의 저장 공간이 부족합니다.';
+      if(/401|403|permission.denied/i.test(msg))return '접근 권한을 확인해 주세요. '+msg;
+      if(/Failed to fetch|networkerror|abort|load failed/i.test(msg))return '연결이 끊겼거나 응답이 늦습니다. 인터넷 연결을 확인해 주세요.';
+      return msg.slice(0,350);
+    }
+    async function saveWizardSchedule(edit,next,ui){
+      const id=edit.id;
+      let local=false;
+      if(!liveRead(LIVE_ROOMS)[id]){
+        const choice=await ui.ask('이전 일정을 백업해 둘까요?','여행 정보를 암호화해 비공개 클라우드에 저장합니다. 최근 3개 일정까지 복구할 수 있어요. 초대 링크를 보내기 전에는 가족에게 공유되지 않아요.',[['yes','백업하고 업데이트'],['device','백업 없이 이 기기에만 저장'],['cancel','취소']]);
+        if(choice==='cancel')return null;
+        local=choice==='device'?'device':false;
+      }
+      for(;;){
+        if(!local){
+          ui.show('일정을 저장하고 있습니다','클라우드에 연결하고 이전 버전을 보관합니다.');
+          try{await editCommit(id,edit.base,next,true);return 'cloud'}
+          catch(err){
+            const linked=!!liveRead(LIVE_ROOMS)[id];
+            const result=await ui.ask('클라우드 저장을 완료하지 못했습니다',
+              wizardError(err)+' '+(linked?'사본은 가족과 동기화되지 않습니다.':'이 기기에만 저장하면 이전 버전은 보관되지 않습니다.'),
+              [['retry','다시 저장하기 · AI 재호출 없음'],['local',linked?'내 기기에 사본 저장':'이전 버전 없이 내 기기에 저장'],['cancel','저장 취소 · 입력 화면으로']]);
+            if(result==='cancel')return null;
+            if(result==='retry')continue;
+            local=linked?'copy':'device';
+          }
+        }
+        const record=getSavedTrips().find(t=>t.id===id);
+        if(!record)throw Error('이 기기에서 여행을 찾지 못했습니다.');
+        if(local==='device'&&(liveRead(LIVE_ROOMS)[id]||!liveEqual(editProjection(record.data),edit.base)))throw Error('편집 중 여행이 변경되었습니다. 최신 여행을 다시 열어 주세요.');
+        return local;
+      }
+    }
     async function generateAiGuidebook(fast=false) {
       if(working)return;
       const edit=updating,policy=edit?W('policy').value:'new',manual=policy==='save';
       const payload = collectWizardPayload();
       if(!payload.destination||!payload.startDate||!payload.endDate||payload.endDate<payload.startDate){goToWizardStep(1);alert('여행지와 여행 기간을 확인해 주세요.');return}
       if(payload.hotels.some(h=>h.checkOut<=h.checkIn)){goToWizardStep(3);alert('체크아웃은 체크인 다음 날부터 가능합니다.');return}
-      if(manual&&edit.base.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000&&!confirm('기존 일차별 일정은 그대로 두고 여행 기간 표시만 변경할까요?'))return;
+      if(manual&&edit.base.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000&&await wizardQuestion('여행 기간만 바꿀까요?','기존 일차별 일정은 그대로 유지됩니다.',[['ok','기간만 변경'],['cancel','돌아가기']])!=='ok')return;
       const apiKey = (document.getElementById('wiz-apikey-input').value || getSavedApiKeys()[selectedProvider] || '').trim();
       if (!manual&&!apiKey) { goToWizardStep(6);showToast('먼저 사용할 AI의 API 키를 입력해 주세요!', true); return; }
-      if(!manual)setSavedApiKey(selectedProvider, apiKey);working=true;document.getElementById('wizard-modal').inert=true;goToWizardStep(6);W("step-6").parentElement.scrollTop=9999;
+      if(!manual)setSavedApiKey(selectedProvider, apiKey);working=true;goToWizardStep(6);
       const genBtn = document.getElementById('wiz-generate-btn');
       const loadBox = document.getElementById('wiz-loading-box');
       genBtn.disabled = true;
       genBtn.classList.add('opacity-50');
-      loadBox.classList.remove('hidden');
-      updateLoadingStatus(manual?'수정 내용을 저장하는 중입니다…':'🚀 일정 타임라인과 여행지별 7개 카테고리 명소를 동시에 생성 중입니다... (약 15~35초)');
+const statusUI=wizardProgress();
+statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 일정을 만들고 있습니다',manual?'잠시만 기다려 주세요.':'여행 기간과 요청 사항을 반영하고 있습니다. 이 화면을 열어 두세요.');
 
       try {
         const extra='\n항공편의 직접 입력 일시는 기존 설명보다 우선하며 편명만으로 운항시각을 확정하지 마세요. 미예약 정보는 추천으로만 안내하고 확정 예약을 만들지 마세요. 첫날과 마지막 날은 여유 있게 구성하세요. 숙박 희망 지역: '+(payload.area||'동선에 맞게 추천')+' 렌터카 미정 시 선택했다면 여행 기간 전체 기준. 이동 미정 시 적합한 방법 추천.';
@@ -2628,20 +2733,24 @@ ${ratingRule}
           const next=editProjection(guideJson);
           if(manual&&!liveEqual(payload.startDate,edit.record.data.planInput?.startDate)&&next.timelineDays.length===1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000)
             next.timelineDays.forEach((day,i)=>{const d=new Date(Date.parse(payload.startDate)+i*86400000);day.dateLabel=(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'('+'일월화수목금토'[d.getUTCDay()]+')'});
-          if(!manual&&!confirm('추천 일정으로 업데이트할까요? 기존 일정은 이전 버전으로 보관됩니다.'))return;
           if(!manual&&next.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000)throw Error('AI가 여행 일수를 맞추지 못했습니다. 다시 시도해 주세요.');
-          await editCommit(edit.id,edit.base,next);
+          if(!manual&&await statusUI.ask('추천 일정으로 업데이트할까요?','기존 일정을 새 추천 일정으로 바꿉니다. 가족 메모, 준비물, 찜과 정산 내역은 그대로 남아요.',[['yes','추천 일정으로 변경'],['cancel','취소']])!=='yes')return;
+const saved=await saveWizardSchedule(edit,next,statusUI);if(!saved)return;
+statusUI.show('마무리하고 있습니다','이 기기에 일정과 예약 정보를 저장합니다.');
           const latest=getSavedTrips().find(x=>x.id===edit.id);
+if(!latest)throw Error('여행을 찾지 못했습니다.');
+if(saved!=='cloud')latest.data=editApply(latest.data,next);
+if(saved==='copy'){latest.id='trip_'+Date.now()+'_'+liveRandom(6);latest.createdAt=new Date().toISOString();latest.data.tripMeta.title+=' (기기 사본)'}
           latest.bookings||=[];
           for(const [i,b] of initialBookings.entries()){
             if(liveEqual(edit.record.data.planInput,payload))break;
             const same=latest.bookings.find(x=>x.category===b.category&&(b.category!=='hotel'||x.title===b.title));
             if(!same)latest.bookings.push(b);
             else if(!liveEqual(edit.record.data.planInput,payload)&&['detail','datetime','bookingCode','url'].some(k=>b[k]&&b[k]!==same[k])){
-             if(confirm(same.title+' 예약 정보를 새 입력값으로 변경할까요? 취소하면 기존 예약을 유지합니다.'))Object.assign(same,{...b,id:same.id,bookingCode:b.bookingCode||same.bookingCode,url:b.url||same.url});
+if(await statusUI.ask('예약 정보도 변경할까요?',same.title+' 예약에 새 입력값을 반영합니다.',[['yes','예약 정보 변경'],['no','기존 예약 유지']])==='yes')Object.assign(same,{...b,id:same.id,bookingCode:b.bookingCode||same.bookingCode,url:b.url||same.url});
             }
           }
-          upsertTrip(latest);working=false;closeWizard();openSavedTrip(edit.id);showToast('가이드북을 업데이트했습니다.');return;
+upsertTrip(latest);working=false;closeWizard();openSavedTrip(latest.id);showToast(saved==='copy'?'기기에 사본을 저장했습니다. 가족 공유 원본은 그대로입니다.':saved==='device'?'이 기기에만 저장했습니다.':'가이드북을 업데이트했습니다.');return;
         }
         const tripRecord = {
           id: 'trip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
@@ -2663,9 +2772,9 @@ ${ratingRule}
         renderGuidebookView();
         showToast('🎉 맞춤 여행 가이드북이 완성되었습니다!');
       } catch (err) {
-        showToast(`AI 생성 오류: ${err.message || err}`, true);
+await statusUI.ask('작업을 완료하지 못했습니다',wizardError(err),[['back','입력 화면으로 돌아가기']]);
       } finally {
-        document.getElementById('wizard-modal').inert=false;working=false;genBtn.disabled = false;
+statusUI.close();        document.getElementById('wizard-modal').inert=false;working=false;genBtn.disabled = false;
         genBtn.classList.remove('opacity-50');
         loadBox.classList.add('hidden');
       }
@@ -4693,13 +4802,16 @@ ${ratingRule}
       const panel=[...document.querySelectorAll('.guide-tab-panel')].find(p=>!p.classList.contains('hidden'));
       if(panel) switchGuideTab(panel.id.replace('tab-panel-',''));
     }
-    async function liveRequest(config,client,path,method='GET',body,etag) {
-      const token=await client.auth.currentUser.getIdToken();
+    async function liveRequest(config,client,path,method='GET',body,etag,refresh=false) {
+      const token=await client.auth.currentUser.getIdToken(refresh);
       const url=config.databaseURL+'/'+path+'.json?auth='+encodeURIComponent(token);
       const headers=method==='GET'?{'X-Firebase-ETag':'true'}:{'Content-Type':'application/json'};
       if(etag)headers['if-match']=etag;
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
-      try{return await fetch(url,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:controller.signal});}finally{clearTimeout(timer);}
+      let response;try{response=await fetch(url,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:controller.signal});}finally{clearTimeout(timer);}
+
+      if(response.status===401&&!refresh)return liveRequest(config,client,path,method,body,etag,true);
+      return response;
     }
     async function liveRest(room,client,method='GET',body,etag,suffix='') {return liveRequest(room.config,client,livePath(room)+suffix,method,body,etag);}
     async function liveGet(room,client,suffix='') {const r=await liveRest(room,client,'GET',undefined,undefined,suffix);if(!r.ok)throw Error('읽기 실패 ('+r.status+')');return {value:await r.json(),etag:r.headers.get('etag')};}
@@ -4797,7 +4909,7 @@ ${ratingRule}
           const config=liveValidConfig(LIVE_PUBLIC),client=await liveClient(config);
           room={v:2,config,room:liveRandom(24),secret:liveRandom(32)};
           const invite=await liveInvite(room),uid=client.auth.currentUser.uid;
-          const initial=await liveRest(room,client,'PUT',{owner:uid,invite,members:{[uid]:invite},fields:await liveEncodeFields(room,rec)},'null_etag');
+          const initial=await liveRest(room,client,'PUT',{owner:uid,invite,members:{[uid]:invite},fields:await liveEncodeFields(room,rec)});
           if(!initial.ok)throw Error('Firebase 저장 실패: '+initial.status);
           const rooms=liveRead(LIVE_ROOMS);rooms[rec.id]=room;liveWrite(LIVE_ROOMS,rooms);
           const latest=getSavedTrips().find(t=>t.id===rec.id);if(latest)liveQueueChange(rec,latest);
@@ -4877,13 +4989,13 @@ ${ratingRule}
     function editAddEvent(i){(tripEditDraft.timelineDays[i].events||=[]).push({time:'',title:'',badge:'일정',desc:'',places:[],tips:[]});renderTripEditor();}
     function editAddStop(i){(tripEditDraft.timelineDays[i].mapStops||=[]).push({name:'',lat:null,lng:null});renderTripEditor();}
     function editStatus(t){const e=document.getElementById('trip-edit-status');if(e)e.textContent=t;}
-    async function editRoom(id,create){let room=liveRead(LIVE_ROOMS)[id];if(room&&room.v!==2)throw Error('이전 방식 공유방은 버전 복구를 지원하지 않습니다. 새 공유방으로 전환해야 합니다.');if(room)return room;if(!create)return null;
-      if(!confirm('이전 버전 보관을 위해 이 여행을 비공개 Firebase 공간에 저장할까요? 초대 링크를 보내기 전에는 공유되지 않습니다.'))throw Error('저장을 취소했습니다.');
+    async function editRoom(id,create,approved=false){let room=liveRead(LIVE_ROOMS)[id];if(room&&room.v!==2)throw Error('이전 방식 공유방은 버전 복구를 지원하지 않습니다. 새 공유방으로 전환해야 합니다.');if(room)return room;if(!create)return null;
+if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비공개 클라우드에 여행 정보를 암호화해 저장합니다. 최근 3개 일정까지 복구할 수 있어요.',[['yes','백업하고 저장'],['cancel','취소']])!=='yes')throw Error('저장을 취소했습니다.');
       const rec=getSavedTrips().find(t=>t.id===id),config=liveValidConfig(LIVE_PUBLIC),client=await liveClient(config);if(!rec)throw Error('여행을 찾을 수 없습니다.');room={v:2,config,room:liveRandom(24),secret:liveRandom(32)};const invite=await liveInvite(room),uid=client.auth.currentUser.uid;
-      const res=await liveRest(room,client,'PUT',{owner:uid,invite,members:{[uid]:invite},fields:await liveEncodeFields(room,rec)},'null_etag');if(!res.ok)throw Error('클라우드 저장 실패 ('+res.status+')');const rooms=liveRead(LIVE_ROOMS);rooms[id]=room;liveWrite(LIVE_ROOMS,rooms);return room;
+      const res=await liveRest(room,client,'PUT',{owner:uid,invite,members:{[uid]:invite},fields:await liveEncodeFields(room,rec)});if(res.status===401)throw Error('백업 공간을 만들 권한이 없습니다 (401). 관리자에게 로그인 설정과 yogiRoomsV2 저장 규칙 확인을 요청해 주세요.');if(!res.ok)throw Error('클라우드 저장 실패 ('+res.status+')');const rooms=liveRead(LIVE_ROOMS);rooms[id]=room;liveWrite(LIVE_ROOMS,rooms);return room;
     }
-    async function editCommit(id,base,next){const room=await editRoom(id,true),client=await liveClient(room.config);if(liveBusy.has(id)||(liveRead(LIVE_QUEUE)[id]||[]).length)throw Error('기존 수정사항이 공유 중입니다. 연결 후 다시 저장해 주세요.');
-      for(let n=0;n<5;n++){const {value,etag}=await liveGet(room,client,'/fields/data');if(!etag)throw Error('서버 버전 확인 실패');const wrapper=await liveDecrypt(room,value);if(!wrapper.present||!wrapper.value)throw Error('여행 데이터 오류');const prev=editProjection(wrapper.value);if(!liveEqual(prev,base))throw Error('다른 기기에서 여행 일정을 수정했습니다. 편집을 닫고 최신 내용을 확인한 뒤 다시 수정해 주세요.');if(liveEqual(prev,next))return;
+    async function editCommit(id,base,next,approved=false){const room=await editRoom(id,true,approved),client=await liveClient(room.config);if(liveBusy.has(id)||(liveRead(LIVE_QUEUE)[id]||[]).length)throw Error('기존 수정사항이 공유 중입니다. 연결 후 다시 저장해 주세요.');
+      for(let n=0;n<5;n++){const {value,etag}=await liveGet(room,client,'/fields/data');if(!etag)throw Error('서버 버전 확인 실패');const wrapper=await liveDecrypt(room,value);if(!wrapper.present||!wrapper.value)throw Error('여행 데이터 오류');const prev=editProjection(wrapper.value);if(liveEqual(prev,next)){const local=getSavedTrips().find(t=>t.id===id);if(local){local.data=editApply(local.data,next);liveStoreRemote(local)}return}if(!liveEqual(prev,base))throw Error('다른 기기에서 여행 일정을 수정했습니다. 편집을 닫고 최신 내용을 확인한 뒤 다시 수정해 주세요.');
         const versions=[{id:liveRandom(12),at:new Date().toISOString(),snapshot:prev},...(Array.isArray(wrapper.versions)?wrapper.versions:[])].slice(0,3);const updated=editApply(wrapper.value,next);const result=await liveRest(room,client,'PUT',await liveCrypt(room,{...wrapper,present:true,value:updated,versions}),etag,'/fields/data');if(result.status===412)continue;if(!result.ok)throw Error('서버 저장 실패 ('+result.status+')');
         const local=getSavedTrips().find(t=>t.id===id);if(local){local.data=editApply(local.data,next);liveStoreRemote(local);}return;
       }throw Error('동시 수정으로 저장하지 못했습니다. 다시 시도해 주세요.');
