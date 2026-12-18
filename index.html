@@ -24,7 +24,7 @@
             sageLight: '#E7F1ED'
           },
           fontFamily: {
-            sans: ['JalnanGothic', '여기어때 잘난체 고딕', 'Noto Sans KR', 'Inter', 'sans-serif'],
+            sans: ['SUITE', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
             serif: ['Jalnan', 'yg-jalnan', '여기어때 잘난체', 'Noto Sans KR', 'sans-serif']
           }
         }
@@ -49,17 +49,17 @@
       font-style: normal;
       font-display: swap;
     }
-    /* 1. 본문 기본: 깔끔하고 읽기 편한 잘난체 고딕 + Noto Sans KR 폴백 */
+    /* 1. 본문 기본: SUITE + Noto Sans KR 폴백 */
     body {
       background-color: #FAF7F2;
       color: #1B2A41;
-      font-family: 'JalnanGothic', '여기어때 잘난체 고딕', 'Noto Sans KR', 'Inter', sans-serif;
+      font-family: 'SUITE', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
       letter-spacing: -0.01em;
       line-height: 1.6;
       overflow-x: hidden;
     }
-    /* 2. 제목·로고·상단 버튼·강조 숫자: 둥글고 눈에 띄는 잘난체 */
-    h1, h2, h3, .font-title, .btn-primary, .nav-btn, .badge-title {
+    /* 2. 제목·로고·핵심 버튼: 둥글고 눈에 띄는 잘난체 */
+    h1, h2, h3, .font-title, .btn-primary, #wiz-next-btn, #wiz-generate-btn {
       font-family: 'Jalnan', 'yg-jalnan', '여기어때 잘난체', 'Noto Sans KR', sans-serif;
       letter-spacing: -0.02em;
     }
@@ -74,7 +74,7 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .leaflet-container { font-family: 'JalnanGothic', '여기어때 잘난체 고딕', 'Noto Sans KR', 'Inter', sans-serif; z-index: 1; }
+    .leaflet-container { font-family: 'SUITE', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; z-index: 1; }
     .map-pin-badge {
       background: #C84B11;
       color: #fff;
@@ -94,8 +94,56 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-up { animation: fadeSlideUp 0.25s ease-out forwards; }
-  </style>
-</head>
+  @font-face{font-family:SUITE;font-style:normal;font-weight:400;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Regular.woff2") format("woff2")}
+@font-face{font-family:SUITE;font-style:normal;font-weight:500;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Medium.woff2") format("woff2")}
+@font-face{font-family:SUITE;font-style:normal;font-weight:600;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-SemiBold.woff2") format("woff2")}
+@font-face{font-family:SUITE;font-style:normal;font-weight:700;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Bold.woff2") format("woff2")}
+
+body{--read:SUITE,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-size:16px;line-height:1.7}
+body :is(.text-xs,[class~="text-[10px]"],[class~="text-[11px]"],[class~="text-[12px]"]){font-size:14px;line-height:1.55}
+body .text-sm{font-size:15px;line-height:1.6}
+body :is(.font-extrabold,.font-bold){font-weight:600}
+body :is(h1,h2,h3,.font-title,.font-serif,.btn-primary),body #wiz-next-btn,body #wiz-generate-btn{font-weight:400;font-synthesis:none}
+body h2.font-serif,#wiz-step-title{font-size:clamp(20px,3vw,22px)}
+body h1.font-serif{font-size:clamp(24px,4vw,30px)}
+body header .font-title{font-size:22px}
+body button:not(.btn-primary):not(.font-serif):not(#wiz-next-btn):not(#wiz-generate-btn){font-family:var(--read);font-weight:600;letter-spacing:0}
+body button:not([class*="w-"][class*="h-"]),body button.nav-btn,body button.w-full{min-height:44px}
+body button:is(.text-xs,.text-sm,.nav-btn){font-size:15px;line-height:1.4}
+body #wiz-next-btn,body #wiz-generate-btn{font-size:16px;min-height:44px}
+body :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not([type=file]){font:400 16px/1.55 var(--read);min-width:0;min-height:44px;max-width:100%}
+body :is(input,textarea)::placeholder{font:400 15px/1.5 var(--read);color:#667085;opacity:1}
+body label.block,#wizard-modal label.block{font:600 16px/1.5 var(--read)}
+body :is(.text-gray-400,.text-slate-400){color:#667085}
+#wiz-step1-ai-status-text,#wiz-guest-summary,#wiz-theme-chips button{font-weight:500}
+#wiz-nights-badge,body p.text-xs{font-weight:400}
+#timeline-events-container h3.font-serif{font:700 18px/1.5 var(--read)}
+body :is(article,.guide-tab-panel) :is(p,.whitespace-pre-wrap),body .guide-tab-panel article .leading-relaxed{font:400 16px/1.7 var(--read)}
+#phrase-big-local{font:600 clamp(32px,5vw,40px)/1.4 var(--read)}
+#info-settlement-box .text-xl.font-extrabold{font-size:18px;font-weight:700}
+#info-settlement-box span.text-xs.font-extrabold.text-terracotta{font-size:18px;font-weight:700}
+body .grid>*{min-width:0}
+@media(max-width:767px){
+body>header>div:first-child{flex-direction:column;align-items:stretch}
+body>header>div>div:last-child{display:grid;width:100%;grid-template-columns:1fr 1.16fr .78fr;gap:4px}
+body button.nav-btn{font-size:14px;padding-inline:2px;flex-wrap:wrap;align-content:center;column-gap:2px}
+#wizard-modal .wiz-step .inline-flex button{padding-inline:8px}
+#wizard-modal .wiz-step>.grid.sm\:grid-cols-2{grid-template-columns:1fr}
+#saved-trips-grid .justify-between{flex-wrap:wrap;row-gap:6px}
+}
+</style>
+<style>
+#wizard-modal [hidden]{display:none!important}
+.choice{background:white;border:1px solid #e1e5e9;padding:16px;border-radius:18px}
+.choice>div:first-of-type{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.choice button[aria-pressed],.shortcut{background:#f3f4f6;border-radius:12px;padding:9px 12px;font-size:15px}
+.choice button[aria-pressed=true],.shortcut{background:#3d6b5b;color:white}
+.entry{width:100%;padding:10px;border:1px solid #ccd3dc;border-radius:12px;background:white}
+#wizard-modal summary{padding:10px 0;cursor:pointer;color:#345c50}
+#wizard-modal p{font-size:14px;color:#516174}
+#wiz-legacy{color:#a54214}
+@media(max-width:520px){#wizard-modal div:has(>#wiz-prev-btn){padding:8px;gap:3px}#wizard-modal div:has(>#wiz-prev-btn) button{padding:8px;font-size:14px}#wiz-step-3 .flex{flex-wrap:wrap}}
+</style></head>
 <body class="min-h-screen flex flex-col">
 
   <!-- 상단 네비게이션 -->
@@ -465,11 +513,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-navy mb-1.5">여행 시작일 <span class="text-terracotta">(필수)</span></label>
-              <input id="wiz-start-date" type="date" min="2020-01-01" max="2099-12-31" onchange="onTripDateChanged()" onpaste="handleDatePaste(event, this)" class="w-full rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
+              <input id="wiz-start-date" type="date" readonly role="button" aria-haspopup="dialog" aria-label="여행 시작일" min="2020-01-01" max="2099-12-31" onchange="onTripDateChanged()" onpaste="handleDatePaste(event, this)" class="range-date w-full rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
             </div>
             <div>
               <label class="block text-xs font-bold text-navy mb-1.5">여행 종료일 <span class="text-terracotta">(필수)</span></label>
-              <input id="wiz-end-date" type="date" min="2020-01-01" max="2099-12-31" onchange="onTripDateChanged()" onpaste="handleDatePaste(event, this)" class="w-full rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
+              <input id="wiz-end-date" type="date" readonly role="button" aria-haspopup="dialog" aria-label="여행 종료일" min="2020-01-01" max="2099-12-31" onchange="onTripDateChanged()" onpaste="handleDatePaste(event, this)" class="range-date w-full rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
             </div>
           </div>
 
@@ -542,47 +590,36 @@
         <!-- STEP 2 -->
         <div id="wiz-step-2" class="wiz-step hidden space-y-4">
           <div id="wiz-transport-international" class="space-y-4">
-            <div class="bg-terracottaLight/60 border border-terracotta/30 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+<div id="wiz-air-wrap"><div class="ticket"><b>예약 정보 가져오기</b>
+<p>링크는 예약 확인용으로 저장합니다. 편명과 시간을 자동 입력하려면 스크린샷을 올려주세요.</p>              <div>
+                <label class="block text-[11px] font-bold text-gray-500 mb-1">🔗 항공 예약 확인 링크 <span class="font-normal">(선택)</span></label>
+                <input id="wiz-flight-url" type="url" placeholder="https://..." class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
+              </div>
               <div>
-                <div class="text-xs font-extrabold text-terracotta">📷 항공권 예약 스크린샷으로 자동 입력</div>
-                <div class="text-[11px] text-gray-600 mt-0.5">사진에서 편명·시간·예약번호만 텍스트로 추출해 채우며, <b>사진 파일은 저장하지 않고 즉시 삭제</b>합니다.</div>
+                <label class="block text-[11px] font-bold text-gray-500 mb-1">✈️ 항공 예약번호 <span class="font-normal">(선택)</span></label>
+                <input id="wiz-flight-code" type="text" placeholder="예: 6X9K2P" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
               </div>
               <input id="wiz-flight-shot-input" type="file" accept="image/*" class="hidden" onchange="handleScreenshotFileSelected(event, 'wiz-flight')" />
               <button type="button" id="wiz-flight-shot-btn" onclick="triggerScreenshotExtract('wiz-flight')" class="shrink-0 px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
-                📷 스크린샷 읽기
-              </button>
+📷 항공권 스크린샷으로 자동 입력              </button>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<p>편명만 입력하거나, 편명을 모르면 달력에서 출발·도착 일시를 선택하세요.</p>            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="bg-white p-3.5 rounded-2xl border border-gray-200 space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-terracotta">🛫 가는 편 항공 <span class="text-gray-400 font-normal">(선택)</span></span>
-                  <button type="button" onclick="addFlightSegment('out')" class="px-2.5 py-1 rounded-lg bg-terracottaLight hover:bg-terracotta/20 text-terracotta text-[11px] font-bold transition cursor-pointer">+ 경유 추가</button>
+                  <span class="text-xs font-bold text-terracotta">🛫 가는 편</span>                  <button type="button" onclick="addFlightSegment('out')" class="px-2.5 py-1 rounded-lg bg-terracottaLight hover:bg-terracotta/20 text-terracotta text-[11px] font-bold transition cursor-pointer">+ 경유 추가</button>
                 </div>
                 <div id="wiz-flight-out-list" class="space-y-2"></div>
               </div>
 
               <div class="bg-white p-3.5 rounded-2xl border border-gray-200 space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-sage">🛬 오는 편 항공 <span class="text-gray-400 font-normal">(선택)</span></span>
-                  <button type="button" onclick="addFlightSegment('in')" class="px-2.5 py-1 rounded-lg bg-sageLight hover:bg-sage/20 text-sage text-[11px] font-bold transition cursor-pointer">+ 경유 추가</button>
+                  <span class="text-xs font-bold text-sage">🛬 오는 편</span>                  <button type="button" onclick="addFlightSegment('in')" class="px-2.5 py-1 rounded-lg bg-sageLight hover:bg-sage/20 text-sage text-[11px] font-bold transition cursor-pointer">+ 경유 추가</button>
                 </div>
                 <div id="wiz-flight-in-list" class="space-y-2"></div>
               </div>
             </div>
 
-            <div class="bg-white p-3.5 rounded-2xl border border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold text-gray-500 mb-1">✈️ 항공 예약번호 <span class="font-normal">(선택)</span></label>
-                <input id="wiz-flight-code" type="text" placeholder="예: 6X9K2P" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-gray-500 mb-1">🔗 항공 예약 확인 링크 URL <span class="font-normal">(선택)</span></label>
-                <input id="wiz-flight-url" type="url" placeholder="https://..." class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
-              </div>
-            </div>
-
-            <div>
+</div>            <div>
               <label class="block text-xs font-bold text-navy mb-2">현지 이동 수단 <span class="text-gray-400 font-normal">(복수 선택)</span></label>
               <div id="wiz-intl-transport-chips" class="flex flex-wrap gap-2">
                 <button type="button" onclick="toggleChip(this)" data-value="렌터카" class="wiz-chip px-3.5 py-2 rounded-full border border-gray-200 bg-white text-xs font-semibold text-navy hover:border-terracotta transition cursor-pointer">🚗 렌터카</button>
@@ -592,7 +629,7 @@
               </div>
             </div>
 
-            <div class="bg-white p-4 rounded-2xl border border-gray-200 space-y-3">
+<div id="wiz-rent-wrap">            <div class="bg-white p-4 rounded-2xl border border-gray-200 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="text-xs font-bold text-navy">🚗 렌터카 인수 · 반납 일시 <span class="text-gray-400 font-normal">(렌터카 이용 시 선택)</span></div>
                 <div>
@@ -602,7 +639,8 @@
                   </button>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<label class="block text-sm font-bold">렌터카 예약 확인 링크 (선택)                <input id="wiz-rental-url" type="url" placeholder="https://…" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
+</label>              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-[11px] font-semibold text-gray-500 mb-1">인수 일시</label>
                   <input id="wiz-rental-pickup" type="datetime-local" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
@@ -612,13 +650,12 @@
                   <input id="wiz-rental-return" type="datetime-local" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
                 </div>
               </div>
-              <input id="wiz-rental-note" type="text" placeholder="인수/반납 장소, 카시트·스노우타이어 등 추가 메모 (선택)" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
+<details><summary>인수 장소 및 예약 상세</summary>              <input id="wiz-rental-note" type="text" placeholder="인수/반납 장소, 카시트·스노우타이어 등 추가 메모 (선택)" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <input id="wiz-rental-code" type="text" placeholder="렌터카 예약번호 (선택)" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
-                <input id="wiz-rental-url" type="url" placeholder="렌터카 예약 확인 링크 URL (선택)" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
               </div>
-            </div>
-          </div>
+</details>            </div>
+</div>          </div>
 
           <div id="wiz-transport-domestic" class="hidden space-y-4">
             <div>
@@ -631,26 +668,21 @@
                 <button type="button" onclick="toggleChip(this)" data-value="렌터카" class="wiz-chip px-3.5 py-2 rounded-full border border-gray-200 bg-white text-xs font-semibold text-navy hover:border-terracotta transition cursor-pointer">🚙 현지 렌터카</button>
               </div>
             </div>
-            <div>
+<details><summary>교통편 정보 입력 (선택)</summary>            <div>
               <label class="block text-xs font-bold text-navy mb-1.5">교통편 · 출발 시각 메모 <span class="text-gray-400 font-normal">(선택)</span></label>
               <input id="wiz-dom-transport-note" type="text" placeholder="예: 서울역 KTX 08:30 출발 → 강릉역 10:25 도착" class="w-full rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
             </div>
-          </div>
+</details>          </div>
         </div>
 
         <!-- STEP 3 -->
         <div id="wiz-step-3" class="wiz-step hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-bold text-navy">숙소 목록 <span class="text-gray-400 font-normal">(체크인·아웃 날짜 및 식사 포함 여부)</span></div>
-              <p class="text-[11px] text-gray-500 mt-0.5">조식·석식 포함 여부에 따라 숙소 주변 맛집 추천이 자동 조정됩니다.</p>
-            </div>
+<b>숙소명 또는 지역</b><p class="text-sm">지역만 입력해도 됩니다. 머무는 곳이 바뀌면 숙소나 지역을 추가하고 날짜를 선택하세요.</p>            </div>
             <div class="flex items-center gap-1.5">
               <input id="wiz-hotel-shot-input" type="file" accept="image/*" class="hidden" onchange="handleScreenshotFileSelected(event, 'wiz-hotel')" />
-              <button type="button" id="wiz-hotel-shot-btn" onclick="triggerScreenshotExtract('wiz-hotel')" class="shrink-0 px-3 py-2 rounded-xl bg-terracottaLight hover:bg-terracotta hover:text-white text-terracotta text-xs font-bold transition cursor-pointer">
-                📷 스크린샷 읽기
-              </button>
-              <button type="button" onclick="addHotelRow()" class="shrink-0 px-3.5 py-2 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs font-bold transition cursor-pointer">+ 숙소 추가</button>
+              <button type="button" onclick="addHotelRow()" class="shrink-0 px-3.5 py-2 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs font-bold transition cursor-pointer">+ 숙소·지역 추가</button>
             </div>
           </div>
           <div id="wiz-hotels-list" class="space-y-3"></div>
@@ -896,7 +928,7 @@
   <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-navy text-white text-xs font-bold shadow-xl border border-white/15 max-w-[90vw] text-center"></div>
 
   <footer class="text-center text-xs text-slate-400 py-6 mt-10 border-t border-slate-100">
-    이 웹앱에는 (주)여기어때컴퍼니가 제공한 여기어때 잘난체·잘난체 고딕이 적용되어 있습니다.
+    이 웹앱에는 (주)여기어때컴퍼니가 제공한 여기어때 잘난체·잘난체 고딕과 <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a>가 적용되어 있습니다.
   </footer>
 
   <script>
@@ -1101,7 +1133,7 @@
 
             const naverHref = `https://map.naver.com/p/search/${encodeURIComponent(st.name || '')}`;
             const infoWin = new naver.maps.InfoWindow({
-              content: `<div style="padding:10px 12px;font-family:'Inter','Noto Sans KR',sans-serif;font-size:12px;line-height:1.45;min-width:150px;">
+              content: `<div style="padding:10px 12px;font-family:'SUITE','Noto Sans KR',sans-serif;font-size:14px;line-height:1.45;min-width:150px;">
                 <b style="color:#1B2A41;">${escapeHtml(st.name)}</b><br/>
                 <span style="color:#666;font-size:11px;">${escapeHtml(st.time || '')} ${escapeHtml(st.note || '')}</span>
                 <div style="margin-top:6px;">
@@ -1327,7 +1359,10 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${t.mode === 'domestic' ? 'bg-sageLight text-sage' : 'bg-terracottaLight text-terracotta'}">
                   ${escapeHtml(meta.countryFlag || (t.mode === 'domestic' ? '🇰🇷' : '✈️'))} ${t.mode === 'domestic' ? '국내 여행' : '국외 여행'}
                 </span>
-                <button type="button" onclick="event.stopPropagation();deleteSavedTrip('${escapeHtml(t.id)}')" class="text-xs text-gray-400 hover:text-red-500 font-semibold px-2 py-0.5 rounded-lg cursor-pointer">삭제</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="event.stopPropagation();deleteSavedTrip('${escapeHtml(t.id)}')" class="text-xs text-gray-400 hover:text-red-500 font-semibold px-2 py-2 rounded-lg cursor-pointer">삭제</button>
+                  <button type="button" data-trip-id="${escapeHtml(t.id)}" onclick="event.stopPropagation();openTripEditor(this.dataset.tripId)" class="min-h-[36px] px-3 py-2 rounded-lg bg-terracottaLight text-terracotta hover:bg-terracotta hover:text-white text-xs font-bold transition cursor-pointer" aria-label="여행 수정하기">수정</button>
+                </div>
               </div>
               <h3 class="font-serif text-base sm:text-lg font-bold text-navy leading-snug">${escapeHtml(meta.title || '맞춤 여행 가이드북')}</h3>
               <div class="text-xs text-gray-500">${escapeHtml(meta.dateRange || '')} · ${escapeHtml(meta.travelers || '')}</div>
@@ -1363,7 +1398,91 @@
     // =========================================================================
     // 3. 6단계 위자드 제어
     // =========================================================================
-    function openWizard(mode = 'international', startStep = 1) {
+const W=id=>document.getElementById('wiz-'+id), wizardOriginal=document.getElementById('wizard-modal').innerHTML;
+let updating=null, working=false;
+function wizardPanel(id,title,choices,body){
+ return '<section class="choice"><b>'+title+'</b><div>'+choices.map((s,i)=>'<button type="button" onclick="choosePlan(\''+id+'\','+i+')">'+s+'</button>').join('')+'</div><div id="wiz-'+id+'-panel" class="space-y-3">'+body+'</div></section>'
+}
+function choosePlan(id,n){
+ if(id==='stay'&&n===1)n=2; const panel=W(id+'-panel');panel.dataset.choice=n;panel.hidden=n!==(id==='stay'?2:1);
+ [...panel.previousElementSibling.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(id==='stay'&&n===2?1:n)));
+}
+function tripStep(){
+ const s=currentWizardStep;
+ W('step-title').textContent=(updating?'수정 · ':'')+WIZARD_TITLES[s-1];W('jump').value=s;W('jump').hidden=!updating;
+ W('fast').hidden=s!==1||!!updating;W('review').hidden=!updating||s===6;
+ W('prev-btn').style.display=s===1?'none':'';
+ W('step-1').parentElement.scrollTop=0;
+ W('period').textContent=W('start-date').value+' ~ '+W('end-date').value+' · 날짜를 비우면 여행 기간을 사용합니다.';
+ W('rent-wrap').hidden=!getSelectedChipValues('wiz-'+(currentWizardMode==='domestic'?'dom':'intl')+'-transport-chips').includes('렌터카');
+}
+function openWizard(mode='international',step=1,r=null){
+ if(working)return;
+ document.getElementById('wizard-modal').innerHTML=wizardOriginal;
+ updating=r?{id:r.id,base:editProjection(r.data),record:r}:null;
+ guestCounts={adult:2,child:0,infant:0};
+ W('step-1').insertAdjacentHTML('beforebegin','<select id="wiz-jump" class="entry" onchange="goToWizardStep(+this.value)">'+WIZARD_TITLES.map((x,i)=>'<option value="'+(i+1)+'">수정 단계 이동 · '+x+'</option>').join('')+'</select>');
+ W('step-1').insertAdjacentHTML('afterbegin','<div id="wiz-edit-title" hidden><p id="wiz-legacy"></p><label>가이드북 제목<input class="entry" id="wiz-name"></label></div>');
+ W('step-2').insertAdjacentHTML('afterbegin','<p>아직 정하지 않았다면 바로 다음으로 넘어가세요. 이동 방법은 일정에 맞춰 추천합니다.</p>');
+ W('air-wrap').innerHTML=wizardPanel('air','항공편을 예약하셨나요?',['아직 예약 전','예약 완료'],W('air-wrap').innerHTML);
+ W('rent-wrap').innerHTML=wizardPanel('rent','렌터카를 예약하셨나요?',['아직 예약 전','예약 완료'],W('rent-wrap').innerHTML);
+ W('step-2').append(W('rent-wrap'));
+ W('step-3').innerHTML='<p id="wiz-period"></p>'+wizardPanel('stay','숙소나 숙박 지역을 정하셨나요?',['아직 미정','예약 완료 · 지역만 결정'],W('step-3').innerHTML); W('stay-panel').parentElement.insertAdjacentHTML('beforeend','<p>미정이면 동선에 맞는 숙박 지역을 추천합니다.</p>');
+ for(const k of ['air','rent','stay'])choosePlan(k,0);
+ W('next-btn').insertAdjacentHTML('beforebegin','<button id="wiz-fast" class="shortcut" onclick="generateAiGuidebook(true)">바로 가이드북 만들기</button><button id="wiz-review" class="shortcut" onclick="goToWizardStep(6)">수정 마무리</button>');
+ W('step-6').insertAdjacentHTML('afterbegin','<div id="wiz-options" class="choice"><b>어떻게 수정할까요?</b><select id="wiz-policy" class="entry"><option value="keep">기존 일정을 최대한 유지하며 조정 (AI)</option><option value="new">전체 일정 다시 추천 (AI)</option><option value="save">정보만 저장 · 일정 유지 (AI 미사용)</option></select><p>메모·찜·준비물·정산은 유지됩니다. 수정 전 일정은 클라우드에 3개까지 보관됩니다. 예약 삭제는 예약 탭에서 해주세요.</p></div>');
+ W('options').hidden=!r;
+ W('policy').onchange=()=>{W('prov-gemini').parentElement.parentElement.hidden=W('policy').value==='save'};
+ if(r){W('edit-title').hidden=false;W('generate-btn').textContent='가이드북 업데이트';document.getElementById('mode-btn-domestic').parentElement.parentElement.hidden=true}
+ startWizard(mode,step);updateGuestSummary();
+ if(r)hydrate(r);
+ tripStep()
+}
+const inputsMap={destination:'destination',origin:'origin',startDate:'start-date',endDate:'end-date',flightCode:'flight-code',flightUrl:'flight-url',rentalPickup:'rental-pickup',rentalReturn:'rental-return',rentalNote:'rental-note',rentalCode:'rental-code',rentalUrl:'rental-url',domTransportNote:'dom-transport-note',foodLike:'food-like',foodAvoid:'food-avoid',specialNotes:'special-notes'};
+function hydrate(r){
+ const m=r.data.tripMeta||{},p=r.data.planInput?editClone(r.data.planInput):{},bs=r.bookings||[];
+ W('name').value=m.title||'';
+ if(!r.data.planInput){
+ W('legacy').textContent='이전 여행입니다. 여행지를 입력하고 날짜와 예약 정보를 확인해 주세요. 원래 입력값이 없는 항목은 비어 있거나 기본값입니다.';
+ const a=(m.dateRange||'').match(/(20\d\d)[.\/-]\s*(\d{1,2})[.\/-]\s*(\d{1,2})/);
+ if(a){const d=Date.UTC(+a[1],a[2]-1,+a[3]);p.startDate=new Date(d).toISOString().slice(0,10);p.endDate=new Date(d+86400000*(r.data.timelineDays.length-1)).toISOString().slice(0,10)}
+ p.guests={adult:+m.travelers?.match(/성인\s*(\d+)/)?.[1]||2,child:+m.travelers?.match(/아동\s*(\d+)/)?.[1]||0,infant:+m.travelers?.match(/영유아\s*(\d+)/)?.[1]||0};
+ p.hotels=bs.filter(b=>b.category==='hotel').map(b=>({name:b.title,bookingCode:b.bookingCode,bookingUrl:b.url,checkIn:b.datetime?.match(/\d{4}-\d\d-\d\d/g)?.[0],checkOut:b.datetime?.match(/\d{4}-\d\d-\d\d/g)?.[1],breakfast:b.detail?.includes('조식 포함'),dinner:b.detail?.includes('석식 포함')}));
+ const f=bs.find(b=>b.category==='flight');if(f){p.air=1;p.flightCode=f.bookingCode;p.flightUrl=f.url;p.out=[{text:f.detail?.split('\n')[0]||''}];p.in=[{text:f.detail?.split('\n')[1]||''}]}
+ }
+ for(const [k,id] of Object.entries(inputsMap))W(id).value=p[k]||'';
+ guestCounts=p.guests||guestCounts;updateGuestSummary();onTripDateChanged();
+ for(const [id,arr] of [['theme',p.themes],['intl-transport',p.transports],['dom-transport',p.transports]])W(id+'-chips').querySelectorAll('button').forEach(b=>setChipState(b,!!arr?.includes(b.dataset.value)));
+ for(const dir of ['out','in'])if(p[dir]?.length){const box=W('flight-'+dir+'-list');box.innerHTML='';for(const seg of p[dir]){addFlightSegment(dir,seg.text);box.lastElementChild.querySelectorAll('input.range-date').forEach((e,i)=>e.value=seg.dates?.[i]||'');box.lastElementChild.querySelectorAll('[type=time]').forEach((e,i)=>e.value=seg.times?.[i]||'');paintAir(box.lastElementChild.querySelector('.airpair'))}}
+ if(p.stay===1&&p.area){p.hotels=[{name:p.area,areaOnly:true,breakfast:false}];p.stay=2}
+ if(p.hotels?.length){W('hotels-list').innerHTML='';for(const h of p.hotels)addHotelRow(h.name,h.checkIn,h.checkOut,h.breakfast,h.dinner,h.bookingCode,h.bookingUrl,h.areaOnly)}
+ for(const k of ['air','rent','stay'])choosePlan(k,p[k]??(k==='stay'&&p.hotels?.length?2:0));
+ if(p.anchors?.length){W('anchors-list').innerHTML='';for(const a of p.anchors)addAnchorRow(a.date,a.timeSlot,a.place,a.activity,a.place==='[AI 추천]')}
+ for(const k of ['rhythm','pace'])document.querySelectorAll('[name=wiz-'+k+']').forEach(e=>{if(p[k])e.checked=e.value===p[k]});
+ W('anchors-auto-ai').checked=!!p.autoAiAll;toggleAnchorsAutoAi(!!p.autoAiAll);
+}
+function collectWizardPayload(){
+ const p=readWizardInputs();for(const k of ['air','rent','stay'])p[k]=+W(k+'-panel').dataset.choice;
+ if(p.mode==='domestic')p.air=0;
+ if(!p.transports.includes('렌터카'))p.rent=0;
+ 
+ if(!p.rent)for(const k of Object.keys(p))if(k.startsWith('rental'))p[k]='';
+ if(!p.air)p.flightCode=p.flightUrl='';
+ for(const dir of ['out','in']){
+ const date=dir==='out'?p.startDate:p.endDate;
+ p[dir]=p.air?[...W('flight-'+dir+'-list').children].map(row=>({text:row.querySelector('.flight-seg-input').value.trim(),times:[...row.querySelectorAll('[type=time]')].map(x=>x.value),dates:[...row.querySelectorAll('.range-date')].map(x=>x.value)})):[];
+ p[dir==='out'?'flightsOut':'flightsIn']=p[dir].filter(x=>x.text||x.times.some(Boolean)||x.dates.some(Boolean)).map(x=>[x.times.every(Boolean)?x.text.replace(/\b\d{1,2}:\d{2}\b/g,'').trim():x.text,'출발 '+(x.dates[0]||date)+' '+x.times[0],'도착 '+(x.dates[1]||x.dates[0]||date)+' '+x.times[1]].join(' '));
+ }
+ if(p.mode!=='domestic')p.domTransportNote='';p.area='';
+ if(p.stay!==2)p.hotels=[];
+ for(const h of p.hotels){h.checkIn||=p.startDate;h.checkOut||=p.endDate}
+ p.area=p.hotels.filter(h=>h.areaOnly).map(h=>h.name+' ('+h.checkIn+'~'+h.checkOut+')').join(', ');
+ return p
+}
+function openTripEditor(id){const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(r)openWizard(r.mode,1,r)}
+function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.endDate)-Date.parse(p.startDate))/86400000)+'박 '+(1+(Date.parse(p.endDate)-Date.parse(p.startDate))/86400000)+'일'}
+
+    function startWizard(mode = 'international', startStep = 1) {
       document.getElementById('wizard-modal').classList.remove('hidden');
       setWizardMode(mode);
 
@@ -1394,7 +1513,7 @@
       }
     }
 
-    function closeWizard() {
+    function closeWizard() {if(working)return;updating=null;
       document.getElementById('wizard-modal').classList.add('hidden');
     }
 
@@ -1424,7 +1543,7 @@
 
       document.getElementById('wiz-prev-btn').classList.toggle('invisible', currentWizardStep === 1);
       document.getElementById('wiz-next-btn').classList.toggle('hidden', currentWizardStep === 6);
-      document.getElementById('wiz-generate-btn').classList.toggle('hidden', currentWizardStep !== 6);
+      document.getElementById('wiz-generate-btn').classList.toggle('hidden', currentWizardStep !== 6);tripStep();
     }
 
     function nextWizardStep() {
@@ -1494,7 +1613,7 @@
     }
 
     function toggleChip(btn) {
-      setChipState(btn, btn.dataset.selected !== 'true');
+      setChipState(btn, btn.dataset.selected !== 'true');tripStep();
     }
 
     function setChipState(btn, selected) {
@@ -1512,43 +1631,46 @@
       const list = document.getElementById(dir === 'out' ? 'wiz-flight-out-list' : 'wiz-flight-in-list');
       const idx = list.children.length + 1;
       const row = document.createElement('div');
-      row.className = 'flex items-center gap-1.5';
+      row.className = 'flex flex-wrap items-center gap-1.5';
       row.innerHTML = `
-        <span class="shrink-0 px-2 py-1 rounded-lg bg-ivory text-[10px] font-bold text-gray-500">${idx === 1 ? '1구간' : `경유${idx}`}</span>
-        <input type="text" value="${escapeHtml(value)}" placeholder="${dir === 'out' ? '예: 대한항공 KE0467 (09:00 인천 → 12:30 도착)' : '예: 대한항공 KE0468 (14:00 출발 → 20:50 인천)'}" class="flight-seg-input flex-1 min-w-0 rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
-        ${idx > 1 ? '<button type="button" onclick="this.parentElement.remove()" class="text-gray-400 hover:text-red-500 text-xs font-bold px-1 cursor-pointer">✕</button>' : ''}
-      `;
+<label style="width:100%;font-size:14px">${idx===1?'편명':'경유 구간 편명'}<input type="text" class="flight-seg-input entry" value="${escapeHtml(value)}" placeholder="예: KE467" /></label>        ${idx > 1 ? '<button type="button" onclick="this.parentElement.remove()" class="text-gray-400 hover:text-red-500 text-xs font-bold px-1 cursor-pointer">✕</button>' : ''}
+<div class="airpair"><div hidden><input class="range-date" type="date"><input class="range-date" type="date"><input type="time"><input type="time"></div>
+<div class="airOr">또는</div><button type="button" class="airLaunch" aria-haspopup="dialog">📅 출발·도착 일시 선택</button>
+<button type="button" hidden class="airClear" onclick="this.parentElement.querySelectorAll('input').forEach(x=>x.value='');paintAir(this.parentElement)">일시 지우기</button></div>      `;
       list.appendChild(row);
     }
 
-    function addHotelRow(name = '', checkIn = '', checkOut = '', bf = true, dn = false, bookingCode = '', bookingUrl = '') {
+    function addHotelRow(name = '', checkIn = '', checkOut = '', bf = false, dn = false, bookingCode = '', bookingUrl = '', areaOnly = !(name || bookingCode || bookingUrl)) {
       const list = document.getElementById('wiz-hotels-list');
       const tripStart = document.getElementById('wiz-start-date')?.value || '';
       const tripEnd = document.getElementById('wiz-end-date')?.value || '';
-      const defIn = checkIn || (list.children.length === 0 ? tripStart : '');
-      const defOut = checkOut || (list.children.length === 0 ? tripEnd : '');
+      const prior=list.lastElementChild?.querySelector('.hotel-checkout')?.value;const defIn=checkIn||(prior&&prior<tripEnd?prior:'');
+      const defOut=checkOut;
       const div = document.createElement('div');
       div.className = 'wiz-hotel-row bg-white p-3.5 rounded-2xl border border-gray-200 space-y-2.5';
       div.innerHTML = `
+<div class="hotelTools text-sm font-bold">
+<button type="button" class="hotelShot rounded-xl bg-terracottaLight text-terracotta px-3" onclick="W('hotel-shot-input').hotelTarget=this.closest('.wiz-hotel-row');triggerScreenshotExtract('wiz-hotel')">📷 스크린샷 읽기</button>
+<label>숙소 예약 확인 링크 (선택)          <input type="url" oninput="if(this.value.trim())this.closest('.wiz-hotel-row').querySelector('.confirmed').checked=true"  value="${escapeHtml(bookingUrl)}" placeholder="https://…" class="hotel-url w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
+</label></div>
         <div class="flex items-center gap-2">
-          <input type="text" value="${escapeHtml(name)}" placeholder="숙소명 (예: 호텔 스스핀 / 롯데호텔)" class="hotel-name flex-1 rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-terracotta" />
+          <input type="text" value="${escapeHtml(name)}" placeholder="숙소명 또는 지역 (예: 하카타역 근처)" class="hotel-name flex-1 rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-terracotta" />
           <button type="button" onclick="this.closest('.wiz-hotel-row').remove()" class="w-8 h-8 rounded-xl text-gray-400 hover:text-red-500 text-xs font-bold cursor-pointer">✕</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+<label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" class="confirmed accent-terracotta" ${areaOnly?'':'checked'}>이 숙소는 예약했어요</label>        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[10px] font-bold text-gray-500 mb-1">체크인 날짜</label>
-            <input type="date" min="2020-01-01" max="2099-12-31" value="${escapeHtml(defIn)}" onpaste="handleDatePaste(event, this)" class="hotel-checkin w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
+            <input type="date" readonly role="button" aria-haspopup="dialog" aria-label="체크인" min="2020-01-01" max="2099-12-31" value="${escapeHtml(defIn)}" onpaste="handleDatePaste(event, this)" class="range-date hotel-checkin w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
           </div>
           <div>
             <label class="block text-[10px] font-bold text-gray-500 mb-1">체크아웃 날짜</label>
-            <input type="date" min="2020-01-01" max="2099-12-31" value="${escapeHtml(defOut)}" onpaste="handleDatePaste(event, this)" class="hotel-checkout w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
+            <input type="date" readonly role="button" aria-haspopup="dialog" aria-label="체크아웃" min="2020-01-01" max="2099-12-31" value="${escapeHtml(defOut)}" onpaste="handleDatePaste(event, this)" class="range-date hotel-checkout w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input type="text" value="${escapeHtml(bookingCode)}" placeholder="숙소 예약번호 (선택)" class="hotel-code w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
-          <input type="url" value="${escapeHtml(bookingUrl)}" placeholder="예약 확인 링크 URL (선택)" class="hotel-url w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
+<details><summary>예약번호 (선택)</summary>        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="text" oninput="if(this.value.trim())this.closest('.wiz-hotel-row').querySelector('.confirmed').checked=true"  value="${escapeHtml(bookingCode)}" placeholder="숙소 예약번호 (선택)" class="hotel-code w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
         </div>
-        <div class="flex items-center gap-4 text-xs text-navy font-medium pt-0.5">
+</details>        <div class="flex items-center gap-4 text-xs text-navy font-medium pt-0.5">
           <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${bf ? 'checked' : ''} class="hotel-bf accent-terracotta" /> 조식 포함</label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${dn ? 'checked' : ''} class="hotel-dn accent-terracotta" /> 석식 포함</label>
         </div>
@@ -1667,7 +1789,7 @@
       if (paceWrap) paceWrap.classList.toggle('hidden', !checked);
     }
 
-    function fillSampleWizard() {
+    function fillSampleWizard() {choosePlan('stay',2);choosePlan('air',1);
       const isDom = currentWizardMode === 'domestic';
       document.getElementById('wiz-destination').value = isDom ? '강릉' : '베트남 나트랑';
       document.getElementById('wiz-origin').value = isDom ? '부산 망미역' : '인천공항';
@@ -2154,7 +2276,7 @@
       if (!apiKey) { fileInput.value = ''; openApiModal(); return; }
 
       const btnMap = { 'wiz-flight': 'wiz-flight-shot-btn', 'wiz-rental': 'wiz-rental-shot-btn', 'wiz-hotel': 'wiz-hotel-shot-btn', 'tab-booking': 'booking-shot-btn' };
-      const btn = document.getElementById(btnMap[targetType]);
+ const targetRow=targetType==='wiz-hotel'?fileInput.hotelTarget:null;const btn=targetRow?.querySelector('.hotelShot')||document.getElementById(btnMap[targetType]);
       const origText = btn ? btn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = '✨ 텍스트 추출 중...'; }
 
@@ -2192,9 +2314,14 @@
           if (parsed.bookingCode) document.getElementById('wiz-rental-code').value = parsed.bookingCode;
           showToast('✅ 렌터카 정보를 추출해 입력했습니다! (사진은 즉시 폐기됨)');
         } else if (targetType === 'wiz-hotel') {
-          const rows = document.querySelectorAll('.wiz-hotel-row');
-          if (rows.length === 1 && !rows[0].querySelector('.hotel-name')?.value.trim()) rows[0].remove();
-          addHotelRow(parsed.name || '', parsed.checkIn || '', parsed.checkOut || '', parsed.breakfast !== false, !!parsed.dinner, parsed.bookingCode || '', '');
+if(!targetRow?.isConnected)return;
+for(const key of ['name','checkIn','checkOut','bookingCode']){
+ const field=targetRow.querySelector('.hotel-'+(key==='bookingCode'?'code':key.toLowerCase()));
+ if(parsed[key])field.value=parsed[key];
+}
+if(typeof parsed.breakfast==='boolean')targetRow.querySelector('.hotel-bf').checked=parsed.breakfast;
+if(typeof parsed.dinner==='boolean')targetRow.querySelector('.hotel-dn').checked=parsed.dinner;
+targetRow.querySelector('.confirmed').checked=true;
           showToast('✅ 숙소 예약 정보를 추출해 추가했습니다! (사진은 즉시 폐기됨)');
         } else if (targetType === 'tab-booking') {
           document.getElementById('booking-form-category').value = BOOKING_CATEGORY_META[parsed.category] ? parsed.category : 'etc';
@@ -2212,7 +2339,7 @@
       }
     }
 
-    function collectWizardPayload() {
+    function readWizardInputs() {
       const isDom = currentWizardMode === 'domestic';
       const destination = document.getElementById('wiz-destination').value.trim();
       const origin = document.getElementById('wiz-origin').value.trim();
@@ -2220,8 +2347,8 @@
       const endDate = document.getElementById('wiz-end-date').value;
       const themes = getSelectedChipValues('wiz-theme-chips');
 
-      const flightsOut = Array.from(document.querySelectorAll('#wiz-flight-out-list .flight-seg-input')).map(i => i.value.trim()).filter(Boolean);
-      const flightsIn = Array.from(document.querySelectorAll('#wiz-flight-in-list .flight-seg-input')).map(i => i.value.trim()).filter(Boolean);
+      const flightsOut = Array.from(document.querySelectorAll('#wiz-flight-out-list .flight-seg-input')).map(flightWithDates).filter(Boolean);
+      const flightsIn = Array.from(document.querySelectorAll('#wiz-flight-in-list .flight-seg-input')).map(flightWithDates).filter(Boolean);
       const flightCode = document.getElementById('wiz-flight-code')?.value.trim() || '';
       const flightUrl = document.getElementById('wiz-flight-url')?.value.trim() || '';
       const transports = getSelectedChipValues(isDom ? 'wiz-dom-transport-chips' : 'wiz-intl-transport-chips');
@@ -2234,13 +2361,14 @@
 
       const hotels = Array.from(document.querySelectorAll('.wiz-hotel-row')).map(row => ({
         name: row.querySelector('.hotel-name')?.value.trim() || '',
+areaOnly: !row.querySelector('.confirmed').checked,
         checkIn: row.querySelector('.hotel-checkin')?.value || '',
         checkOut: row.querySelector('.hotel-checkout')?.value || '',
         breakfast: !!row.querySelector('.hotel-bf')?.checked,
         dinner: !!row.querySelector('.hotel-dn')?.checked,
         bookingCode: row.querySelector('.hotel-code')?.value.trim() || '',
         bookingUrl: row.querySelector('.hotel-url')?.value.trim() || ''
-      })).filter(h => h.name);
+      })).filter(h => h.name || h.bookingUrl || h.bookingCode);
 
       const autoAiAll = !!document.getElementById('wiz-anchors-auto-ai')?.checked;
       const pace = document.querySelector('input[name="wiz-pace"]:checked')?.value || '여유롭게';
@@ -2289,8 +2417,8 @@
 - 가는 편 항공/교통: ${p.flightsOut.length ? p.flightsOut.join(' → ') : (p.domTransportNote || '미지정')}
 - 오는 편 항공/교통: ${p.flightsIn.length ? p.flightsIn.join(' → ') : '미지정'}
 - 현지 이동수단: ${p.transports.length ? p.transports.join(', ') : '대중교통/도보'}
-- 렌터카 정보: ${p.rentalPickup ? `인수 ${p.rentalPickup}, 반납 ${p.rentalReturn} (${p.rentalNote})` : '해당 없음'}
-- 숙소 목록: ${p.hotels.length ? p.hotels.map(h => `${h.name} (${h.checkIn}~${h.checkOut}, 조식:${h.breakfast ? '포함' : '미포함'}, 석식:${h.dinner ? '포함' : '미포함'})`).join(' / ') : '미지정'}
+- 렌터카 정보: ${p.transports.includes('렌터카') ? `인수 ${p.rentalPickup||p.startDate+' 시간 미정'}, 반납 ${p.rentalReturn||p.endDate+' 시간 미정'} (${p.rentalNote})` : '해당 없음'}
+- 숙소 목록: ${p.hotels.length ? p.hotels.map(h => h.areaOnly ? `희망 지역(미예약): ${h.name} (${h.checkIn}~${h.checkOut})` : `${h.name} (${h.checkIn}~${h.checkOut}, 조식:${h.breakfast ? '포함' : '미포함'}, 석식:${h.dinner ? '포함' : '미포함'})`).join(' / ') : '미지정'}
 - 희망 장소·활동: ${p.autoAiAll ? `전체 AI 자동 추천 (여행 텐션: ${p.pace})` : (p.anchors.length ? p.anchors.map(a => `${a.date} ${a.timeSlot}: 장소=${a.place || '미지정'}, 활동=${a.activity || '자유 관람'}`).join(' / ') : '여행지 핵심 코스 자동 구성')}
 - 식사·간식 리듬: ${p.rhythm}
 - 선호 음식: ${p.foodLike || '현지 대표 맛집'}
@@ -2405,26 +2533,35 @@ ${ratingRule}
       }];
     }
 
-    async function generateAiGuidebook() {
+    async function generateAiGuidebook(fast=false) {
+      if(working)return;
+      const edit=updating,policy=edit?W('policy').value:'new',manual=policy==='save';
       const payload = collectWizardPayload();
+      if(!payload.destination||!payload.startDate||!payload.endDate||payload.endDate<payload.startDate){goToWizardStep(1);alert('여행지와 여행 기간을 확인해 주세요.');return}
+      if(payload.hotels.some(h=>h.checkOut<=h.checkIn)){goToWizardStep(3);alert('체크아웃은 체크인 다음 날부터 가능합니다.');return}
+      if(manual&&edit.base.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000&&!confirm('기존 일차별 일정은 그대로 두고 여행 기간 표시만 변경할까요?'))return;
       const apiKey = (document.getElementById('wiz-apikey-input').value || getSavedApiKeys()[selectedProvider] || '').trim();
-      if (!apiKey) { showToast('먼저 사용할 AI의 API 키를 입력해 주세요!', true); return; }
-      setSavedApiKey(selectedProvider, apiKey);
-
+      if (!manual&&!apiKey) { goToWizardStep(6);showToast('먼저 사용할 AI의 API 키를 입력해 주세요!', true); return; }
+      if(!manual)setSavedApiKey(selectedProvider, apiKey);working=true;document.getElementById('wizard-modal').inert=true;goToWizardStep(6);W("step-6").parentElement.scrollTop=9999;
       const genBtn = document.getElementById('wiz-generate-btn');
       const loadBox = document.getElementById('wiz-loading-box');
       genBtn.disabled = true;
       genBtn.classList.add('opacity-50');
       loadBox.classList.remove('hidden');
-      updateLoadingStatus('🚀 일정 타임라인과 여행지별 7개 카테고리 명소를 동시에 생성 중입니다... (약 15~35초)');
+      updateLoadingStatus(manual?'수정 내용을 저장하는 중입니다…':'🚀 일정 타임라인과 여행지별 7개 카테고리 명소를 동시에 생성 중입니다... (약 15~35초)');
 
       try {
-        const [timelineRaw, hubsRaw] = await Promise.all([
-          callSelectedAiApi(selectedProvider, apiKey, buildTimelineAiPrompt(payload)),
-          callSelectedAiApi(selectedProvider, apiKey, buildHubPlacesAiPrompt(payload)).catch(() => null)
+        const extra='\n항공편의 직접 입력 일시는 기존 설명보다 우선하며 편명만으로 운항시각을 확정하지 마세요. 미예약 정보는 추천으로만 안내하고 확정 예약을 만들지 마세요. 첫날과 마지막 날은 여유 있게 구성하세요. 숙박 희망 지역: '+(payload.area||'동선에 맞게 추천')+' 렌터카 미정 시 선택했다면 여행 기간 전체 기준. 이동 미정 시 적합한 방법 추천.';
+        const context=policy==='keep'?'\n기존 일정을 최대한 유지하고 변경 조건에 필요한 부분만 조정하세요. 기존 일정: '+JSON.stringify(edit.base.timelineDays):'';
+        const [timelineRaw, hubsRaw] = manual?[]:await Promise.all([
+          callSelectedAiApi(selectedProvider, apiKey, buildTimelineAiPrompt(payload)+extra+context),
+          edit?Promise.resolve(null):callSelectedAiApi(selectedProvider, apiKey, buildHubPlacesAiPrompt(payload)+extra).catch(() => null)
         ]);
 
-        const guideJson = extractJsonFromText(timelineRaw);
+        const guideJson=manual?editClone(edit.record.data):extractJsonFromText(timelineRaw);
+        if(guideJson){guideJson.planInput=payload;guideJson.tripMeta||={};guideJson.tripMeta.dateRange=planDates(payload);guideJson.tripMeta.travelers=payload.guestText;
+        if(edit)guideJson.tripMeta.title=W('name').value.trim()||edit.base.title;
+        if(!manual&&guideJson.reservations){if(!payload.flightsOut.length&&!payload.flightsIn.length)guideJson.reservations.flights=[];if(!payload.hotels.some(h=>!h.areaOnly))guideJson.reservations.hotels=[]}}
         if (!guideJson || !Array.isArray(guideJson.timelineDays) || !guideJson.timelineDays.length) {
           throw new Error('일정 데이터가 올바르게 생성되지 않았습니다. 다시 시도해 주세요.');
         }
@@ -2473,12 +2610,12 @@ ${ratingRule}
             aiTip: ''
           });
         }
-        (payload.hotels || []).forEach((h, idx) => {
+        (payload.hotels || []).filter(h=>!h.areaOnly).forEach((h, idx) => {
           const matchedAi = aiHotels[idx] || aiHotels.find(ah => ah.name && h.name && ah.name.includes(h.name.slice(0, 3))) || {};
           initialBookings.push({
             id: `bk_hotel_${Date.now()}_${idx}`,
             category: 'hotel',
-            title: h.name,
+            title: h.name || '숙소 예약',
             datetime: [h.checkIn, h.checkOut].filter(Boolean).join(' ~ '),
             bookingCode: h.bookingCode || '',
             url: h.bookingUrl || '',
@@ -2487,6 +2624,25 @@ ${ratingRule}
           });
         });
 
+        if(edit){
+          const next=editProjection(guideJson);
+          if(manual&&!liveEqual(payload.startDate,edit.record.data.planInput?.startDate)&&next.timelineDays.length===1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000)
+            next.timelineDays.forEach((day,i)=>{const d=new Date(Date.parse(payload.startDate)+i*86400000);day.dateLabel=(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'('+'일월화수목금토'[d.getUTCDay()]+')'});
+          if(!manual&&!confirm('추천 일정으로 업데이트할까요? 기존 일정은 이전 버전으로 보관됩니다.'))return;
+          if(!manual&&next.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000)throw Error('AI가 여행 일수를 맞추지 못했습니다. 다시 시도해 주세요.');
+          await editCommit(edit.id,edit.base,next);
+          const latest=getSavedTrips().find(x=>x.id===edit.id);
+          latest.bookings||=[];
+          for(const [i,b] of initialBookings.entries()){
+            if(liveEqual(edit.record.data.planInput,payload))break;
+            const same=latest.bookings.find(x=>x.category===b.category&&(b.category!=='hotel'||x.title===b.title));
+            if(!same)latest.bookings.push(b);
+            else if(!liveEqual(edit.record.data.planInput,payload)&&['detail','datetime','bookingCode','url'].some(k=>b[k]&&b[k]!==same[k])){
+             if(confirm(same.title+' 예약 정보를 새 입력값으로 변경할까요? 취소하면 기존 예약을 유지합니다.'))Object.assign(same,{...b,id:same.id,bookingCode:b.bookingCode||same.bookingCode,url:b.url||same.url});
+            }
+          }
+          upsertTrip(latest);working=false;closeWizard();openSavedTrip(edit.id);showToast('가이드북을 업데이트했습니다.');return;
+        }
         const tripRecord = {
           id: 'trip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
           mode: payload.mode,
@@ -2503,13 +2659,13 @@ ${ratingRule}
         currentTripId = tripRecord.id;
         currentTripData = guideJson;
 
-        closeWizard();
+        working=false;closeWizard();
         renderGuidebookView();
         showToast('🎉 맞춤 여행 가이드북이 완성되었습니다!');
       } catch (err) {
         showToast(`AI 생성 오류: ${err.message || err}`, true);
       } finally {
-        genBtn.disabled = false;
+        document.getElementById('wizard-modal').inert=false;working=false;genBtn.disabled = false;
         genBtn.classList.remove('opacity-50');
         loadBox.classList.add('hidden');
       }
@@ -2888,7 +3044,7 @@ ${ratingRule}
                 <span class="px-2.5 py-1 rounded-full bg-terracottaLight text-terracotta text-xs font-bold">${escapeHtml(ev.badge || '일정')}</span>
                 ${wishInEv > 0 ? `<span class="px-2.5 py-1 rounded-full bg-terracotta text-white text-xs font-extrabold">★ 찜 ${wishInEv}</span>` : ''}
               </div>
-              <button type="button" onclick="toggleEventCollapse(${evIdx})" class="text-xs text-gray-400 hover:text-navy font-semibold shrink-0 cursor-pointer" id="ev-toggle-btn-${evIdx}">접기 ▲</button>
+              <button type="button" onclick="openDirectEditor();document.getElementById('trip-edit-body').querySelectorAll(':scope > div.bg-white')[currentDayIndex]?.querySelectorAll('div.bg-ivory')[${evIdx}]?.scrollIntoView()" class="text-sage font-bold p-2">수정</button><button type="button" onclick="toggleEventCollapse(${evIdx})" class="text-xs text-gray-400 hover:text-navy font-semibold shrink-0 cursor-pointer" id="ev-toggle-btn-${evIdx}">접기 ▲</button>
             </div>
 
             <div class="space-y-1">
@@ -3164,7 +3320,7 @@ ${ratingRule}
       const aiFlights = res.flights || [];
       const aiHotels = res.hotels || [];
 
-      if (aiFlights.length) {
+      if (aiFlights.length && !rec.data.planInput) {
         const flightBk = rec.bookings.find(b => b.category === 'flight');
         const mergedFlightTips = aiFlights.map(f => f.tip ? `[${f.direction || '항공'}] ${f.tip}` : '').filter(Boolean).join('\n');
         if (flightBk) {
@@ -3184,7 +3340,7 @@ ${ratingRule}
         }
       }
 
-      if (aiHotels.length) {
+      if (aiHotels.length && !rec.data.planInput) {
         aiHotels.forEach((ah, idx) => {
           const hotelBks = rec.bookings.filter(b => b.category === 'hotel');
           const matched = hotelBks[idx] || hotelBks.find(b => b.title && ah.name && (b.title.includes(ah.name.slice(0, 3)) || ah.name.includes(b.title.slice(0, 3))));
@@ -4697,13 +4853,13 @@ ${ratingRule}
     // Travel editor: snapshots are encrypted inside the server data field, never in localStorage.
     let tripEditDraft=null,tripEditBase=null,tripEditId=null,tripEditBusy=false,tripHistoryCache=[];
     const editClone=x=>JSON.parse(JSON.stringify(x));
-    function editProjection(data){const m=data.tripMeta||{};return {title:m.title||'',dateRange:m.dateRange||'',travelers:m.travelers||'',timelineDays:editClone(data.timelineDays||[])};}
-    function editApply(data,p){return {...data,tripMeta:{...data.tripMeta,title:p.title,dateRange:p.dateRange,travelers:p.travelers},timelineDays:editClone(p.timelineDays)};}
+    function editProjection(data){const m=data.tripMeta||{};return {planInput:data.planInput||null,title:m.title||'',dateRange:m.dateRange||'',travelers:m.travelers||'',timelineDays:editClone(data.timelineDays||[])};}
+    function editApply(data,p){return {...data,planInput:p.planInput||data.planInput,tripMeta:{...data.tripMeta,title:p.title,dateRange:p.dateRange,travelers:p.travelers},timelineDays:editClone(p.timelineDays)};}
     function refreshEditHeader(){const m=currentTripData?.tripMeta||{},a=document.getElementById('edit-header-title'),b=document.getElementById('edit-header-meta');if(a)a.textContent=(m.countryFlag||'🧭')+' '+(m.title||'맞춤 여행 가이드북');if(b)b.textContent=(m.dateRange||'')+' · '+(m.travelers||'');}
     function editModal(title){let el=document.getElementById('trip-edit-modal');if(!el){el=document.createElement('div');el.id='trip-edit-modal';el.className='fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-3';document.body.append(el);}el.classList.remove('hidden');el.innerHTML=`<section class="bg-ivory rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl"><header class="bg-navy text-white p-4 flex items-center justify-between"><h2 class="text-lg">${escapeHtml(title)}</h2><button class="px-4 py-2" onclick="closeTripEditor()">✕ 닫기</button></header><div id="trip-edit-body" class="p-4 overflow-y-auto space-y-3"></div></section>`;return document.getElementById('trip-edit-body');}
     function closeTripEditor(){if(tripEditBusy)return;document.getElementById('trip-edit-modal')?.classList.add('hidden');tripEditDraft=null;tripEditBase=null;tripHistoryCache=[];tripEditId=null;}
     const editInputClass='w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base';
-    function openTripEditor(){const r=getCurrentTripRecord();if(!r||tripEditBusy)return;tripEditId=r.id;tripEditBase=editProjection(r.data);tripEditDraft=editClone(tripEditBase);editModal('여행 수정하기');renderTripEditor();}
+    function openDirectEditor(id){const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(!r||tripEditBusy)return;tripEditId=r.id;tripEditBase=editProjection(r.data);tripEditDraft=editClone(tripEditBase);editModal('여행 수정하기');renderTripEditor();}
     function renderTripEditor(){const b=document.getElementById('trip-edit-body'),p=tripEditDraft;if(!b||!p)return;
       b.innerHTML=`<p class="text-sm text-sage">가족 메모, 준비물, 찜 목록, 예약 및 정산은 그대로 유지됩니다. 수정 전 일정은 Firebase에 최근 3개까지 보관됩니다.</p><p class="text-sm text-gray-600">개인 여행도 수정 이력을 보관하려면 최초 저장 시 비공개 클라우드 공간을 만듭니다. 초대 링크를 보내기 전에는 가족에게 공개되지 않습니다. 인터넷 연결이 필요합니다.</p>${[['title','여행 제목'],['dateRange','여행 기간 (표시 문구)'],['travelers','여행 인원 (표시 문구)']].map(([k,l])=>`<label class="block text-sm font-bold">${l}<input class="${editInputClass}" value="${escapeHtml(p[k])}" oninput="tripEditDraft.${k}=this.value"></label>`).join('')}
       ${p.timelineDays.map((d,i)=>`<div class="bg-white border rounded-2xl p-3 space-y-3"><div class="flex justify-between items-center"><b>${i+1}일차</b><div><button onclick="editMoveDay(${i},-1)" class="p-2">↑</button><button onclick="editMoveDay(${i},1)" class="p-2">↓</button><button onclick="editRemoveDay(${i})" class="p-2 text-terracotta">삭제</button></div></div><label class="block text-sm">날짜<input class="${editInputClass}" value="${escapeHtml(d.dateLabel||'')}" oninput="tripEditDraft.timelineDays[${i}].dateLabel=this.value"></label><label class="block text-sm">하루 일정 제목<input class="${editInputClass}" value="${escapeHtml(d.themeTitle||'')}" oninput="tripEditDraft.timelineDays[${i}].themeTitle=this.value"></label>
@@ -4732,7 +4888,7 @@ ${ratingRule}
         const local=getSavedTrips().find(t=>t.id===id);if(local){local.data=editApply(local.data,next);liveStoreRemote(local);}return;
       }throw Error('동시 수정으로 저장하지 못했습니다. 다시 시도해 주세요.');
     }
-    async function saveTripEdit(){if(tripEditBusy||!tripEditDraft)return;const p=editClone(tripEditDraft);if(!p.title.trim()||!p.timelineDays.length||p.timelineDays.some(d=>(d.events||[]).some(e=>!e.title.trim())||(d.mapStops||[]).some(m=>!m.name.trim()||!Number.isFinite(m.lat)||!Number.isFinite(m.lng)||Math.abs(m.lat)>90||Math.abs(m.lng)>180))){editStatus('여행 제목, 날짜, 일정 제목 및 지도 좌표를 확인해 주세요.');return;}p.timelineDays.forEach((d,i)=>{d.day=i+1;(d.mapStops||[]).forEach((m,j)=>m.order=j+1);});if(liveEqual(p,tripEditBase)){closeTripEditor();return;}tripEditBusy=true;const id=tripEditId,btn=document.getElementById('trip-edit-save');btn.disabled=true;editStatus('클라우드에 저장 중…');try{await editCommit(id,tripEditBase,p);tripEditBusy=false;closeTripEditor();if(currentTripId===id){refreshEditHeader();document.getElementById('live-leave-btn')?.classList.remove('hidden');liveStart(id);liveRefreshPending=true;liveRefresh();}showToast('여행 수정 내용을 저장했습니다.');}catch(e){editStatus(e.message);showToast(e.message,true);}finally{tripEditBusy=false;btn.disabled=false;}}
+    async function saveTripEdit(){if(tripEditBusy||!tripEditDraft)return;const p=editClone(tripEditDraft);if(!p.title.trim()||!p.timelineDays.length||p.timelineDays.some(d=>(d.events||[]).some(e=>!e.title.trim())||(d.mapStops||[]).some(m=>!m.name.trim()||!Number.isFinite(m.lat)||!Number.isFinite(m.lng)||Math.abs(m.lat)>90||Math.abs(m.lng)>180))){editStatus('여행 제목, 날짜, 일정 제목 및 지도 좌표를 확인해 주세요.');return;}p.timelineDays.forEach((d,i)=>{d.day=i+1;(d.mapStops||[]).forEach((m,j)=>m.order=j+1);});if(liveEqual(p,tripEditBase)){closeTripEditor();return;}tripEditBusy=true;const id=tripEditId,btn=document.getElementById('trip-edit-save');btn.disabled=true;editStatus('클라우드에 저장 중…');try{await editCommit(id,tripEditBase,p);tripEditBusy=false;closeTripEditor();if(currentTripId===id){refreshEditHeader();document.getElementById('live-leave-btn')?.classList.remove('hidden');liveStart(id);liveRefreshPending=true;liveRefresh();}if(!document.getElementById('home-view').classList.contains('hidden'))renderSavedTripsHome();showToast('여행 수정 내용을 저장했습니다.');}catch(e){editStatus(e.message);showToast(e.message,true);}finally{tripEditBusy=false;btn.disabled=false;}}
     async function openTripHistory(){const r=getCurrentTripRecord();if(!r||tripEditBusy)return;tripEditId=r.id;const b=editModal('이전 버전 복구');b.textContent='이전 버전을 불러오는 중…';tripEditBusy=true;try{const room=await editRoom(r.id,false);if(!room){b.textContent='아직 저장된 수정 이력이 없습니다. 여행 수정 후 이용할 수 있습니다.';return;}const client=await liveClient(room.config),wrapper=await liveDecrypt(room,(await liveGet(room,client,'/fields/data')).value);tripEditBase=editProjection(wrapper.value);tripHistoryCache=Array.isArray(wrapper.versions)?wrapper.versions.slice(0,3):[];b.innerHTML='<p class="text-sm">최근 이전 버전 3개를 보관합니다. 복구하면 현재 일정도 이전 버전으로 보관되며 가족 메모·정산·준비물·예약은 유지됩니다.</p>'+ (tripHistoryCache.length?tripHistoryCache.map((v,i)=>`<div class="bg-white rounded-xl border p-3 space-y-2"><b>${escapeHtml(v.snapshot.title)}</b><p class="text-sm">${escapeHtml(v.snapshot.dateRange)} · ${v.snapshot.timelineDays.length}일</p><p class="text-xs text-gray-600">${escapeHtml(new Date(v.at).toLocaleString('ko-KR'))}</p><button class="w-full py-3 rounded-xl bg-navy text-white" onclick="restoreTripVersion(${i})">이 버전으로 복구</button></div>`).join(''):'<p>아직 이전 버전이 없습니다.</p>')+'<div id="trip-edit-status" role="status" class="text-sm"></div>';}catch(e){b.textContent=e.message;}finally{tripEditBusy=false;}}
     async function restoreTripVersion(i){if(tripEditBusy||!tripHistoryCache[i]||!confirm('이전 일정으로 복구할까요? 현재 일정도 최근 이력에 보관됩니다.'))return;tripEditBusy=true;const id=tripEditId;editStatus('복구 중…');try{await editCommit(id,tripEditBase,tripHistoryCache[i].snapshot);tripEditBusy=false;closeTripEditor();refreshEditHeader();liveRefreshPending=true;liveRefresh();showToast('이전 여행 일정을 복구했습니다.');}catch(e){editStatus(e.message);}finally{tripEditBusy=false;}}
 
@@ -4756,5 +4912,109 @@ ${ratingRule}
       }
     });
   </script>
+<style>
+#wizard-modal input.range-date{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B2A41' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2'/%3E%3C/svg%3E");background-position:right 11px center;background-size:20px;background-repeat:no-repeat;padding:10px 36px 10px 10px;color:#1b2a41;appearance:none}
+.range-date::-webkit-calendar-picker-indicator{display:none}
+.ticket{background:#fff6ef;border:1px solid #f1d8c8;border-radius:16px;padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.ticket button{white-space:normal}
+.airpair{width:100%;display:grid;gap:3px}
+
+.airOr{display:flex;align-items:center;gap:12px;margin:9px 0;font-size:14px;font-weight:700;color:#52627a}
+.airOr:before,.airOr:after{content:"";flex:1;border-top:1px solid #dce1e9}
+.hotel-name,.hotel-url{min-width:0}
+.hotelTools{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.hotelTools label{flex:1 1 200px;min-width:0}
+.hotelTools button,.hotelTools input.hotel-url{min-height:44px}
+.airLaunch{border:1px solid #b8cfc6;border-radius:12px;background:#eef6f2;color:#285645;padding:9px 4px;font-size:15px;white-space:pre-line}
+.airClear{font-size:14px;color:#566276}
+#dates #airTimes:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#airTimes label{min-width:0;font-size:14px}
+#airTimes input{display:block;width:100%;border:1px solid #bcc7cf;padding:5px;border-radius:10px}
+#airTimes p{grid-column:1/-1;font-size:14px;color:#45566a}
+#dates.airMode section{gap:7px}
+#dates.airMode .week button{min-height:36px}
+.airpair input{display:block;width:100%;border:1px solid #ddd;border-radius:12px;background-color:white}
+#dates{margin:auto;width:min(420px,96vw);max-height:94dvh;border-radius:22px;background:white;color:#1b2a41;padding:0;box-shadow:0 15px 60px #10203333;font:500 16px/1.4 var(--read)}
+#dates::backdrop{background:#10203999}
+#dates section{padding:16px;display:grid;gap:12px}
+#dates nav,#dates footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#dates button,#dates select{min-height:42px;padding:5px;border-radius:10px;cursor:pointer;font-size:16px}
+#dates nav button{min-width:38px;background:#f6f4ef}
+#dates button:disabled{opacity:.36;cursor:default}
+#dates footer button{flex:1;background:#f2f4f6}
+#dates #applyDates{background:#b84412;color:white}
+#dates .week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:4px}
+#dates .week>:nth-child(7n+1){color:#b53528}
+#dates .week>:nth-child(7n){color:#215da6}
+#dates .week button:hover,#dates select{background:#faf1e9}
+#dates .week button.between{background:#ffecdf;border-radius:0}
+#dates .week button.edge{background:#b84412;color:white}
+#dates .today{box-shadow:inset 0 0 0 2px #3d6b5b}
+#dates output{display:block;text-align:center;background:#faf7f2;border-radius:12px;padding:10px;font-weight:600}
+#dates small{display:block;font-size:14px;color:#456356;margin-top:4px}
+@media(max-width:370px){#dates section{padding:10px}#dates button,#dates select{font-size:15px}}
+</style>
+<dialog id="dates" aria-labelledby="dateTitle"><section>
+<nav><h2 id="dateTitle" style="font-size:20px"></h2><button aria-label="닫기" id="dateClose">✕</button></nav>
+<output aria-live="polite" id="dateInfo"></output>
+<nav><button id="prevDate" aria-label="이전 달">‹</button><select id="yrDate" aria-label="연도"></select><select id="moDate" aria-label="월"></select><button id="nextDate" aria-label="다음 달">›</button></nav>
+<div class="week" id="dateGrid"></div>
+<div id="airTimes" hidden><label>출발 시간<input type="time" id="airFrom"></label><label>도착 시간<input type="time" id="airTo"></label><p>각 공항의 현지 시각으로 입력하세요. 당일 도착은 같은 날짜를 두 번 누르세요.</p></div><footer><button id="resetDates">다시 선택</button><button id="applyDates">적용</button></footer>
+</section></dialog>
+<script>
+function paintAir(box){
+ const [a,b,x,y]=[...box.querySelectorAll('input')].map(e=>e.value);
+ const filled=a||b||x||y;
+ box.querySelector('.airLaunch').textContent=filled?'출발  '+(a||'')+' '+x+'\n도착  '+(b||'')+' '+y:'📅 출발·도착 일시 선택';
+ box.querySelector('.airClear').hidden=!filled;
+}
+function flightWithDates(i){
+ const [a,b]=i.parentElement.parentElement.querySelectorAll('.range-date');
+ return [i.value.trim(),a?.value&&b?.value?'출발일 '+a.value+' → 도착일 '+b.value:''].filter(Boolean).join(' · ');
+}
+(()=>{
+ const at=[document.getElementById('airFrom'),document.getElementById('airTo')];let air;
+ document.addEventListener('click',e=>{const b=e.target.closest('.airLaunch');if(b)open(b)});
+ const el=id=>document.getElementById(id),dlg=el('dates'),grid=el('dateGrid'),yr=el('yrDate'),mo=el('moDate'),pad=n=>String(n).padStart(2,'0');
+ let pair,labels,start,end,month,hotel,source;
+ for(let i=2020;i<=2099;i++)yr.add(new Option(i+'년',i));
+ for(let i=1;i<=12;i++)mo.add(new Option(i+'월',i));
+ function open(input){
+ source=input;const host=input.closest('.wiz-hotel-row,.airpair');hotel=!!input.closest('.wiz-hotel-row');
+ air=input.closest('.airpair');el('airTimes').hidden=!air;dlg.classList.toggle('airMode',!!air);
+ if(air)at.forEach((t,i)=>t.value=air.querySelectorAll('[type=time]')[i].value);
+ pair=host?[...host.querySelectorAll('.range-date')]:[el('wiz-start-date'),el('wiz-end-date')];
+ labels=hotel?['체크인','체크아웃']:host?['출발일','도착일']:['시작일','종료일'];
+ el('dateTitle').textContent=hotel?'숙박 기간 선택':host?'항공 일정 선택':'여행 기간 선택';
+ start=pair[0].value;end=pair[1].value;
+ if(air&&!start){start=end=el(input.closest('#wiz-flight-in-list')?'wiz-end-date':'wiz-start-date').value}
+ const seed=input.value||start||end||el(input.closest('#wiz-flight-in-list')?'wiz-end-date':'wiz-start-date').value;
+ const d=(seed||start)?new Date((seed||start)+'T12:00:00'):new Date();
+ month=Math.max(24240,Math.min(25199,d.getFullYear()*12+d.getMonth()));draw();dlg.showModal()
+ }
+ function draw(){
+ const y=Math.floor(month/12),m=month%12,now=new Date();yr.value=y;mo.value=m+1;
+ el('prevDate').disabled=month<=24240;el('nextDate').disabled=month>=25199;
+ const n=(Date.parse(end)-Date.parse(start))/86400000,ok=n>0||(!hotel&&n===0);
+ el('applyDates').disabled=!ok;
+ el('dateInfo').innerHTML=(start||labels[0])+' ~ '+(end||labels[1])+'<small>'+(ok?(hotel?n+'박':n===0?'당일':n+'박 '+(n+1)+'일')+' · 새 날짜를 누르면 다시 시작합니다':(start?labels[1]:labels[0])+'을 선택해 주세요'+(hotel?' (1박 이상)':''))+'</small>';
+ if(air)el('dateInfo').innerHTML='출발 '+(start||'선택')+' → 도착 '+(end||'선택')+'<small>'+(ok?'날짜를 바꾸려면 출발일과 도착일을 차례로 선택하세요':start?'도착일을 선택하세요':'출발일을 선택하세요')+'</small>';
+ grid.innerHTML=[...'일월화수목금토'].map(x=>'<span>'+x+'</span>').join('')+'<i></i>'.repeat(new Date(y,m,1).getDay());
+ for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
+ const v=y+'-'+pad(m+1)+'-'+pad(i),b=document.createElement('button');b.textContent=i;b.dataset.date=v;b.setAttribute('aria-label',v);
+ b.className=v===start||v===end?'edge':v>start&&v<end?'between':'';
+ if(now.toDateString()===new Date(y,m,i).toDateString()){b.classList.add('today');b.setAttribute('aria-current','date')}
+ b.onclick=()=>{if(!start||end||v<start){start=v;end=''}else if(!hotel||v!==start)end=v;draw();grid.querySelector('[data-date="'+v+'"]').focus({preventScroll:true})};grid.append(b)
+ }}
+ yr.onchange=mo.onchange=()=>{month=+yr.value*12+Number(mo.value)-1;draw()};
+ el('prevDate').onclick=()=>{month--;draw()};el('nextDate').onclick=()=>{month++;draw()};
+ el('resetDates').onclick=()=>{if(air)at.forEach(t=>t.value='');start=end='';draw()};
+ el('dateClose').onclick=()=>dlg.close();
+ el('applyDates').onclick=()=>{pair[0].value=start;pair[1].value=end;if(air){air.querySelectorAll('[type=time]').forEach((t,i)=>t.value=at[i].value);paintAir(air)}if(pair[0].id==='wiz-start-date'){pair[1].min=start;onTripDateChanged()}dlg.close()};
+ dlg.onclose=()=>source?.focus({preventScroll:true});
+ document.addEventListener('click',e=>{if(e.target.matches('input.range-date'))open(e.target)});
+ document.addEventListener('keydown',e=>{if(e.target.matches('input.range-date')&&['Enter',' '].includes(e.key)){e.preventDefault();open(e.target)}});
+})();
+</script>
 </body>
 </html>
