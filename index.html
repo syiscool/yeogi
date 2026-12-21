@@ -1491,7 +1491,7 @@ function openWizard(mode='international',step=1,r=null){
  W('step-3').innerHTML='<p id="wiz-period"></p>'+wizardPanel('stay','숙소나 숙박 지역을 정하셨나요?',['아직 미정','예약 완료 · 지역만 결정'],W('step-3').innerHTML); W('stay-panel').parentElement.insertAdjacentHTML('beforeend','<p>미정이면 동선에 맞는 숙박 지역을 추천합니다.</p>');
  for(const k of ['air','rent','stay'])choosePlan(k,0);
  W('next-btn').insertAdjacentHTML('beforebegin','<button id="wiz-fast" class="shortcut" onclick="generateAiGuidebook(true)">AI로 바로 만들기</button><button id="wiz-review" class="shortcut" onclick="goToWizardStep(6)">수정 마무리</button>');
- W('step-6').insertAdjacentHTML('afterbegin','<div id="wiz-options" class="choice"><b>어떻게 수정할까요?</b><input type="hidden" id="wiz-policy" value="keep"><div role="radiogroup" aria-label="수정 방식"><label class="policyCard"><input type="radio" name="editChoice" value="keep" checked><span><strong>기존 일정 유지하며 조정</strong><small>기존 동선을 참고해 시간과 장소를 조정해요. 이전 추천은 가볼만한 곳에 남아요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="food" ><span><strong>식당·카페 추가 추천</strong><small>기존 식당과 카페는 그대로 두고 식사 시간과 동선에 맞는 곳을 더 찾아요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="place" ><span><strong>여행지별 가볼만한 곳 추가 추천</strong><small>일정과 기존 목록은 유지하고 거점마다 새로운 장소를 더해요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="new" ><span><strong>전체 일정 새로 짜기</strong><small>방문 순서와 시간을 새로 짜요. 기존 장소는 가볼만한 곳에 남아요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="save" ><span><strong>정보만 수정하고 일정 유지</strong><small>AI를 쓰지 않고 입력한 여행 정보만 저장해요.</small></span></label></div><p id="wiz-only" hidden>부분 추천은 저장된 여행을 기준으로 해요. 다른 단계에서 바꾼 정보는 저장되지 않아요.</p><p>메모·찜·준비물·정산은 유지됩니다. 수정 전 일정은 클라우드에 3개까지 보관됩니다. 예약 삭제는 예약 탭에서 해주세요.</p></div>');
+ W('step-6').insertAdjacentHTML('afterbegin','<div id="wiz-options" class="choice"><b>어떻게 수정할까요?</b><input type="hidden" id="wiz-policy" value="keep"><div role="radiogroup" aria-label="수정 방식"><label class="policyCard"><input type="radio" name="editChoice" value="keep" checked><span><strong>기존 일정 유지하며 조정</strong><small>기존 동선을 참고해 시간과 장소를 조정해요. 이전 추천은 가볼만한 곳에 남아요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="food" ><span><strong>식당·카페 추가 추천</strong><small>기존 식당과 카페는 그대로 두고 식사 시간과 동선에 맞는 곳을 더 찾아요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="place" ><span><strong>여행지별 가볼만한 곳 추가 추천</strong><small>일정과 기존 목록은 유지하고 거점마다 새로운 장소를 더해요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="new" ><span><strong>전체 일정 다시 추천</strong><small>입력한 여행 조건만으로 처음부터 다시 짜요. 기존 일정과 가볼만한 곳은 새 결과로 교체돼요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="save" ><span><strong>정보만 수정하고 일정 유지</strong><small>AI를 쓰지 않고 입력한 여행 정보만 저장해요.</small></span></label></div><p id="wiz-only" hidden>부분 추천은 저장된 여행을 기준으로 해요. 다른 단계에서 바꾼 정보는 저장되지 않아요.</p><p>메모·찜·준비물·정산은 유지됩니다. 수정 전 일정은 클라우드에 3개까지 보관됩니다. 예약 삭제는 예약 탭에서 해주세요.</p></div>');
  W('options').hidden=!r;document.getElementById('selfCreate').hidden=!!r;
  W('options').addEventListener('change',e=>{
  if(e.target.name!=='editChoice')return;
@@ -2243,6 +2243,7 @@ function geminiRequestError(code,body,kind,model){
   else msg='Gemini가 요청을 받아들이지 않았어요. 아래 상세 오류에서 요청 종류를 확인해 주세요.';
  }
  const e=new Error(msg+' ('+code+')');
+ e.httpStatus=code;
  const title=({timeline:'전체 여행 일정',results:'식당·카페',hubs:'거점별 장소',items:'개별 장소',translation:'회화 번역'})[kind]||'예약 사진';
  // Do not echo raw provider messages, inputs, credentials, or arbitrary server fields.
  const field=context.match(/\b(responseJsonSchema|response_json_schema|responseSchema|responseMimeType|generationConfig|maxOutputTokens|inlineData|contents|temperature)\b/i)?.[0];
@@ -2259,6 +2260,7 @@ function checkGuideShape(text,kind){
  if(!list(obj[field]))invalid();
  if(kind==='timeline'){
   if(!obj.timelineDays.length||!record(obj.tripMeta)||!list(obj.phrases)||!list(obj.checklistData)||!list(obj.reservations?.flights)||!list(obj.reservations?.hotels))invalid();
+  for(const key of ['transportSummary','budgetSummary'])if(obj.reservations?.[key]!=null&&!Array.isArray(obj.reservations[key]))invalid();
   for(const day of obj.timelineDays){
    if(!list(day.mapStops)||!list(day.events)||!day.events?.length)invalid();
    for(const ev of day.events)if(!ev.title?.trim?.()||!list(ev.places)||(ev.tips!=null&&!Array.isArray(ev.tips)))invalid();
@@ -2285,6 +2287,20 @@ async function freeGemini(provider,key,parts,limit,kind){
  const text=candidate?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');
  if(!text)throw Error('AI 응답이 비어 있어요. 입력한 내용은 유지됩니다.');
  return checkGuideShape(text,kind)??text;
+}
+// Retry only the failed generation request, never a save or a completed batch.
+async function guideRequest(key,prompt,kind,ui){
+ const provider=selectedProvider,delays=[2,5];
+ for(let attempt=0;;attempt++){
+  try{return await callSelectedAiApi(provider,key,prompt,kind)}
+  catch(err){
+   if(err.httpStatus!==503||attempt>=delays.length)throw err;
+   const seconds=delays[attempt],label=kind==='timeline'?'일정 생성':'장소 추천';
+   ui.show('Gemini가 잠시 응답하지 않아요',seconds+'초 후 '+label+' 요청을 다시 보냅니다. ('+(attempt+1)+'/2)');
+   await new Promise(resolve=>setTimeout(resolve,seconds*1000));
+   ui.show(label+' 요청을 다시 보냈어요','Gemini의 응답을 기다리고 있어요.');
+  }
+ }
 }
 async function callSelectedAiApi(provider,apiKey,prompt,kind='items'){
  return freeGemini(provider,apiKey,[{text:prompt+'\nJSON 객체 하나만 출력. 설명과 팁은 짧은 한 문장.'+(kind==='timeline'?' day는 1부터 마지막 날까지 순서대로 빠짐없이 작성.':'')}],16384,kind);
@@ -2983,7 +2999,7 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
   const batch=jobs.slice(i,i+2);
   ui.show('주변 장소를 찾고 있어요',batch.map(j=>j.g.h.hubName).join(' · ')+' ('+Math.ceil((i+1)/2)+' / '+Math.ceil(jobs.length/2)+')');
   try{
-   const raw=await callSelectedAiApi(selectedProvider,key,buildHubPlacesAiPrompt(p,batch.map(j=>j.request)),'hubs');
+   const raw=await guideRequest(key,buildHubPlacesAiPrompt(p,batch.map(j=>j.request)),'hubs',ui);
    const rows=extractJsonFromText(raw,'hubPlacesData').hubPlacesData;
    for(const {g,request} of batch){
     const row=rows.find(x=>x.hubId===request.hubId)||rows.find(x=>x.hubName===request.hubName&&batch.filter(j=>j.request.hubName===x.hubName).length===1);
@@ -3017,12 +3033,18 @@ async function addDiningToTrip(){
  const ui=wizardProgress();working=true;
  try{
   if(await ui.ask('식당과 카페를 더 찾을까요?','전체 일정에서 부족한 곳만 추가합니다. 날짜, 동선, 기존 추천과 찜은 유지됩니다. '+(trial?'저장하면 체험 1회가 차감됩니다.':'추가 AI 요청이 발생할 수 있습니다.')+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 중인 가족에게도 반영됩니다.':''),[['ok','추천 장소 추가'],['no','취소']])!=='ok')return;
-  const result=await recommendPools(data,placeProfile(data),key,ui,'gap');
+  let result;
+  try{result=await recommendPools(data,placeProfile(data),key,ui,'gap')}
+  catch(err){
+   await ui.ask('식당·카페를 더 찾지 못했어요',wizardError(err)+' 기존 일정과 추천은 그대로예요.',[['ok','확인']],err.diagnostic);
+   return;
+  }
   if(!result.added){showToast('새로 추가된 장소가 없습니다.');return}
   ui.show('추천 장소를 저장하고 있어요','기존 일정과 함께 저장합니다.');
   await saveSpot(rec,{group:'day'},null,data);
   if(trial)localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));
-  paintTrial();currentTripData=getCurrentTripRecord().data;renderDaySelectorAndTimeline();showToast(result.error?'일부만 추가했어요. '+wizardError(result.error):'추천 장소를 추가했습니다.');
+  paintTrial();currentTripData=getCurrentTripRecord().data;renderDaySelectorAndTimeline();if(result.error)await ui.ask('찾은 곳까지 저장했어요',wizardError(result.error)+' 남은 곳은 나중에 더 찾을 수 있어요.',[['ok','확인']],result.error.diagnostic);
+  else showToast('추천 장소를 추가했습니다.');
  }catch(e){await ui.ask('추천 장소를 저장하지 못했습니다',wizardError(e),[['ok','확인']],e.diagnostic)}
  finally{working=false;ui.close()}
 }
@@ -3232,7 +3254,7 @@ statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 
  }
         const extra='\n항공편의 직접 입력 일시는 기존 설명보다 우선하며 편명만으로 운항시각을 확정하지 마세요. 미예약 정보는 추천으로만 안내하고 확정 예약을 만들지 마세요. 첫날과 마지막 날은 여유 있게 구성하세요. 숙박 희망 지역: '+(payload.area||'동선에 맞게 추천')+' 렌터카 미정 시 선택했다면 여행 기간 전체 기준. 이동 미정 시 적합한 방법 추천.';
         const context=policy==='keep'?' 기존 동선은 최대한 유지하고 변경 조건만 조정하세요. '+JSON.stringify(edit.base.timelineDays.map(d=>[d.dateLabel,d.themeTitle,d.events.map(e=>[e.time,e.title,e.basePoint])])):'';
-        const timelineRaw=manual?null:await callSelectedAiApi(selectedProvider,apiKey,buildTimelineAiPrompt(payload)+extra+context,'timeline');
+        const timelineRaw=manual?null:await guideRequest(apiKey,buildTimelineAiPrompt(payload)+extra+context,'timeline',statusUI);
         const guideJson=self?selfGuide(payload):manual?editClone(edit.record.data):extractJsonFromText(timelineRaw,'timelineDays');
  if(!manual&&(!guideJson.timelineDays.every((day,i)=>Number(day?.day)===i+1&&Array.isArray(day?.events)&&day.events.length&&day.events.every(e=>e&&typeof e.title==='string'))||guideJson.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000))throw Error('AI가 일정 일부를 빠뜨려 저장하지 않았어요. 다시 시도하거나 직접 작성해 주세요.');
         if(guideJson){guideJson.planInput=payload;guideJson.tripMeta||={};guideJson.tripMeta.dateRange=planDates(payload);guideJson.tripMeta.travelers=payload.guestText;
@@ -3244,15 +3266,20 @@ statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 
 let poolWarning='';
 if(!manual){
  for(const day of guideJson.timelineDays)for(const e of day.events){e.places=[];delete e.hubId}
- const previous=edit?editClone(edit.record.data):{timelineDays:[]};
- if(edit)linkPools(previous,placeProfile(previous));
+ guideJson.hubPlacesData=[];
+ if(policy==='keep'){
+ const previous=editClone(edit.record.data);
+ linkPools(previous,placeProfile(previous));
  guideJson.hubPlacesData=previous.hubPlacesData||[];
  const unchanged=['mode','destination','foodLike','foodAvoid','themes','guestText','transports','specialNotes','startDate','endDate'].every(k=>liveEqual(previous.planInput?.[k]??null,payload[k]??null));
  for(const h of guideJson.hubPlacesData){
   if(!unchanged)h.reusable=false;
   for(const list of Object.values(h.categories))for(const x of list)delete x.slots;
  }
+ }
  const outcome=await recommendPools(guideJson,payload,apiKey,statusUI,'build');
+ if(edit&&policy==='new'&&outcome.error)throw outcome.error;
+ if(edit&&policy==='new'&&!outcome.added)poolWarning='추천 장소를 찾지 못했어요. 새 일정에 추천 장소가 없어도 저장할까요? ';
  if(outcome.error)poolWarning='일부 장소를 추가하지 못했어요. '+wizardError(outcome.error);
 }else if(self)guideJson.hubPlacesData=buildFallbackHubsFromTimeline(guideJson);
         const initialBookings = [];
@@ -3306,7 +3333,13 @@ if(!manual){
           if(manual&&!liveEqual(payload.startDate,edit.record.data.planInput?.startDate)&&next.timelineDays.length===1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000)
             next.timelineDays.forEach((day,i)=>{const d=new Date(Date.parse(payload.startDate)+i*86400000);day.dateLabel=(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'('+'일월화수목금토'[d.getUTCDay()]+')'});
           if(!manual&&next.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000)throw Error('AI가 여행 일수를 맞추지 못했습니다. 다시 시도해 주세요.');
-          if(!manual&&await statusUI.ask('추천 일정으로 업데이트할까요?',poolWarning+' 일정은 변경되고 기존 추천은 가볼만한 곳에 남습니다. 메모·찜·정산은 유지돼요.',[['yes','추천 일정으로 변경'],['cancel','취소']])!=='yes')return;
+          if(policy!=='new')next.generated=edit.base.generated;
+          if(!manual){
+            const fresh=policy==='new';
+            const title=fresh?'새 일정과 장소로 교체할까요?':'추천 일정으로 업데이트할까요?';
+            const notice=fresh?'기존 일정과 거점별 추천은 모두 새 결과로 바뀝니다.':'기존 추천은 가볼만한 곳에 남습니다.';
+            if(await statusUI.ask(title,poolWarning+notice+' 예약·메모·찜·준비물·정산은 유지돼요.',[['yes',fresh?'새 결과로 교체':'추천 일정으로 변경'],['cancel','취소']])!=='yes')return;
+          }
 const saved=await saveWizardSchedule(edit,next,statusUI);if(!saved)return;
 statusUI.show('마무리하고 있습니다','이 기기에 일정과 예약 정보를 저장합니다.');
           const latest=getSavedTrips().find(x=>x.id===edit.id);
@@ -3346,7 +3379,7 @@ recordUse();
 
         showToast(poolWarning||(self?'직접 작성할 가이드북을 저장했어요.':'🎉 맞춤 여행 가이드북이 완성되었습니다!'));
       } catch (err) {
-await statusUI.ask('작업을 완료하지 못했습니다',wizardError(err),[['back','입력 화면으로 돌아가기']],err.diagnostic);
+await statusUI.ask(err.httpStatus===503?'Gemini가 아직 응답하지 않아요':'작업을 완료하지 못했습니다',wizardError(err)+(err.httpStatus===503&&edit?' 기존 가이드북은 변경되지 않았어요.':''),[['back','입력 화면으로 돌아가기']],err.diagnostic);
       } finally {
 statusUI.close();        document.getElementById('wizard-modal').inert=false;working=false;genBtn.disabled = false;
         genBtn.classList.remove('opacity-50');
@@ -5583,8 +5616,10 @@ if(room.v===2)url=(await newInvite('trip',url.split('#live=')[1])).url;
     // Travel editor: snapshots are encrypted inside the server data field, never in localStorage.
     let tripEditDraft=null,tripEditBase=null,tripEditId=null,tripEditBusy=false,tripHistoryCache=[];
     const editClone=x=>JSON.parse(JSON.stringify(x));
-    function editProjection(data){const m=data.tripMeta||{};return {planInput:data.planInput||null,title:m.title||'',dateRange:m.dateRange||'',travelers:m.travelers||'',timelineDays:editClone(data.timelineDays||[]),hubPlacesData:editClone(data.hubPlacesData||[])};}
-    function editApply(data,p){return {...data,planInput:p.planInput||data.planInput,tripMeta:{...data.tripMeta,title:p.title,dateRange:p.dateRange,travelers:p.travelers},timelineDays:editClone(p.timelineDays),hubPlacesData:editClone(p.hubPlacesData??data.hubPlacesData??[])};}
+    function editProjection(data){const m=data.tripMeta||{};return {planInput:data.planInput||null,generated:editClone({phrases:data.phrases||[],reservations:data.reservations||{},meta:{countryFlag:m.countryFlag,currency:m.currency,mealRhythm:m.mealRhythm}}),title:m.title||'',dateRange:m.dateRange||'',travelers:m.travelers||'',timelineDays:editClone(data.timelineDays||[]),hubPlacesData:editClone(data.hubPlacesData||[])};}
+    function editApply(data,p){
+      const generated=p.generated;
+      return {...data,...(generated?{phrases:generated.phrases,reservations:generated.reservations}:{}),planInput:p.planInput||data.planInput,tripMeta:{...data.tripMeta,...generated?.meta,title:p.title,dateRange:p.dateRange,travelers:p.travelers},timelineDays:editClone(p.timelineDays),hubPlacesData:editClone(p.hubPlacesData??data.hubPlacesData??[])};}
     function refreshEditHeader(){const m=currentTripData?.tripMeta||{},a=document.getElementById('edit-header-title'),b=document.getElementById('edit-header-meta');if(a)a.textContent=(m.countryFlag||'🧭')+' '+(m.title||'맞춤 여행 가이드북');if(b)b.textContent=(m.dateRange||'')+' · '+(m.travelers||'');}
     function editModal(title){let el=document.getElementById('trip-edit-modal');if(!el){el=document.createElement('div');el.id='trip-edit-modal';el.className='fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-3';document.body.append(el);}el.classList.remove('hidden');el.innerHTML=`<section class="bg-ivory rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl"><header class="bg-navy text-white p-4 flex items-center justify-between"><h2 class="text-lg">${escapeHtml(title)}</h2><button class="px-4 py-2" onclick="closeTripEditor()">✕ 닫기</button></header><div id="trip-edit-body" class="p-4 overflow-y-auto space-y-3"></div></section>`;return document.getElementById('trip-edit-body');}
     function closeTripEditor(){if(tripEditBusy)return;document.getElementById('trip-edit-modal')?.classList.add('hidden');tripEditDraft=null;tripEditBase=null;tripHistoryCache=[];tripEditId=null;}
