@@ -296,7 +296,7 @@ body{overflow-x:clip}
             여행지별 가볼만한 곳 모아보기
           </h2>
           <p class="text-xs text-gray-600 mt-1 leading-relaxed">
-거점에서 이동 시간 20분 이내를 목표로 AI가 추천합니다. 평점·리뷰 수·영업시간·이동시간은 AI 참고 정보로 실제와 다를 수 있습니다. 방문 전 지도에서 확인해 주세요.
+직접 입력한 희망 장소와 숙소에서 이동 시간 20분 이내를 목표로 추천합니다. 평점·리뷰 수·영업시간·이동시간은 AI 참고 정보로 실제와 다를 수 있습니다. 방문 전 지도에서 확인해 주세요.
           </p>
         </div>
 
@@ -1491,7 +1491,7 @@ function openWizard(mode='international',step=1,r=null){
  W('step-3').innerHTML='<p id="wiz-period"></p>'+wizardPanel('stay','숙소나 숙박 지역을 정하셨나요?',['아직 미정','예약 완료 · 지역만 결정'],W('step-3').innerHTML); W('stay-panel').parentElement.insertAdjacentHTML('beforeend','<p>미정이면 동선에 맞는 숙박 지역을 추천합니다.</p>');
  for(const k of ['air','rent','stay'])choosePlan(k,0);
  W('next-btn').insertAdjacentHTML('beforebegin','<button id="wiz-fast" class="shortcut" onclick="generateAiGuidebook(true)">AI로 바로 만들기</button><button id="wiz-review" class="shortcut" onclick="goToWizardStep(6)">수정 마무리</button>');
- W('step-6').insertAdjacentHTML('afterbegin','<div id="wiz-options" class="choice"><b>어떻게 수정할까요?</b><input type="hidden" id="wiz-policy" value="keep"><div role="radiogroup" aria-label="수정 방식"><label class="policyCard"><input type="radio" name="editChoice" value="keep" checked><span><strong>기존 일정 유지하며 조정</strong><small>기존 동선을 참고해 시간과 장소를 조정해요. 이전 추천은 가볼만한 곳에 남아요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="food" ><span><strong>식당·카페 추가 추천</strong><small>기존 식당과 카페는 그대로 두고 식사 시간과 동선에 맞는 곳을 더 찾아요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="place" ><span><strong>여행지별 가볼만한 곳 추가 추천</strong><small>일정과 기존 목록은 유지하고 거점마다 새로운 장소를 더해요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="new" ><span><strong>전체 일정 다시 추천</strong><small>입력한 여행 조건만으로 처음부터 다시 짜요. 기존 일정과 가볼만한 곳은 새 결과로 교체돼요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="save" ><span><strong>정보만 수정하고 일정 유지</strong><small>AI를 쓰지 않고 입력한 여행 정보만 저장해요.</small></span></label></div><p id="wiz-only" hidden>부분 추천은 저장된 여행을 기준으로 해요. 다른 단계에서 바꾼 정보는 저장되지 않아요.</p><p>메모·찜·준비물·정산은 유지됩니다. 수정 전 일정은 클라우드에 3개까지 보관됩니다. 예약 삭제는 예약 탭에서 해주세요.</p></div>');
+ W('step-6').insertAdjacentHTML('afterbegin','<div id="wiz-options" class="choice"><b>어떻게 수정할까요?</b><input type="hidden" id="wiz-policy" value="keep"><div role="radiogroup" aria-label="수정 방식"><label class="policyCard"><input type="radio" name="editChoice" value="keep" checked><span><strong>기존 일정 유지하며 조정</strong><small>기존 동선을 참고해 시간과 장소를 조정해요. 같은 장소와 식사 시간의 추천을 우선 유지해요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="food" ><span><strong>식당·카페 추가 추천</strong><small>기존 식당과 카페는 그대로 두고 식사 시간과 동선에 맞는 곳을 더 찾아요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="place" ><span><strong>여행지별 가볼만한 곳 추가 추천</strong><small>저장된 희망 장소와 숙소 주변에 새로운 장소를 더해요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="new" ><span><strong>전체 일정 다시 추천</strong><small>입력한 여행 조건만으로 처음부터 다시 짜요. 기존 일정과 가볼만한 곳은 새 결과로 교체돼요.</small></span></label><label class="policyCard"><input type="radio" name="editChoice" value="save" ><span><strong>정보만 수정하고 일정 유지</strong><small>AI를 쓰지 않고 입력한 여행 정보만 저장해요.</small></span></label></div><p id="wiz-only" hidden>부분 추천은 저장된 여행을 기준으로 해요. 다른 단계에서 바꾼 정보는 저장되지 않아요.</p><p>메모·찜·준비물·정산은 유지됩니다. 수정 전 일정은 클라우드에 3개까지 보관됩니다. 예약 삭제는 예약 탭에서 해주세요.</p></div>');
  W('options').hidden=!r;document.getElementById('selfCreate').hidden=!!r;
  W('options').addEventListener('change',e=>{
  if(e.target.name!=='editChoice')return;
@@ -2244,14 +2244,14 @@ function geminiRequestError(code,body,kind,model){
  }
  const e=new Error(msg+' ('+code+')');
  e.httpStatus=code;
- const title=({timeline:'전체 여행 일정',results:'식당·카페',hubs:'거점별 장소',items:'개별 장소',translation:'회화 번역'})[kind]||'예약 사진';
+ const title=({timeline:'전체 여행 일정',dining:'식당·카페',hubs:'거점별 장소',items:'개별 장소',translation:'회화 번역'})[kind]||'예약 사진';
  // Do not echo raw provider messages, inputs, credentials, or arbitrary server fields.
  const field=context.match(/\b(responseJsonSchema|response_json_schema|responseSchema|responseMimeType|generationConfig|maxOutputTokens|inlineData|contents|temperature)\b/i)?.[0];
  e.diagnostic=[title,model,'HTTP '+code,status,reason,field].filter(Boolean).join(' · ');
  return e;
 }
 function checkGuideShape(text,kind){
- const field=({timeline:'timelineDays',items:'items',hubs:'hubPlacesData'})[kind];
+ const field=({timeline:'timelineDays',dining:'items',items:'items',hubs:'hubPlacesData'})[kind];
  if(!field)return;
  const obj=extractJsonFromText(text,field);
  const record=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -2534,7 +2534,7 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
   }
   if(!commonTitle(item))continue;
   if(placeText(x.cuisine))item.cuisine=x.cuisine.trim().slice(0,14);
-  if(Array.isArray(x.slots))item.slots=x.slots.filter(v=>typeof v==='string'&&/^\d+-\d+$/.test(v));
+  
   item.mapQuery=placeQuery(item);
   if(overlapsSpot(item,existing)||overlapsSpot(item,picked))continue;
   picked.push(item);
@@ -2553,7 +2553,7 @@ function spotAction(item,raw,group,a,b){
 }
 function spotList(data,ref){
  if(ref.group==='day')return data.timelineDays[ref.a]?.events?.[ref.b]?.places;
- const h=data.hubPlacesData?.[ref.a];
+ const h=visibleHubs(data)[ref.a];
  return h?normalizeHubCategories(h)[ref.b]:null;
 }
 function spotPreview(ui,old,choice,dom,more){
@@ -2724,11 +2724,12 @@ async function saveSpot(rec,ref,choice,bulk=null){
  if(!latest||!liveEqual(latest.data[field],before))throw Error('그동안 목록이 변경됐습니다. 다시 열어 주세요.');
  const after=bulk||editClone(rec.data);
  if(!bulk){
+ let list;
  if(ref.group==='hub'){
-  const h=after.hubPlacesData[ref.a];
-  if(!h.categories)h.categories=normalizeHubCategories(h);
- }
- if(choice===null)spotList(after,ref).splice(+ref.index,1);else spotList(after,ref)[ref.index]=choice;
+  after.hubPlacesData=visibleHubs(after);
+  list=after.hubPlacesData[ref.a].categories[ref.b];
+ }else list=spotList(after,ref);
+ if(choice===null)list.splice(+ref.index,1);else list[ref.index]=choice;
  }else if(!liveEqual(latest.wishlist,rec.wishlist)||!liveEqual(latest.bookings,rec.bookings))throw Error("찜이나 예약이 변경됐어요. 다시 열어 주세요.");
  const base=editProjection(rec.data),next=editProjection(after);
  if(!liveEqual(editProjection(latest.data),base))throw Error('가족이 여행을 변경했어요. 최신 여행을 확인해 주세요.');
@@ -2758,7 +2759,7 @@ async function replaceSpot(button){
    list=[x];
   }else{
    ui.show('다른 장소를 찾고 있습니다','원래 장소는 교체를 확정할 때까지 유지됩니다.');
-   const context={category:cat,day:day?.dateLabel,time:ev?.time,area:ev?day.themeTitle:rec.data.hubPlacesData[ref.a].hubName,route:ev?.transit?.route};
+   const context={category:cat,day:day?.dateLabel,time:ev?.time,area:ev?day.themeTitle:visibleHubs(rec.data)[ref.a].hubName,route:ev?.transit?.route};
    const raw=await callSelectedAiApi(selectedProvider,key,placeRules(p)+' 같은 지역, 같은 업종의 다른 후보 최대 2곳. 확신 없으면 빈 배열. JSON {"items":[]}만 응답. 조건 '+JSON.stringify(context));
    list=candidatePlaces(extractJsonFromText(raw,'items')?.items,p,cat,ev,items).slice(0,2);
    list.forEach(x=>x.tag=old.tag||cat);
@@ -2848,7 +2849,7 @@ const q=koreanSearch(x);
  const info=[x.notice,typeof x.check==='string'?x.check:''].filter(Boolean).join(' · ');
  return '<p class="text-sm font-bold">'+escapeHtml('검색어 · '+q)+'</p><a class="inline-flex py-2 text-sm font-bold text-sage mr-3" href="https://www.google.com/search?hl=ko&q='+encodeURIComponent(q)+'" target="_blank" rel="noopener noreferrer">구글 검색 ↗</a>'+(info?'<p class="text-xs text-amber-900">'+escapeHtml(info)+'</p>':'')+'<a target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-sm py-2 font-bold text-terracotta" href="https://www.youtube.com/results?hl=ko&search_query='+encodeURIComponent(shortName(x)+' #shorts')+'">▶ 유튜브 쇼츠 검색 ↗</a>';
 }
-const cafePattern=/카페|커피|디저트|베이커리|다방|티타임|찻집|☕|café|cafe|coffee/i;
+const cafePattern=/간식|카페|커피|디저트|베이커리|다방|티타임|찻집|☕|café|cafe|coffee/i;
 const mealPattern=/^food$|restaurant|식사|식당|맛집|조식|중식|석식|점심|아침밥|저녁밥|브런치|런치|디너|레스토랑|야식|라멘|스시|우동|덮밥|돈카츠|모츠나베|🍽|🍜|🍣|lunch|dinner|breakfast/i;
 function diningInfo(ev){
  if(fixedMeal(ev))return {meal:false,cafe:false,food:0,coffee:0,names:new Set(),restaurants:0,cafes:0};
@@ -2881,138 +2882,108 @@ function foodKind(x){
  for(const [pattern,name] of [[/스시|초밥|회전초밥/,'초밥'],[/야끼?니|야키니|불고기|삼겹|구이|스테이크/,'고기'],[/우동|라멘|소바|국수|냉면/,'면 요리'],[/해물|해산물|생선/,'해산물'],[/돈카츠|돈가스|정식|가정식/,'정식'],[/피자|파스타/,'이탈리아 요리']])if(pattern.test(text))return name;
  return '기타';
 }
-function poolMatch(hubs,point){
- const key=diningName(point);
- if(!key)return;
- return hubs.find(h=>diningName(h.basePoint||h.hubName)===key);
-}
-function createPool(data,point,name,kind){
- const list=data.hubPlacesData||=[];
- let n=list.length+1;
- while(list.some(h=>h.hubId==='base'+n))n++;
- const h={hubId:'base'+n,hubName:name||point,basePoint:point,kind,icon:kind==='stay'?'🏨':'📍',categories:normalizeHubCategories({})};
- list.push(h);return h;
-}
-function poolInsert(h,k,item){
- const list=h.categories[k];
- if(overlapsSpot(item,list))return false;
- list.push({...item});return true;
-}
-// Existing trips may have no event-to-hub link. Only infer one from a matching place or named locality.
-function linkPools(data,p,building=false){
- const hubs=data.hubPlacesData||=[];
- for(const [i,h] of hubs.entries()){h.categories=normalizeHubCategories(h);if(!h.hubId)h.hubId='legacy'+i}
- const groups=new Map();
- function group(h){
-  if(!groups.has(h))groups.set(h,{h,slots:[]});
-  return groups.get(h);
+// Only explicit wizard input can create a sightseeing hub. Keep meal locations separate.
+function inputHubs(p,source=[]){
+ const hubs=[];
+ function add(value,stay){
+  const name=placeText(value),id=diningName(name);
+  if(!id||/^(ai추천|미정|없음|자동추천|미지정)$/i.test(id)||hubs.some(h=>diningName(h.hubName)===id))return;
+  hubs.push({hubId:'input'+(hubs.length+1),hubName:name,basePoint:name,kind:stay?'stay':'visit',icon:stay?'🏨':'📍',categories:normalizeHubCategories({})});
  }
- const hotels=(p.hotels||[]).map(x=>placeText(x.name)).filter(Boolean);
- for(const [d,day] of (data.timelineDays||[]).entries()){
-  const events=day.events||[];
-  for(const [i,e] of events.entries()){
-   const info=diningInfo(e),point=placeText(e.basePoint),near=[events[i-1]?.title,events[i+1]?.title].filter(Boolean);
-   if(!point&&!e.hubId&&!info.cafe&&!e.places?.length)continue;
-   const context=[e.title,e.transit?.route,...near,day.themeTitle].join(' ');
-   let h=hubs.find(x=>e.hubId&&x.hubId===e.hubId)||poolMatch(hubs,point);
-   if(!h&&!point){
-    h=hubs.find(x=>(e.places||[]).some(v=>overlapsSpot(v,Object.values(x.categories).flat())))||
-      hubs.find(x=>[x.basePoint,x.hubName,(x.hubName||'').split(/역| 권역| 지역/)[0]].some(v=>v&&v.length>1&&context.includes(v)));
-   }
-   const stop=(day.mapStops||[]).find(x=>x.name&&context.includes(x.name))?.name;
-   const anchor=point||hotels.find(x=>context.includes(x))||stop||day.themeTitle||p.destination;
-   if(!h&&!point&&!stop&&hubs.length===1&&!building&&!hubs[0].previous&&!day.themeTitle)h=hubs[0];
-   if(!h)h=poolMatch(hubs,anchor)||createPool(data,anchor,placeText(e.areaName)||anchor,'visit');
-   if(hotels.includes(h.basePoint)||e.baseKind==='stay')h.kind='stay';
-   else if(!h.kind)h.kind=e.baseKind==='brief'?'brief':'visit';
-   e.hubId=h.hubId;
-   const g=group(h);
-   if(!e.poolLinked)for(const x of e.places||[])poolInsert(h,placeType(x,e),x);
-   e.poolLinked=true;
-   if(info.cafe)g.slots.push({e,info,id:d+'-'+i,day:day.dateLabel,near});
+ for(const h of p.hotels||[])add(h.name,true);
+ if(!p.autoAiAll)for(const a of p.anchors||[])add(a.place,false);
+ for(const old of source||[]){
+  const h=hubs.find(x=>diningName(x.basePoint)===diningName(old.basePoint))||hubs.find(x=>diningName(x.hubName)===diningName(old.hubName));
+  if(!h)continue;
+  for(const [k,list] of Object.entries(normalizeHubCategories(old)))for(const x of list){
+   if(x?.name&&!overlapsSpot(x,h.categories[k]))h.categories[k].push(x);
   }
  }
- if(building){
-  for(const name of hotels){
-   const h=poolMatch(hubs,name)||createPool(data,name,name,'stay');h.kind='stay';group(h);
-  }
-  if(!groups.size&&p.destination)group(poolMatch(hubs,p.destination)||createPool(data,p.destination,p.destination,'visit'));
+ return hubs;
+}
+function visibleHubs(data){return inputHubs(data.planInput||{},data.hubPlacesData)}
+function mealSlots(data,p){
+ const slots=[];
+ for(const [d,day] of data.timelineDays.entries())for(const [i,e] of day.events.entries()){
+  const info=diningInfo({...e,places:rankPlaces(e.places,p,null,e)});
+  if(!info.cafe)continue;
+  const area=placeText(e.areaName),point=placeText(e.basePoint);
+  const nearby=[day.events[i-1]?.title,day.events[i+1]?.title].filter(Boolean);
+  slots.push({e,info,request:{id:'d'+(d+1)+'e'+(i+1),day:day.dateLabel,time:e.time,title:e.title,point,area,nearby,route:e.transit?.route}});
  }
- return groups;
+ return slots;
 }
-function buildHubPlacesAiPrompt(p,requests=[]){
- return placeRules(p)+' 입력한 각 기준점에서 도보 우선 20분 내의 장소만 고른다. 날짜와 식사 시간, 직전·직후 동선과 일행을 고려한다. count는 분류별 목표 상한이다. 후보 부족 시 빈 배열 허용. 선호 음식과 현지 식문화에 맞춰 다양한 요리로 구성한다. tip에는 이 일행이 선택할 이유 또는 확인할 사항을 구체적으로 쓴다. 거리에는 출발 기준과 이동수단을 적는다. 각 후보의 slots는 이용하기 적합한 식사·간식 id 배열이다. 제공된 hubId와 hubName을 그대로 사용한다. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":[{"name":"","commonKo":"","localName":"","localArea":"","areaKo":"","known":true,"tag":"식당","cuisine":"요리 종류","slots":[],"desc":"","tip":"","distance":"","cost":""}],"cafe":[]}}]} 형식으로 요청한 분류만 반환한다. 입력 '+JSON.stringify(requests);
-}
-function poolPlan(g,mode,cat,profile){
- const {h,slots}=g,stay=h.kind==='stay',brief=h.kind==='brief';
- const count=cat?{[cat]:4}:mode==='food'||mode==='gap'?{food:slots.some(x=>x.info.meal)?6:0,cafe:3}:mode==='place'?{food:4,cafe:3,nature:2,activity:2,indoor:2,shopping:2,bar:1}:{food:stay?10:brief?4:6,cafe:stay?5:brief?2:3,nature:stay?4:2,activity:2,indoor:2,shopping:stay?4:2,bar:1};
- if(mode==='build')for(const k in count)count[k]=Math.max(0,count[k]-rankPlaces(h.categories[k],profile,k).length);
- if(mode==='gap'){
-  count.food=Math.max(0,...slots.map(s=>s.info.restaurants));
-  count.cafe=Math.max(0,...slots.map(s=>s.info.cafes));
+function restoreMeals(data,p,old){
+ const prior=mealSlots(old,placeProfile(old));
+ for(const {e,info,request:q} of mealSlots(data,p)){
+  const index=prior.findIndex(({info:b,request:r})=>q.day===r.day&&b.meal===info.meal&&
+   (q.point&&diningName(q.point)===diningName(r.point)||!q.point&&!r.point&&q.area&&q.area===r.area)&&
+   (q.title===r.title||q.time&&q.time===r.time));
+  if(index>=0)e.places=editClone(prior.splice(index,1)[0].e.places||[]);
  }
- for(const k in count)if(!count[k]||(!cat&&k==='bar'&&h.kind!=='stay'))delete count[k];
- return {hubId:h.hubId,hubName:h.hubName,basePoint:h.basePoint||h.hubName,count,slots:slots.map(({id,day,e,near})=>({id,day,time:e.time,title:e.title,near}))};
 }
-function attachMeals(g,p,mode){
- let added=0;
- const used=new Set();
- for(const {e,id,info} of g.slots){
-  for(const k of ['food','cafe']){
-   if(k==='food'&&!info.meal)continue;
-   let need=k==='food'?info.restaurants:info.cafes;
-   if(mode==='food')need=Math.max(need,k==='food'?2:1);
-   if(!need)continue;
-   const list=e.places||=[],kinds=new Set(list.map(foodKind));
-   const candidates=rankPlaces(g.h.categories[k],p,k).filter(x=>!overlapsSpot(x,list)&&(!x.slots?.length||x.slots.includes(id)));
-   candidates.sort((a,b)=>Number(used.has(a.name))-Number(used.has(b.name)));
-   for(const pass of [0,1])for(const x of candidates){
-    if(!need)break;
-    const type=foodKind(x);
-    if((!pass&&k==='food'&&kinds.has(type))||overlapsSpot(x,list))continue;
-    const {slots,notice,...copy}=x;
-    list.push({...copy,tag:k==='food'?'식당':'카페'});kinds.add(type);used.add(x.name);need--;added++;
-   }
-  }
- }
- return added;
-}
-async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
- const groups=linkPools(data,p,mode==='build');
- if(mode==='place'&&!groups.size&&!data.hubPlacesData.length&&p.destination)createPool(data,p.destination,p.destination,'visit');
- if(mode==='place'||onlyHub)for(const h of data.hubPlacesData)if(!groups.has(h)&&(!h.previous||onlyHub===h))groups.set(h,{h,slots:[]});
- let added=0,error;
- if(mode==='build')for(const h of data.hubPlacesData)h.previous=!groups.has(h);
+const placeExample='{"name":"한국어 통용명","localName":"현지 상호","localArea":"현지 동네 또는 주소","areaKo":"한글 지역","known":true,"tag":"식당","cuisine":"요리 종류","desc":"","tip":"","distance":"","cost":"","rating":null,"reviewCount":null}';
+async function recommendDining(data,p,key,ui,mode){
  const jobs=[];
- for(const g of groups.values()){
-  if(onlyHub&&onlyHub!==g.h)continue;
-  if(['gap','food'].includes(mode)&&!g.slots.length)continue;
-  if(mode==='gap'){
-   added+=attachMeals(g,p,'gap');
-   for(const s of g.slots)s.info=diningInfo(s.e);
-  }
-  if(mode==='build'&&g.h.reusable&&g.h.categories.food.length>=4&&g.h.categories.cafe.length>=2)continue;
-  const request=poolPlan(g,mode,cat,p);
-  if(Object.keys(request.count).length)jobs.push({g,request});
+ const retry=mode==='shortage';
+ for(const {e,info,request} of mealSlots(data,p)){
+  if(retry&&(info.meal?info.food>=2:info.coffee>0))continue;
+  if(retry&&jobs.length===3)break;
+  const food=info.meal?Math.max(info.restaurants,mode==='food'?2:0):0;
+  const cafe=retry&&info.meal?0:Math.max(info.cafes,mode==='food'?1:0);
+  if(food||cafe)jobs.push({e,request:{...request,food,cafe}});
  }
- for(let i=0;i<jobs.length;i+=2){
-  const batch=jobs.slice(i,i+2);
-  ui.show('주변 장소를 찾고 있어요',batch.map(j=>j.g.h.hubName).join(' · ')+' ('+Math.ceil((i+1)/2)+' / '+Math.ceil(jobs.length/2)+')');
+ let added=0,error;
+ for(let i=0;i<jobs.length;i+=3){
+  const batch=jobs.slice(i,i+3);
+  ui.show(retry?'추천이 부족한 시간대를 한 번 더 확인하고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요',batch.map(j=>j.request.title).join(' · ')+' ('+(1+i/3)+' / '+Math.ceil(jobs.length/3)+')');
+  const prompt=placeRules(p)+(retry?' 해당 지역에서 지점명이 분명한 곳을 우선하고 필요하면 인근 역까지 범위를 넓힌다.':'')+' 각 id의 시간·실제 방문지·앞뒤 동선에서 가까운 식당과 카페를 직접 추천한다. food와 cafe는 각 목표 수, 0이면 빈 배열. 식당은 서로 다른 메뉴로 가능하면 4곳, 최소 2곳을 목표로 하되 불확실한 곳은 생략한다. 카페도 같은 장소 형식으로 작성. id를 그대로 사용. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]} 입력 '+JSON.stringify(batch.map(j=>j.request));
   try{
-   const raw=await guideRequest(key,buildHubPlacesAiPrompt(p,batch.map(j=>j.request)),'hubs',ui);
-   const rows=extractJsonFromText(raw,'hubPlacesData').hubPlacesData;
-   for(const {g,request} of batch){
-    const row=rows.find(x=>x.hubId===request.hubId)||rows.find(x=>x.hubName===request.hubName&&batch.filter(j=>j.request.hubName===x.hubName).length===1);
+   const rows=extractJsonFromText(await guideRequest(key,prompt,'dining',ui),'items').items;
+   for(const {e,request:q} of batch){
+    const row=rows.find(r=>r.id===q.id)||(batch.length===1&&rows.length===1&&!rows[0].id?rows[0]:null);
     if(!row)continue;
-    if(mode==='build')g.h.reusable=true;
-    for(const [k,n] of Object.entries(request.count)){
-     const picks=candidatePlaces(row.categories?.[k],p,k,{},g.h.categories[k]).slice(0,n);
-     for(const x of picks)if(poolInsert(g.h,k,x))added++;
+    const list=e.places||=[];
+    for(const k of ['food','cafe']){
+     if(!q[k])continue;
+     const picks=candidatePlaces(row[k],p,k,e,list).slice(0,q[k]);
+     for(const x of picks){list.push({...x,tag:k==='food'?'식당':'카페'});added++}
     }
    }
   }catch(err){error=err;break}
  }
- if(mode!=='place'&&!cat)for(const g of groups.values())added+=attachMeals(g,p,mode);
+ if(error&&!added)throw error;
+ return {added,error};
+}
+async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
+ if(mode==='food'||mode==='gap')return recommendDining(data,p,key,ui,mode);
+ const hubs=data.hubPlacesData=inputHubs(p,data.hubPlacesData);
+ if(!hubs.length&&mode==='place')throw Error('희망 장소 또는 숙소를 먼저 입력하고 저장해 주세요.');
+ const jobs=[];
+ for(const h of hubs){
+  if(onlyHub&&h.hubId!==onlyHub.hubId)continue;
+  if(mode==='build'&&Object.values(h.categories).some(list=>list.length))continue;
+  const count=cat?{[cat]:4}:{food:4,cafe:2,nature:2,activity:2,indoor:2,shopping:2,bar:1};
+
+  if(Object.keys(count).length)jobs.push({h,request:{hubId:h.hubId,hubName:h.hubName,count}});
+ }
+ let added=0,error;
+ for(let i=0;i<jobs.length;i+=2){
+  const batch=jobs.slice(i,i+2);
+  ui.show('희망 장소와 숙소 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(i/2+1)+' / '+Math.ceil(jobs.length/2)+')');
+  const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 목표 수. food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]} 입력 '+JSON.stringify(batch.map(j=>j.request));
+  try{
+   const rows=extractJsonFromText(await guideRequest(key,prompt,'hubs',ui),'hubPlacesData').hubPlacesData;
+   for(const {h,request} of batch){
+    const row=rows.find(x=>diningName(x.hubName)===diningName(h.hubName))||rows.find(x=>x.hubId===h.hubId&&!x.hubName);
+    if(!row)continue;
+    for(const [k,n] of Object.entries(request.count)){
+     const list=h.categories[k],picks=candidatePlaces(row.categories[k],p,k,{},list).slice(0,n);
+     list.push(...picks);added+=picks.length;
+    }
+   }
+  }catch(err){error=err;break}
+ }
  if(error&&mode!=='build'&&!added)throw error;
  return {added,error};
 }
@@ -3077,8 +3048,8 @@ async function addDiningToTrip(){
 [필수 설계 규칙]
 1. 지리적 최단 동선 & 불필요한 왕복 금지: 공항/역에서 숙소로 가는 길목에 당일 희망 관광지가 있다면 숙소에 먼저 들렀다 역주행하지 말고 경유지 역 코인로커·짐 보관소를 활용해 관광을 먼저 즐긴 뒤 숙소로 이동하세요.
 2. 구체적 이동 경로(transit): 모든 이동 일정의 transit 객체에 기차·버스·자차·곤돌라 등의 구체적 환승역/도로명과 소요시간을 적으세요.
-3. 전체 일정과 동선만 설계한다. 각 방문과 식사·간식에는 실제 주변 추천 기준점 basePoint(숙소·방문지·역의 정확한 한글명), 간결한 지역명 areaName, baseKind(stay/visit/brief)를 적는다. 같은 권역은 같은 기준점으로 묶고 숙소 인근은 입력한 숙소명을 정확히 쓴다. 하루 주요 거점 1~2개 우선. 이동만 하는 이벤트는 기준점을 생략한다.
-4. 개별 추천 목록은 별도로 채운다. 일반 식사·간식은 시간과 지역·음식 종류만 표시하고 식당·카페 후보를 생성하지 않는다. badge는 식당 또는 카페. 숙소 제공 식사·기내식·식사 포함 투어는 mealIncluded:true, 예약 확정 식당은 mealReserved:true.
+3. 식사와 간식에는 주변 장소 검색에 사용할 정확한 위치 basePoint(방문지·숙소·역의 한글명)와 지역명 areaName을 쓴다. 출발지나 이동 구간 전체를 식사 위치로 쓰지 않는다.
+4. 식사 리듬과 여행 가능 시간을 반영해 식사와 간식을 별도 이벤트로 작성한다. 일반 식사는 badge="식당", 간식은 badge="카페". 식사 시간, 위치, 희망 메뉴를 적는다. 숙소 제공 식사·기내식·식사 포함 투어만 mealIncluded:true, 예약 확정 식당만 mealReserved:true. 개별 후보는 다음 단계에서 채운다.
 5. 실제 위도·경도 좌표(lat, lng): mapStops에 해당 날짜 주요 거점 3~5곳의 실제 좌표를 정확히 적어주세요.
 
 [출력 JSON 스키마]
@@ -3111,7 +3082,7 @@ async function addDiningToTrip(){
           "desc": "상세 설명",
           "transit": { "mode": "자차 / 기차 / 버스 / 도보", "route": "출발지 → 도착지", "duration": "약 45분", "tip": "이동 팁" },
           "tips": ["동반자 맞춤 팁"],
-          "areaName":"거점 지역명","basePoint":"실제 방문지 또는 숙소명","baseKind":"visit","places":[]
+          "areaName":"지역명","basePoint":"실제 방문지 또는 숙소명"
         }
       ]
     }
@@ -3121,21 +3092,6 @@ async function addDiningToTrip(){
 }`;
     }
 
-    function buildFallbackHubsFromTimeline(guideJson) {
-const categories=normalizeHubCategories({});
-      (guideJson.timelineDays || []).forEach(d => {
-        (d.events || []).forEach(ev => {
-          (ev.places || []).forEach(p => {
-const cat=placeType(p,ev);categories[cat].push({...p});
-          });
-        });
-      });
-      return [{
-        hubId: 'main_hub', hubName: '주요 여행지', icon: '📍', basePoint: '주요 거점 기준',
-        summary: '일정에 포함된 주요 추천 장소 모음입니다.',
-categories
-      }];
-    }
 async function wizardQuestion(title,message,choices){
  const ui=wizardProgress();
  try{return await ui.ask(title,message,choices)}finally{ui.close()}
@@ -3244,7 +3200,7 @@ statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 
  statusUI.show(label+' 추천을 찾고 있어요','기존 목록과 비교해 새 장소만 추가합니다.');
  const after=await refreshLists(rec,food,payload,apiKey,statusUI);
  if(!after){await statusUI.ask('기존 추천을 유지했어요','새로 추천할 수 있는 장소를 찾지 못했어요. 기존 정보는 그대로예요.',[['ok','확인']]);return}
- if(await statusUI.ask(label+' 추천을 추가할까요?',(statusUI.partialWarning||'')+' 기존 추천은 모두 남고 새 장소만 추가돼요. 다른 단계의 변경은 저장되지 않아요.'+(liveRead(LIVE_ROOMS)[rec.id]?' 가족에게도 반영돼요.':''),[['yes','추천 추가'],['no','취소']])!=='yes')return;
+ if(await statusUI.ask(label+' 추천을 추가할까요?',(statusUI.partialWarning||'')+' 현재 일정과 등록된 거점의 추천은 유지하고 새 장소만 추가해요. 다른 단계의 변경은 저장되지 않아요.'+(liveRead(LIVE_ROOMS)[rec.id]?' 가족에게도 반영돼요.':''),[['yes','추천 추가'],['no','취소']])!=='yes')return;
  statusUI.show('추천을 저장하고 있어요','기존 일정과 가족 기록을 유지합니다.');
  await saveSpot(rec,{group:food?'day':'hub'},null,after);
  recordUse();working=false;closeWizard();openSavedTrip(rec.id);
@@ -3265,23 +3221,35 @@ statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 
         }
 let poolWarning='';
 if(!manual){
- for(const day of guideJson.timelineDays)for(const e of day.events){e.places=[];delete e.hubId}
- guideJson.hubPlacesData=[];
- if(policy==='keep'){
- const previous=editClone(edit.record.data);
- linkPools(previous,placeProfile(previous));
- guideJson.hubPlacesData=previous.hubPlacesData||[];
- const unchanged=['mode','destination','foodLike','foodAvoid','themes','guestText','transports','specialNotes','startDate','endDate'].every(k=>liveEqual(previous.planInput?.[k]??null,payload[k]??null));
- for(const h of guideJson.hubPlacesData){
-  if(!unchanged)h.reusable=false;
-  for(const list of Object.values(h.categories))for(const x of list)delete x.slots;
+ const prior=policy==='keep'?edit.record.data:null;
+ for(const day of guideJson.timelineDays)for(const e of day.events){
+  delete e.hubId;
+  e.places=selectDay(e.places,payload,e);
  }
+ if(prior)restoreMeals(guideJson,payload,prior);
+ const dining=await recommendDining(guideJson,payload,apiKey,statusUI,'gap');
+ if(!dining.error&&!prior){
+  try{
+   const extra=await recommendDining(guideJson,payload,apiKey,statusUI,'shortage');
+   dining.error=extra.error;
+  }catch(err){dining.error=err}
  }
- const outcome=await recommendPools(guideJson,payload,apiKey,statusUI,'build');
- if(edit&&policy==='new'&&outcome.error)throw outcome.error;
- if(edit&&policy==='new'&&!outcome.added)poolWarning='추천 장소를 찾지 못했어요. 새 일정에 추천 장소가 없어도 저장할까요? ';
- if(outcome.error)poolWarning='일부 장소를 추가하지 못했어요. '+wizardError(outcome.error);
-}else if(self)guideJson.hubPlacesData=buildFallbackHubsFromTimeline(guideJson);
+ if(dining.error&&(edit||!dining.added))throw dining.error;
+ const slots=mealSlots(guideJson,payload);
+ const missing=slots.filter(x=>x.info.meal?!x.info.food:!x.info.coffee);
+ const meals=slots.filter(x=>x.info.meal);
+ if(!slots.length&&guideJson.timelineDays.length>1&&!guideJson.timelineDays.some(d=>d.events.some(fixedMeal)))
+  throw Error('AI가 식사 시간을 빠뜨려 저장하지 않았어요. 여행 조건은 그대로예요.');
+ if((meals.length&&meals.every(x=>!x.info.food))||(slots.length&&missing.length===slots.length))
+  throw Error('일정에 넣을 식당·카페를 확인하지 못해 저장하지 않았어요. 입력한 조건은 그대로예요.');
+ if(prior&&mealSlots(prior,placeProfile(prior)).some(x=>x.info.food)&&!meals.some(x=>x.info.food))
+  throw Error('조정된 일정에 식당 추천이 없어 기존 가이드북을 유지했어요.');
+ if(missing.length)poolWarning=missing.length+'개 식사·간식 일정에 추천이 없어요. 일정에서 더 찾을 수 있어요. ';
+ guideJson.hubPlacesData=inputHubs(payload,prior?.hubPlacesData);
+ const outcome=dining.error?dining:await recommendPools(guideJson,payload,apiKey,statusUI,'build');
+ if(edit&&outcome.error)throw outcome.error;
+ if(outcome.error)poolWarning+='일부 추천을 마치지 못했어요. '+wizardError(outcome.error);
+}else if(self)guideJson.hubPlacesData=inputHubs(payload);
         const initialBookings = [];
         const aiFlights = guideJson?.reservations?.flights || [];
         const aiHotels = guideJson?.reservations?.hotels || [];
@@ -3337,7 +3305,7 @@ if(!manual){
           if(!manual){
             const fresh=policy==='new';
             const title=fresh?'새 일정과 장소로 교체할까요?':'추천 일정으로 업데이트할까요?';
-            const notice=fresh?'기존 일정과 거점별 추천은 모두 새 결과로 바뀝니다.':'기존 추천은 가볼만한 곳에 남습니다.';
+            const notice=fresh?'기존 일정과 거점별 추천은 모두 새 결과로 바뀝니다.':'일치하는 식사 일정과 등록된 거점의 기존 추천은 유지합니다.';
             if(await statusUI.ask(title,poolWarning+notice+' 예약·메모·찜·준비물·정산은 유지돼요.',[['yes',fresh?'새 결과로 교체':'추천 일정으로 변경'],['cancel','취소']])!=='yes')return;
           }
 const saved=await saveWizardSchedule(edit,next,statusUI);if(!saved)return;
@@ -3391,7 +3359,7 @@ async function loadMoreCategoryPlaces(hubIdx,catKey){
  if(working)return;
  const key=availableKey(),rec=getCurrentTripRecord();
  if(!key)return openApiModal();
- const data=editClone(rec.data),h=data.hubPlacesData[hubIdx],quota=trialActive()?trialQuota():null;
+ const data=editClone(rec.data),h=visibleHubs(data)[hubIdx],quota=trialActive()?trialQuota():null;
  if(!h||!Object.hasOwn(placeLimits,catKey))return;
  if(quota&&quota.count>=10)return showToast('이번 체험 횟수를 모두 사용했어요.',true);
  const ui=wizardProgress();working=true;
@@ -3406,13 +3374,13 @@ async function loadMoreCategoryPlaces(hubIdx,catKey){
  finally{working=false;ui.close()}
 }
 function poolLink(e,info){
- const hubs=currentTripData.hubPlacesData||[],idx=hubs.findIndex(h=>h.hubId&&h.hubId===e.hubId);
+ const hubs=visibleHubs(currentTripData),idx=hubs.findIndex(h=>diningName(h.hubName)===diningName(e.basePoint));
  if(idx<0)return '';
  const h=hubs[idx];
  return '<button type="button" class="w-full text-sage font-bold p-3 rounded-xl bg-sageLight" onclick="viewPool('+idx+','+(info.cafe?1:0)+')">'+escapeHtml(h.hubName)+(info.cafe?' 식당·카페':' 주변 장소')+' 전체 보기 →</button>';
 }
 function viewPool(idx,dining){
- const h=currentTripData.hubPlacesData[idx];
+ const h=visibleHubs(currentTripData)[idx];
  currentFoodHub=h.hubId;selectedPlaceCategories=dining?['food','cafe']:[];
  for(const k of selectedPlaceCategories)collapsedCategoryBoxes[h.hubId+'_'+k]=false;
  switchGuideTab('food');
@@ -3876,7 +3844,8 @@ ${spotAction(pl,ev.places,'day',currentDayIndex,evIdx)}
     }
 
     function renderFoodHubTab() {
-      const hubs = currentTripData?.hubPlacesData || [];
+      const hubs = visibleHubs(currentTripData);
+      if(!['ALL','WISHLIST'].includes(currentFoodHub)&&!hubs.some(h=>h.hubId===currentFoodHub))currentFoodHub='ALL';
       const pillsEl = document.getElementById('food-hub-pills');
       const catPillsEl = document.getElementById('food-category-pills');
       const secEl = document.getElementById('food-hub-sections');
@@ -3884,13 +3853,13 @@ ${spotAction(pl,ev.places,'day',currentDayIndex,evIdx)}
 
       if (!hubs.length) {
         pillsEl.innerHTML = ''; catPillsEl.innerHTML = '';
-        secEl.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-gray-500 border border-gray-200">추천 장소 데이터가 없습니다.</div>';
+        secEl.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-gray-500 border border-gray-200">여행 수정에서 희망 장소나 숙소를 입력하고 저장하면 이곳에서 주변 장소를 추천받을 수 있어요.</div>';
         return;
       }
 
       const hubButtons = [
         { id: 'ALL', label: '전체 거점', icon: '🗺️' },
-        ...hubs.map(h => ({ id: h.hubId, label: (h.previous?'이전 일정 · ':'')+h.hubName, icon: h.icon || '📍' })),
+        ...hubs.map(h => ({ id: h.hubId, label: h.hubName, icon: h.icon || '📍' })),
         { id: 'WISHLIST', label: '★ 찜한 곳만', icon: '' }
       ];
       pillsEl.innerHTML = hubButtons.map(b => `
