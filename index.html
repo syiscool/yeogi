@@ -2516,9 +2516,10 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
   if(x.known!==true||x.closed===true||x.chain===true&&!branch)continue;
   if([name,localName,localArea,branch].some(v=>v.length>160||/https?:|[<>]/i.test(v)))continue;
   if(![name,localName,localArea].every(v=>diningName(v)&&!/(^상호명$|실제 상호명|현지어 원문|^도시$|^지역$|미정|불명|확인 필요|unknown|^null$|^없음$|^n\/a$)/i.test(v)))continue;
-  if(p.mode!=='domestic'&&(!/[^\s가-힣\d\p{P}\p{S}]/u.test(localName)||!/[\p{L}]/u.test(localArea)))continue;
-  if(/일본|후쿠오카|텐진|유후인|오사카|도쿄|교토|삿포로|福岡|japan/i.test(p.destination)&&!/[ぁ-ヿ一-龯]/.test(localName+localArea))continue;
-  const item={name,localName,localArea,branch,areaKo:/^[가-힣]{2,16}$/.test(x.areaKo)?x.areaKo:"",tag:x.tag,known:true,flags:x.flags,chain:!!x.chain};
+  // An official name may use any script, including Latin lettering or digits.
+  if(!/[\p{L}\p{N}]/u.test(localName)||!/\p{L}/u.test(localArea))continue;
+  if(p.mode!=='domestic'&&!/\p{L}/u.test((localName+' '+localArea).replace(/\p{Script=Hangul}/gu,'')))continue;
+  const item={name,localName,localArea,branch,areaKo:koWords(x.areaKo).slice(0,40),tag:x.tag,known:true,flags:x.flags,chain:!!x.chain};
   for(const k of ['desc','tip','check','distance','cost'])if(typeof x[k]==='string'&&!/블루리본|미쉐린|미슐랭|평점|리뷰\s*\d|인증|영업시간|영업 중|영업중/.test(x[k]))item[k]=x[k];
   if(p.mode!=='domestic'){
    if(x.samePlace===false||x.categoryMatch===false)continue;
@@ -2624,7 +2625,7 @@ function placeText(v){
 }
 function officialTitle(x){
  const raw=placeText(x.name);
- return placeText(x.localName)||raw.match(/[（(]([^()（）]*[A-Za-zぁ-ヿ一-鿿][^()（）]*)[)）]/)?.[1]?.trim()||'';
+ return placeText(x.localName)||raw.match(/[（(]([^()（）]*[\p{L}\p{N}][^()（）]*)[)）]/u)?.[1]?.trim()||'';
 }
 function koWords(value){
  const raw=placeText(value).normalize('NFC');
@@ -2789,7 +2790,7 @@ function placeProfile(data){
 }
 function placeRules(p){
  const domestic=p.mode==='domestic';
- return '실재하고 같은 지점으로 식별할 수 있는 곳만. 수량보다 정확성 우선. 상호를 만들거나 임의 음역하지 말 것. name과 commonKo는 한국어 통용명, areaKo는 한글 지역명, localName과 localArea는 원어 상호와 동네 또는 주소, 체인은 chain:true와 branch 필수. 업종·위치·한국어명이 일치하는 후보만 known:true. 확인 불가하면 생략. 영업시간·인증·결제 추측 금지. 방문 시간, 음식 제한, 알레르기, 연령, 유모차, 좌석과 이동 수단을 고려한다. 영유아는 카운터 전용·노키즈·흡연 전용 제외. 위험 요소는 flags 배열(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,steep,stairs,noParking,smallGroup,longWait), 확인 사항은 check. 적합한 후보 중 평점 우선, 동점은 리뷰 수와 동선 순. '+(domestic?'국내는 카카오맵 4점 이상 및 네이버 다수 후기 우선, rating과 reviewCount는 null.':'국외는 같은 지점의 Google 지도 수치를 아는 경우만 rating,reviewCount를 숫자로, 모르면 null. 추정 금지. [우선평점,리뷰수,완화평점,리뷰수] '+JSON.stringify(placeLimits))+' 여행 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
+ return '실재하고 같은 지점으로 식별할 수 있는 곳만. 수량보다 정확성 우선. 상호를 만들거나 임의 음역하지 말 것. name과 commonKo는 한국어 통용명, areaKo는 한글 지역명, localName은 현지 공식 상호 그대로(영문·숫자 포함), localArea는 해당 지점의 현지 동네 또는 주소, 체인은 chain:true와 branch 필수. 업종·위치·한국어명이 일치하는 후보만 known:true. 확인 불가하면 생략. 영업시간·인증·결제 추측 금지. 방문 시간, 음식 제한, 알레르기, 연령, 유모차, 좌석과 이동 수단을 고려한다. 영유아는 카운터 전용·노키즈·흡연 전용 제외. 위험 요소는 flags 배열(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,steep,stairs,noParking,smallGroup,longWait), 확인 사항은 check. 적합한 후보 중 평점 우선, 동점은 리뷰 수와 동선 순. '+(domestic?'국내는 카카오맵 4점 이상 및 네이버 다수 후기 우선, rating과 reviewCount는 null.':'국외는 같은 지점의 Google 지도 수치를 아는 경우만 rating,reviewCount를 숫자로, 모르면 null. 추정 금지. [우선평점,리뷰수,완화평점,리뷰수] '+JSON.stringify(placeLimits))+' 여행 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
 }
 function placeType(x,ev={}){
  const s=x.tag||x.type||ev.badge||'';
