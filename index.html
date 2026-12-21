@@ -2250,23 +2250,113 @@ function geminiRequestError(code,body,kind,model){
  e.diagnostic=[title,model,'HTTP '+code,status,reason,field].filter(Boolean).join(' · ');
  return e;
 }
+function responseIssue(reason){
+ return Object.assign(new Error(reason),{responseIssue:true});
+}
+// Split only failed work. Keep successful results in the wizard until the user confirms.
+async function recoverBatch(parts,label,ui,run,compact=false){
+ try{return await run(parts,compact)}
+ catch(err){
+  if(!err.responseIssue)throw err;
+  if(parts.length>1){
+   ui.show(label+' 응답을 나눠서 다시 받고 있어요','완료된 단계는 유지하고 실패한 부분만 나누어 요청합니다.');
+   const mid=Math.ceil(parts.length/2);
+   const left=await recoverBatch(parts.slice(0,mid),label,ui,run,true);
+   const right=await recoverBatch(parts.slice(mid),label,ui,run,true);
+   return left.concat(right);
+  }
+  if(!compact){
+   ui.show(label+' 응답을 다시 받고 있어요','더 짧은 형식으로 한 번 더 요청합니다.');
+   return recoverBatch(parts,label,ui,run,true);
+  }
+  const subject=parts[0].title||parts[0].hubName||parts[0].date;
+  const reason=label+' · '+subject+' — '+err.message;
+  if(await ui.ask('이 부분만 다시 요청할까요?',reason+' 다른 단계는 다시 실행하지 않아요. 중단하면 기존 가이드북은 그대로예요.',[['retry','이 부분만 다시 요청'],['stop','입력 화면으로 돌아가기']])!=='retry')
+   throw Object.assign(new Error(reason),{guideStopped:true});
+  ui.show(label+' 요청 중',subject);
+  return recoverBatch(parts,label,ui,run,true);
+ }
+}
+async function requestSchedule(p,key,ui,prompt){
+ const total=1+(Date.parse(p.endDate)-Date.parse(p.startDate))/86400000;
+ const dates=Array.from({length:total},(_,i)=>({day:i+1,date:new Date(Date.parse(p.startDate)+i*86400000).toISOString().slice(0,10)}));
+ let guide;
+ const days=[];
+ async function run(part,compact){
+  const start=part[0].day,end=part.at(-1).day;
+  const last=days.at(-1)?.events.at(-1);
+  ui.show('일정을 만들고 있어요',start+'~'+end+'일차 / 전체 '+total+'일');
+  const scope='\n전체 여행 날짜 중 다음 날짜만, 아래 day 번호 순서 그대로 timelineDays에 작성: '+JSON.stringify(part)+
+   '. 여행 시작과 귀국은 전체 여행의 첫날과 마지막 날에만 적용. '+(last?'직전 일정 끝: '+JSON.stringify([last.title,last.basePoint])+'. ':'')+
+   (start>1?'tripMeta는 빈 객체, reservations, phrases, checklistData는 생략. ':'')+
+   (compact?'이벤트별 설명은 한 문장. tips 생략, 이동만 transit 작성. 긴 부가 설명 생략.':'');
+  const obj=await guideRequest(key,prompt+scope,'timeline',ui);
+  const list=obj.timelineDays;
+  if(list.length!==part.length||list.some((d,i)=>Number(d.day)!==part[i].day))throw responseIssue('요청한 날짜와 일차가 맞지 않아요.');
+  if(start===1&&!obj.tripMeta)throw responseIssue('여행 기본 정보가 누락됐어요.');
+  if(start===1)guide=obj;
+  for(const [i,d] of list.entries()){
+   const date=new Date(part[i].date+'T00:00:00Z');
+   d.day=part[i].day;
+   d.dateLabel=(date.getUTCMonth()+1)+'/'+date.getUTCDate()+'('+'일월화수목금토'[date.getUTCDay()]+')';
+   days.push(d);
+  }
+  return list;
+ }
+ for(let i=0;i<total;i+=4)await recoverBatch(dates.slice(i,i+4),'일정',ui,run);
+ return {...guide,timelineDays:days};
+}
+async function requestRecommendations(key,ui,kind,instructions,requests){
+ const dining=kind==='dining',field=dining?'items':'hubPlacesData';
+ const label=dining?'식당·카페':'거점별 장소';
+ return recoverBatch(requests,label,ui,async(part,compact)=>{
+  const hint=compact?' 각 항목은 필수 이름·위치·known·분류와 안전 관련 정보 위주로 짧게 작성하고 긴 설명은 생략. ':'';
+  const obj=await guideRequest(key,instructions+hint+' 입력 '+JSON.stringify(part),kind,ui);
+  const rows=obj[field];
+  const matched=[],missing=[];
+  for(const q of part){
+   const row=dining?rows.find(r=>r.id===q.id)|| (part.length===1&&rows.length===1&&!rows[0].id?rows[0]:null):
+    rows.find(r=>diningName(r.hubName)===diningName(q.hubName))||rows.find(r=>r.hubId===q.hubId&&!r.hubName);
+   if(!row){missing.push(q);continue}
+   matched.push(dining?{...row,id:q.id}:{...row,hubId:q.hubId,hubName:q.hubName});
+  }
+  if(!matched.length)throw responseIssue('요청한 장소나 시간대에 맞는 목록을 찾지 못했어요.');
+  if(missing.length)matched.push(...await requestRecommendations(key,ui,kind,instructions,missing));
+  return matched;
+ });
+}
+
 function checkGuideShape(text,kind){
  const field=({timeline:'timelineDays',dining:'items',items:'items',hubs:'hubPlacesData'})[kind];
  if(!field)return;
- const obj=extractJsonFromText(text,field);
+ let obj;
+ try{obj=extractJsonFromText(text,field)}
+ catch{
+  // Accept complete alternate containers only, never close a truncated response.
+  let value;
+  try{value=JSON.parse(text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''))}catch{}
+  const list=value?.[field]??value?.data?.[field]??value;
+  if(kind==='timeline'&&Array.isArray(value?.data?.timelineDays))obj=value.data;
+  else if(kind==='timeline'&&Array.isArray(value?.days))obj={...value,timelineDays:value.days};
+  else if(kind!=='timeline'&&Array.isArray(list))obj={[field]:list};
+  else if(kind==='dining'&&list&&(Array.isArray(list.food)||Array.isArray(list.cafe)))obj={items:[list]};
+  else if(kind==='hubs'&&list?.categories)obj={hubPlacesData:[list]};
+  else throw responseIssue('응답이 완전한 JSON 목록이 아니에요.');
+ }
  const record=x=>x&&typeof x==='object'&&!Array.isArray(x);
  const list=x=>x==null||Array.isArray(x)&&x.every(record);
- const invalid=()=>{throw Error('AI가 보낸 목록을 읽지 못해 저장하지 않았어요. 입력 화면에서 다시 시도해 주세요.')};
+ const invalid=()=>{throw responseIssue('추천 목록의 항목 구성이 맞지 않아요.')};
  if(!list(obj[field]))invalid();
  if(kind==='timeline'){
-  if(!obj.timelineDays.length||!record(obj.tripMeta)||!list(obj.phrases)||!list(obj.checklistData)||!list(obj.reservations?.flights)||!list(obj.reservations?.hotels))invalid();
+  if(!obj.timelineDays.length||(obj.tripMeta!=null&&!record(obj.tripMeta))||(obj.reservations!=null&&!record(obj.reservations))||!list(obj.phrases)||!list(obj.checklistData)||!list(obj.reservations?.flights)||!list(obj.reservations?.hotels))invalid();
   for(const key of ['transportSummary','budgetSummary'])if(obj.reservations?.[key]!=null&&!Array.isArray(obj.reservations[key]))invalid();
   for(const day of obj.timelineDays){
    if(!list(day.mapStops)||!list(day.events)||!day.events?.length)invalid();
-   for(const ev of day.events)if(!ev.title?.trim?.()||!list(ev.places)||(ev.tips!=null&&!Array.isArray(ev.tips)))invalid();
+   for(const ev of day.events)if(typeof ev.title!=='string'||!ev.title.trim()||!list(ev.places)||(ev.tips!=null&&!Array.isArray(ev.tips)))invalid();
   }
  }
- if(kind==='hubs'&&obj.hubPlacesData.some(h=>!record(h.categories)||typeof h.hubName!=='string'||!Object.values(h.categories).every(list)))invalid();
+ if(kind==='dining'&&obj.items.some(r=>!(Array.isArray(r.food)||Array.isArray(r.cafe))||!list(r.food)||!list(r.cafe)))invalid();
+ if(kind==='hubs'&&obj.hubPlacesData.some(h=>!record(h.categories)||(!placeText(h.hubName)&&!placeText(h.hubId))||!Object.values(h.categories).every(list)))invalid();
  return obj;
 }
 
@@ -2282,9 +2372,10 @@ async function freeGemini(provider,key,parts,limit,kind){
   let body;try{body=await res.json()}catch{}
   throw geminiRequestError(res.status,body,kind,model);
  }
- const data=await res.json().catch(()=>{throw Error('AI 응답을 읽지 못했어요. 다시 시도해 주세요.')}),candidate=data.candidates?.[0];
- if(candidate?.finishReason==='MAX_TOKENS')throw Error('AI 응답이 길어 중간에 끊겼어요. 입력한 내용은 그대로예요. 요청을 줄이거나 직접 작성해 주세요.');
+ const data=await res.json().catch(()=>{throw responseIssue('AI 응답 본문을 읽을 수 없어요.')}),candidate=data.candidates?.[0];
+ if(candidate?.finishReason==='MAX_TOKENS')throw responseIssue('응답이 출력 길이 한도에서 끊겼어요.');
  const text=candidate?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');
+ if(!text&&candidate?.finishReason==='STOP')throw responseIssue('응답 내용이 비어 있어요.');
  if(!text)throw Error('AI 응답이 비어 있어요. 입력한 내용은 유지됩니다.');
  return checkGuideShape(text,kind)??text;
 }
@@ -2303,7 +2394,7 @@ async function guideRequest(key,prompt,kind,ui){
  }
 }
 async function callSelectedAiApi(provider,apiKey,prompt,kind='items'){
- return freeGemini(provider,apiKey,[{text:prompt+'\nJSON 객체 하나만 출력. 설명과 팁은 짧은 한 문장.'+(kind==='timeline'?' day는 1부터 마지막 날까지 순서대로 빠짐없이 작성.':'')}],16384,kind);
+ return freeGemini(provider,apiKey,[{text:prompt+'\nJSON 객체 하나만 출력. 설명과 팁은 짧은 한 문장.'+(kind==='timeline'?' 지정한 날짜와 day 번호만 빠짐없이 작성.':'')}],16384,kind);
 }
 function selfGuide(p){
  const days=1+(Date.parse(p.endDate)-Date.parse(p.startDate))/86400000;
@@ -2938,9 +3029,9 @@ async function recommendDining(data,p,key,ui,mode){
  for(let i=0;i<jobs.length;i+=3){
   const batch=jobs.slice(i,i+3);
   ui.show(retry?'추천이 부족한 시간대를 한 번 더 확인하고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요',batch.map(j=>j.request.title).join(' · ')+' ('+(1+i/3)+' / '+Math.ceil(jobs.length/3)+')');
-  const prompt=placeRules(p)+(retry?' 해당 지역에서 지점명이 분명한 곳을 우선하고 필요하면 인근 역까지 범위를 넓힌다.':'')+' 각 id의 시간·실제 방문지·앞뒤 동선에서 가까운 식당과 카페를 직접 추천한다. food와 cafe는 각 목표 수, 0이면 빈 배열. 식당은 서로 다른 메뉴로 가능하면 4곳, 최소 2곳을 목표로 하되 불확실한 곳은 생략한다. 카페도 같은 장소 형식으로 작성. id를 그대로 사용. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]} 입력 '+JSON.stringify(batch.map(j=>j.request));
+  const prompt=placeRules(p)+(retry?' 해당 지역에서 지점명이 분명한 곳을 우선하고 필요하면 인근 역까지 범위를 넓힌다.':'')+' 각 id의 시간·실제 방문지·앞뒤 동선에서 가까운 식당과 카페를 직접 추천한다. food와 cafe는 각 목표 수, 0이면 빈 배열. 식당은 서로 다른 메뉴로 가능하면 4곳, 최소 2곳을 목표로 하되 불확실한 곳은 생략한다. 카페도 같은 장소 형식으로 작성. id를 그대로 사용. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
   try{
-   const rows=extractJsonFromText(await guideRequest(key,prompt,'dining',ui),'items').items;
+   const rows=await requestRecommendations(key,ui,'dining',prompt,batch.map(j=>j.request));
    for(const {e,request:q} of batch){
     const row=rows.find(r=>r.id===q.id)||(batch.length===1&&rows.length===1&&!rows[0].id?rows[0]:null);
     if(!row)continue;
@@ -2951,7 +3042,7 @@ async function recommendDining(data,p,key,ui,mode){
      for(const x of picks){list.push({...x,tag:k==='food'?'식당':'카페'});added++}
     }
    }
-  }catch(err){error=err;break}
+  }catch(err){if(err.guideStopped)throw err;error=err;break}
  }
  if(error&&!added)throw error;
  return {added,error};
@@ -2972,9 +3063,9 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
  for(let i=0;i<jobs.length;i+=2){
   const batch=jobs.slice(i,i+2);
   ui.show('희망 장소와 숙소 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(i/2+1)+' / '+Math.ceil(jobs.length/2)+')');
-  const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 목표 수. food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]} 입력 '+JSON.stringify(batch.map(j=>j.request));
+  const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 목표 수. food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
   try{
-   const rows=extractJsonFromText(await guideRequest(key,prompt,'hubs',ui),'hubPlacesData').hubPlacesData;
+   const rows=await requestRecommendations(key,ui,'hubs',prompt,batch.map(j=>j.request));
    for(const {h,request} of batch){
     const row=rows.find(x=>diningName(x.hubName)===diningName(h.hubName))||rows.find(x=>x.hubId===h.hubId&&!x.hubName);
     if(!row)continue;
@@ -2983,7 +3074,7 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
      list.push(...picks);added+=picks.length;
     }
    }
-  }catch(err){error=err;break}
+  }catch(err){if(err.guideStopped)throw err;error=err;break}
  }
  if(error&&mode!=='build'&&!added)throw error;
  return {added,error};
@@ -3008,7 +3099,7 @@ async function addDiningToTrip(){
   let result;
   try{result=await recommendPools(data,placeProfile(data),key,ui,'gap')}
   catch(err){
-   await ui.ask('식당·카페를 더 찾지 못했어요',wizardError(err)+' 기존 일정과 추천은 그대로예요.',[['ok','확인']],err.diagnostic);
+   if(!err.guideStopped)await ui.ask('식당·카페를 더 찾지 못했어요',wizardError(err)+' 기존 일정과 추천은 그대로예요.',[['ok','확인']],err.diagnostic);
    return;
   }
   if(!result.added){showToast('새로 추가된 장소가 없습니다.');return}
@@ -3211,7 +3302,7 @@ statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 
  }
         const extra='\n항공편의 직접 입력 일시는 기존 설명보다 우선하며 편명만으로 운항시각을 확정하지 마세요. 미예약 정보는 추천으로만 안내하고 확정 예약을 만들지 마세요. 첫날과 마지막 날은 여유 있게 구성하세요. 숙박 희망 지역: '+(payload.area||'동선에 맞게 추천')+' 렌터카 미정 시 선택했다면 여행 기간 전체 기준. 이동 미정 시 적합한 방법 추천.';
         const context=policy==='keep'?' 기존 동선은 최대한 유지하고 변경 조건만 조정하세요. '+JSON.stringify(edit.base.timelineDays.map(d=>[d.dateLabel,d.themeTitle,d.events.map(e=>[e.time,e.title,e.basePoint])])):'';
-        const timelineRaw=manual?null:await guideRequest(apiKey,buildTimelineAiPrompt(payload)+extra+context,'timeline',statusUI);
+        const timelineRaw=manual?null:await requestSchedule(payload,apiKey,statusUI,buildTimelineAiPrompt(payload)+extra+context);
         const guideJson=self?selfGuide(payload):manual?editClone(edit.record.data):extractJsonFromText(timelineRaw,'timelineDays');
  if(!manual&&(!guideJson.timelineDays.every((day,i)=>Number(day?.day)===i+1&&Array.isArray(day?.events)&&day.events.length&&day.events.every(e=>e&&typeof e.title==='string'))||guideJson.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000))throw Error('AI가 일정 일부를 빠뜨려 저장하지 않았어요. 다시 시도하거나 직접 작성해 주세요.');
         if(guideJson){guideJson.planInput=payload;guideJson.tripMeta||={};guideJson.tripMeta.dateRange=planDates(payload);guideJson.tripMeta.travelers=payload.guestText;
@@ -3233,7 +3324,7 @@ if(!manual){
   try{
    const extra=await recommendDining(guideJson,payload,apiKey,statusUI,'shortage');
    dining.error=extra.error;
-  }catch(err){dining.error=err}
+  }catch(err){if(err.guideStopped)throw err;dining.error=err}
  }
  if(dining.error&&(edit||!dining.added))throw dining.error;
  const slots=mealSlots(guideJson,payload);
@@ -3348,7 +3439,7 @@ recordUse();
 
         showToast(poolWarning||(self?'직접 작성할 가이드북을 저장했어요.':'🎉 맞춤 여행 가이드북이 완성되었습니다!'));
       } catch (err) {
-await statusUI.ask(err.httpStatus===503?'Gemini가 아직 응답하지 않아요':'작업을 완료하지 못했습니다',wizardError(err)+(err.httpStatus===503&&edit?' 기존 가이드북은 변경되지 않았어요.':''),[['back','입력 화면으로 돌아가기']],err.diagnostic);
+if(!err.guideStopped)await statusUI.ask(err.httpStatus===503?'Gemini가 아직 응답하지 않아요':'작업을 완료하지 못했습니다',wizardError(err)+(err.httpStatus===503&&edit?' 기존 가이드북은 변경되지 않았어요.':''),[['back','입력 화면으로 돌아가기']],err.diagnostic);
       } finally {
 statusUI.close();        document.getElementById('wizard-modal').inert=false;working=false;genBtn.disabled = false;
         genBtn.classList.remove('opacity-50');
@@ -3371,7 +3462,7 @@ async function loadMoreCategoryPlaces(hubIdx,catKey){
   if(quota){localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));paintTrial()}
   if(currentTripId===rec.id){currentTripData=getCurrentTripRecord().data;renderFoodHubTab()}
   showToast(result.added+'곳을 추가했어요.');
- }catch(e){await ui.ask('추가하지 못했어요',wizardError(e),[['ok','확인']],e.diagnostic)}
+ }catch(e){if(!e.guideStopped)await ui.ask('추가하지 못했어요',wizardError(e),[['ok','확인']],e.diagnostic)}
  finally{working=false;ui.close()}
 }
 function poolLink(e,info){
