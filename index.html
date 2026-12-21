@@ -170,6 +170,8 @@ body button.nav-btn{font-size:14px;padding-inline:2px;flex-wrap:wrap;align-conte
       </div>
     </div>
   </header>
+<div id="trialBar" hidden style="background:#ecf5ef;color:#214d41;padding:12px;text-align:center;font-size:15px"><span id="trialText"></span> <button onclick="openApiModal()" style="text-decoration:underline">내 API 키 등록</button></div>
+<style>.inviteMenu{background:white;border:1px solid #dae2e9;padding:14px;border-radius:16px;color:#192c45;font-size:15px;line-height:1.65}.inviteMenu summary{cursor:pointer;font-weight:700}.inviteMenu input,.inviteMenu button,#fam-result-box button{width:100%;padding:10px;border-radius:12px;min-height:44px;margin-top:8px}.inviteMenu input{border:1px solid #d5dde4}.inviteMenu button{background:#192c45;color:white}#family-modal [hidden],#trialBar[hidden]{display:none!important}</style>
 
   <!-- ==================== 1. 랜딩 홈 화면 ==================== -->
   <main id="home-view" class="flex-1 w-full max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-10">
@@ -842,19 +844,26 @@ body button.nav-btn{font-size:14px;padding-inline:2px;flex-wrap:wrap;align-conte
   </div>
 
   <!-- ==================== 5. 가족 전용 AES-256 암호화 링크 모달 ==================== -->
-<div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><h2 class="text-lg font-title">가족 초대 링크</h2><p class="text-sm">이 링크를 받은 사람은 여행을 읽고 수정할 수 있습니다. 가족 단톡방에만 보내세요. AI API 키는 포함되지 않습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full min-h-[44px] bg-terracotta text-white rounded-xl" onclick="copyTextValue(document.getElementById('live-share-url').value,'가족 초대 링크를 복사했습니다!')">링크 복사하기</button><button class="w-full min-h-[44px] bg-white rounded-xl" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
+<div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><h2 class="text-lg font-title">가족 초대 링크</h2><p class="text-sm">이 링크를 받은 사람은 여행을 읽고 수정할 수 있습니다. 가족 단톡방에만 보내세요. 새 초대 링크는 90일 동안 유효합니다. 이미 참여한 가족은 계속 이용할 수 있습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full min-h-[44px] bg-terracotta text-white rounded-xl" onclick="sendInvite('live-share-url',false)">링크 복사하기</button><button class="w-full min-h-[44px] bg-white rounded-xl" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
 
   <div id="family-modal" class="hidden fixed inset-0 z-50 bg-navy/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-ivory w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-fade-up">
       <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
         <div>
           <div class="text-[11px] text-amber-300 font-bold">AES-256-GCM 브라우저 암호화</div>
-          <h3 class="font-serif text-lg font-bold">👨‍👩‍👧 가족 전용 암호화 링크 만들기</h3>
+          <h3 class="font-serif text-lg font-bold">👨‍👩‍👧 가족과 함께쓰기</h3>
         </div>
         <button type="button" onclick="closeFamilyModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto text-xs">
+<details class="inviteMenu"><summary>가족 초대 코드로 참여하기</summary>
+<p>가족 API 키 공유용 코드 20자리를 입력하세요.</p><input id="famCodeInput" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="가족 초대 코드"><button onclick="enterInvite(byInviteId('famCodeInput').value,'family')">참여하기</button></details>
+<details class="inviteMenu"><summary>동료에게 체험 링크 보내기</summary>
+<p>체험 기간 60일 · 브라우저 200개까지<br>한 번 만든 링크를 모두에게 보내세요. 새로 만들면 별도의 체험이 시작됩니다.</p>
+<div id="sentTrial" hidden><strong id="tryEnd"></strong><input id="tryURL" readonly aria-label="체험 링크"><button onclick="sendInvite('tryURL',false)">체험 링크 복사하기</button></div>
+<details><summary>새 체험 만들기</summary><p>개인용과 다른 프로젝트의 체험 전용 키만 사용하세요. 참여자가 키를 확인할 수 있습니다. 종료일에 발급처에서 폐기하세요.</p><input type="password" id="tryKey" autocomplete="off" placeholder="체험 전용 Gemini API 키"><button onclick="makeTrial(this)">체험 링크 만들기</button></details></details>
+<h3 class="text-base">가족에게 내 AI 키 공유하기</h3>
         <p class="rounded-xl bg-sageLight p-3 text-sage">여행을 가족과 함께 수정하려면 가이드북의 [가족과 실시간 공유]를 누르세요. 별도 설정이 필요 없습니다.</p>
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-amber-900 space-y-1.5 leading-relaxed">
           <div class="font-bold">⚠️ 보안 및 요금 주의사항</div>
@@ -886,11 +895,11 @@ body button.nav-btn{font-size:14px;padding-inline:2px;flex-wrap:wrap;align-conte
 
         <div id="fam-result-box" class="hidden bg-sageLight border border-sage/30 rounded-2xl p-3.5 space-y-2">
           <div class="font-bold text-sage">✅ 가족 전용 링크가 생성되었습니다!</div>
-          <input id="fam-result-url" type="text" readonly class="w-full rounded-xl bg-white border border-sage/30 px-3 py-2 text-[11px] font-mono text-navy" />
-          <button type="button" onclick="copyTextValue(document.getElementById('fam-result-url').value, '가족 전용 링크가 복사되었습니다!')" class="w-full py-2 rounded-xl bg-sage text-white font-bold cursor-pointer">
+<p id="famDeadline"></p><input id="famCode" readonly style="width:100%;font-size:16px;text-align:center;padding:10px" aria-label="가족 초대 코드"><button class="bg-navy text-white" onclick="sendInvite('famCode',false)">초대 코드 복사하기</button>          <input id="fam-result-url" type="text" readonly class="w-full rounded-xl bg-white border border-sage/30 px-3 py-2 text-[11px] font-mono text-navy" />
+          <button type="button" onclick="sendInvite('fam-result-url',false)" class="w-full min-h-[44px] py-2 rounded-xl bg-sage text-white font-bold cursor-pointer">
             📋 링크 복사하기
           </button>
-        </div>
+<p class="text-sm">가족 비밀번호는 링크와 따로 알려 주세요.</p>        </div>
       </div>
     </div>
   </div>
@@ -946,7 +955,7 @@ body button.nav-btn{font-size:14px;padding-inline:2px;flex-wrap:wrap;align-conte
         label: 'Google Gemini API Key (사용 가능한 최신 모델 자동 연결)',
         placeholder: '발급받은 Google Gemini API 키를 붙여넣으세요',
         guideHtml: `
-          <div class="font-bold text-navy">✨ Google Gemini API 키 발급 방법 (무료 티어 추천)</div>
+          <div class="font-bold text-navy">✨ Google Gemini API 키 발급 방법</div>
           <div>1. <a href="https://aistudio.google.com/apikey" target="_blank" class="text-terracotta underline font-bold">Google AI Studio ↗</a>에 구글 계정으로 로그인합니다.</div>
           <div>2. <b>[Create API key]</b> 버튼을 눌러 새 키를 생성하고 복사합니다.</div>
           <div>3. 키 하나만 등록하면 현재 계정에서 사용 가능한 최신 Gemini 모델이 자동 연결됩니다.</div>`
@@ -1298,6 +1307,7 @@ body button.nav-btn{font-size:14px;padding-inline:2px;flex-wrap:wrap;align-conte
       if (key && key.trim()) all[provider] = key.trim();
       else delete all[provider];
       localStorage.setItem(STORAGE_KEYS.API_KEYS, JSON.stringify(all));
+paintTrial();
     }
 
     function getSavedTrips() {
@@ -1540,7 +1550,7 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
       const box = document.getElementById('wiz-step1-ai-status');
       const txt = document.getElementById('wiz-step1-ai-status-text');
       if (!box || !txt) return;
-      const savedKey = (getSavedApiKeys()[selectedProvider] || '').trim();
+      const savedKey = availableKey();
       const provName = selectedProvider === 'gemini' ? 'Gemini' : (selectedProvider === 'openai' ? 'ChatGPT' : 'Claude');
       if (savedKey) {
         box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-sageLight/70 border-sage/30';
@@ -1889,6 +1899,7 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
         const saved = getSavedApiKeys()[provider] || '';
         inp.value = saved;
         if (msg) msg.textContent = saved ? '✅ 이 기기에 저장된 API 키가 자동으로 불러와졌습니다.' : 'API 키를 1번만 입력하면 이 브라우저에 자동 기억됩니다.';
+if(trialActive()){inp.placeholder='체험 중 · 입력하지 않아도 됩니다';if(msg)msg.textContent='체험용 Gemini를 사용합니다. 개인 키를 입력하면 개인 키를 우선합니다.'}
       }
     }
 
@@ -1971,6 +1982,7 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
     }
 
     function openFamilyModal() {
+showSentTrial();byInviteId('tryKey').value='';
       document.getElementById('fam-provider').value = selectedProvider;
       document.getElementById('fam-apikey').value = getSavedApiKeys()[selectedProvider] || '';
       document.getElementById('fam-result-box').classList.add('hidden');
@@ -1978,9 +1990,34 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
     }
 
     function closeFamilyModal() {
+byInviteId('tryKey').value='';
       document.getElementById('family-modal').classList.add('hidden');
     }
 
+const familyProviders=['gemini','openai','claude'];
+async function sendInvite(id,share){
+ const input=document.getElementById(id),url=input.value;
+ if(!url)return;
+ if(share&&navigator.share){
+   try{await navigator.share({url});return}catch(e){if(e.name==='AbortError')return}
+ }
+ try{await navigator.clipboard.writeText(url)}
+ catch{
+   input.focus();input.select();input.setSelectionRange(0,url.length);
+   try{if(!document.execCommand('copy'))throw Error()}catch{showToast('선택된 링크를 길게 눌러 복사해 주세요.',true);return}
+ }
+ showToast('링크 전체를 복사했어요. 카카오톡에 붙여넣으세요.');
+}
+function inviteButtons(id){
+ const input=document.getElementById(id);
+ input.onclick=()=>input.select();
+ if(!navigator.share)return;
+ const button=document.createElement('button');
+ button.type='button';button.className='w-full min-h-[44px] rounded-xl bg-navy text-white font-bold';
+ button.textContent='공유하기';button.onclick=()=>sendInvite(id,true);
+ input.after(button);
+}
+inviteButtons('live-share-url');inviteButtons('fam-result-url');
     async function createFamilyEncryptedLink() {
       const provider = document.getElementById('fam-provider').value;
       const apiKey = document.getElementById('fam-apikey').value.trim();
@@ -1992,16 +2029,20 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const aesKey = await deriveAesKeyFromPassword(password, salt);
-        const plain = new TextEncoder().encode(JSON.stringify({ provider, apiKey }));
+        const index=familyProviders.indexOf(provider);if(index<0)throw Error();
+        const plain=new TextEncoder().encode(String(index)+apiKey);
         const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plain);
-        const payload = { s: bytesToBase64Url(salt), i: bytesToBase64Url(iv), c: bytesToBase64Url(new Uint8Array(cipherBuf)) };
-        const token = bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
-        const baseUrl = window.location.href.split('#')[0];
-        document.getElementById('fam-result-url').value = `${baseUrl}#family=${token}`;
+        const packed=new Uint8Array(28+cipherBuf.byteLength);
+        packed.set(salt);packed.set(iv,16);packed.set(new Uint8Array(cipherBuf),28);
+const token=bytesToBase64Url(packed);
+const issued=await newInvite('family',token);
+byInviteId('famCode').value=issued.code;
+byInviteId('famDeadline').textContent='가족 초대 코드 · 90일간 유효 · '+inviteDate(issued.end)+'까지';
+byInviteId('fam-result-url').value=issued.url;
         document.getElementById('fam-result-box').classList.remove('hidden');
         showToast('🔒 암호화된 가족 전용 링크가 생성되었습니다!');
       } catch (e) {
-        showToast('암호화 중 오류가 발생했습니다.', true);
+await wizardQuestion('가족 링크 생성 실패',wizardError(e),[['ok','확인']]);
       }
     }
 
@@ -2009,10 +2050,13 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
       const pw = document.getElementById('fam-unlock-password').value;
       if (!pw || !pendingEncryptedHash) return;
       try {
-        const payload = JSON.parse(new TextDecoder().decode(base64UrlToBytes(pendingEncryptedHash)));
+const compact=pendingEncryptedHash.startsWith('!');
+const raw=base64UrlToBytes(compact?pendingEncryptedHash.slice(1):pendingEncryptedHash);
+const payload=compact?{s:bytesToBase64Url(raw.slice(0,16)),i:bytesToBase64Url(raw.slice(16,28)),c:bytesToBase64Url(raw.slice(28))}:JSON.parse(new TextDecoder().decode(raw));
         const aesKey = await deriveAesKeyFromPassword(pw, base64UrlToBytes(payload.s));
         const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64UrlToBytes(payload.i) }, aesKey, base64UrlToBytes(payload.c));
-        const obj = JSON.parse(new TextDecoder().decode(plainBuf));
+const decoded=new TextDecoder().decode(plainBuf);
+const obj=compact?{provider:familyProviders[Number(decoded[0])],apiKey:decoded.slice(1)}:JSON.parse(decoded);
         if (obj?.provider && obj?.apiKey) {
           setSavedApiKey(obj.provider, obj.apiKey);
           selectedProvider = obj.provider;
@@ -2293,7 +2337,7 @@ const progress=document.querySelector('#updateProgress [role=status]');if(progre
     }
 
     function triggerScreenshotExtract(targetType) {
-      const apiKey = (getSavedApiKeys()[selectedProvider] || '').trim();
+      const apiKey = availableKey();
       if (!apiKey) {
         showToast('스크린샷 자동 입력을 사용하려면 먼저 AI API 키를 등록해 주세요!', true);
         openApiModal();
@@ -2313,7 +2357,7 @@ const progress=document.querySelector('#updateProgress [role=status]');if(progre
       const fileInput = event.target;
       const file = fileInput?.files?.[0];
       if (!file) return;
-      const apiKey = (getSavedApiKeys()[selectedProvider] || '').trim();
+      const apiKey = availableKey();
       if (!apiKey) { fileInput.value = ''; openApiModal(); return; }
 
       const btnMap = { 'wiz-flight': 'wiz-flight-shot-btn', 'wiz-rental': 'wiz-rental-shot-btn', 'wiz-hotel': 'wiz-hotel-shot-btn', 'tab-booking': 'booking-shot-btn' };
@@ -2638,16 +2682,25 @@ box.setAttribute('aria-labelledby','updateTitle');box.firstElementChild.id='upda
         return local;
       }
     }
-    async function generateAiGuidebook(fast=false) {
+async function generateAiGuidebook(fast=false){
+ if(working)return;
+ if(trialActive()&&navigator.locks)return navigator.locks.request('yeogi-guide',{ifAvailable:true},lock=>lock?runGuide(fast):showToast('다른 창에서 가이드북을 만드는 중입니다.',true));
+ return runGuide(fast);
+}
+async function runGuide(fast=false){
       if(working)return;
       const edit=updating,policy=edit?W('policy').value:'new',manual=policy==='save';
       const payload = collectWizardPayload();
       if(!payload.destination||!payload.startDate||!payload.endDate||payload.endDate<payload.startDate){goToWizardStep(1);alert('여행지와 여행 기간을 확인해 주세요.');return}
       if(payload.hotels.some(h=>h.checkOut<=h.checkIn)){goToWizardStep(3);alert('체크아웃은 체크인 다음 날부터 가능합니다.');return}
       if(manual&&edit.base.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000&&await wizardQuestion('여행 기간만 바꿀까요?','기존 일차별 일정은 그대로 유지됩니다.',[['ok','기간만 변경'],['cancel','돌아가기']])!=='ok')return;
-      const apiKey = (document.getElementById('wiz-apikey-input').value || getSavedApiKeys()[selectedProvider] || '').trim();
+      const personal = (document.getElementById('wiz-apikey-input').value || getSavedApiKeys()[selectedProvider] || '').trim();
+const useTrial=!manual&&!personal&&trialActive(),apiKey=personal||availableKey();
+const quota=useTrial?trialQuota():null;
+if(useTrial&&quota.count>=10){await wizardQuestion('체험 횟수를 모두 사용했습니다','한국 시간 자정과 낮 12시에 10회씩 다시 이용할 수 있어요. 직접 수정은 계속 가능합니다.',[['ok','확인']]);return}
+function recordUse(){if(useTrial){localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));paintTrial()}}
       if (!manual&&!apiKey) { goToWizardStep(6);showToast('먼저 사용할 AI의 API 키를 입력해 주세요!', true); return; }
-      if(!manual)setSavedApiKey(selectedProvider, apiKey);working=true;goToWizardStep(6);
+      if(!manual&&!useTrial)setSavedApiKey(selectedProvider, apiKey);working=true;goToWizardStep(6);
       const genBtn = document.getElementById('wiz-generate-btn');
       const loadBox = document.getElementById('wiz-loading-box');
       genBtn.disabled = true;
@@ -2750,7 +2803,7 @@ if(saved==='copy'){latest.id='trip_'+Date.now()+'_'+liveRandom(6);latest.created
 if(await statusUI.ask('예약 정보도 변경할까요?',same.title+' 예약에 새 입력값을 반영합니다.',[['yes','예약 정보 변경'],['no','기존 예약 유지']])==='yes')Object.assign(same,{...b,id:same.id,bookingCode:b.bookingCode||same.bookingCode,url:b.url||same.url});
             }
           }
-upsertTrip(latest);working=false;closeWizard();openSavedTrip(latest.id);showToast(saved==='copy'?'기기에 사본을 저장했습니다. 가족 공유 원본은 그대로입니다.':saved==='device'?'이 기기에만 저장했습니다.':'가이드북을 업데이트했습니다.');return;
+upsertTrip(latest);recordUse();working=false;closeWizard();openSavedTrip(latest.id);showToast(saved==='copy'?'기기에 사본을 저장했습니다. 가족 공유 원본은 그대로입니다.':saved==='device'?'이 기기에만 저장했습니다.':'가이드북을 업데이트했습니다.');return;
         }
         const tripRecord = {
           id: 'trip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
@@ -2765,6 +2818,7 @@ upsertTrip(latest);working=false;closeWizard();openSavedTrip(latest.id);showToas
           settlement: buildDefaultSettlement(payload.mode, guideJson?.tripMeta?.currency, payload.guests)
         };
         upsertTrip(tripRecord);
+recordUse();
         currentTripId = tripRecord.id;
         currentTripData = guideJson;
 
@@ -2781,7 +2835,7 @@ statusUI.close();        document.getElementById('wizard-modal').inert=false;wor
     }
 
     async function loadMoreCategoryPlaces(hubIdx, catKey) {
-      const apiKey = (getSavedApiKeys()[selectedProvider] || '').trim();
+      const apiKey = availableKey();
       if (!apiKey) { showToast('추가 추천을 받으려면 먼저 API 키를 설정해 주세요.', true); openApiModal(); return; }
       const hubs = currentTripData?.hubPlacesData || [];
       const hub = hubs[hubIdx];
@@ -4171,7 +4225,7 @@ statusUI.close();        document.getElementById('wizard-modal').inert=false;wor
       const inputEl = document.getElementById('translator-ko-input');
       const koText = (inputEl?.value || '').trim();
       if (!koText) { showToast('번역할 한국어 문장을 입력해 주세요.', true); inputEl?.focus(); return; }
-      const apiKey = (getSavedApiKeys()[selectedProvider] || '').trim();
+      const apiKey = availableKey();
       if (!apiKey) { showToast('먼저 상단 [🔑 API 키]에서 AI API 키를 입력해 주세요.', true); openApiModal(); return; }
 
       const btn = document.getElementById('translator-run-btn');
@@ -4916,7 +4970,8 @@ statusUI.close();        document.getElementById('wizard-modal').inert=false;wor
           if(liveIsViewing(rec.id)){document.getElementById('live-leave-btn')?.classList.remove('hidden');liveStart(rec.id);}
         }
         const linkRoom=room.v===2?{v:2,room:room.room,secret:room.secret}:room;
-        const url=location.href.split('#')[0]+'#live='+bytesToBase64Url(new TextEncoder().encode(JSON.stringify(linkRoom)));
+let url=inviteBase()+'#live='+bytesToBase64Url(new TextEncoder().encode(JSON.stringify(linkRoom)));
+if(room.v===2)url=(await newInvite('trip',url.split('#live=')[1])).url;
         document.getElementById('live-share-url').value=url;document.getElementById('live-share-dialog').classList.remove('hidden');
       }catch(e){showToast('실시간 공유를 시작하지 못했습니다. '+e.message,true);}finally{liveSharing=false;}
     }
@@ -5004,6 +5059,110 @@ if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비�
     async function openTripHistory(){const r=getCurrentTripRecord();if(!r||tripEditBusy)return;tripEditId=r.id;const b=editModal('이전 버전 복구');b.textContent='이전 버전을 불러오는 중…';tripEditBusy=true;try{const room=await editRoom(r.id,false);if(!room){b.textContent='아직 저장된 수정 이력이 없습니다. 여행 수정 후 이용할 수 있습니다.';return;}const client=await liveClient(room.config),wrapper=await liveDecrypt(room,(await liveGet(room,client,'/fields/data')).value);tripEditBase=editProjection(wrapper.value);tripHistoryCache=Array.isArray(wrapper.versions)?wrapper.versions.slice(0,3):[];b.innerHTML='<p class="text-sm">최근 이전 버전 3개를 보관합니다. 복구하면 현재 일정도 이전 버전으로 보관되며 가족 메모·정산·준비물·예약은 유지됩니다.</p>'+ (tripHistoryCache.length?tripHistoryCache.map((v,i)=>`<div class="bg-white rounded-xl border p-3 space-y-2"><b>${escapeHtml(v.snapshot.title)}</b><p class="text-sm">${escapeHtml(v.snapshot.dateRange)} · ${v.snapshot.timelineDays.length}일</p><p class="text-xs text-gray-600">${escapeHtml(new Date(v.at).toLocaleString('ko-KR'))}</p><button class="w-full py-3 rounded-xl bg-navy text-white" onclick="restoreTripVersion(${i})">이 버전으로 복구</button></div>`).join(''):'<p>아직 이전 버전이 없습니다.</p>')+'<div id="trip-edit-status" role="status" class="text-sm"></div>';}catch(e){b.textContent=e.message;}finally{tripEditBusy=false;}}
     async function restoreTripVersion(i){if(tripEditBusy||!tripHistoryCache[i]||!confirm('이전 일정으로 복구할까요? 현재 일정도 최근 이력에 보관됩니다.'))return;tripEditBusy=true;const id=tripEditId;editStatus('복구 중…');try{await editCommit(id,tripEditBase,tripHistoryCache[i].snapshot);tripEditBusy=false;closeTripEditor();refreshEditHeader();liveRefreshPending=true;liveRefresh();showToast('이전 여행 일정을 복구했습니다.');}catch(e){editStatus(e.message);}finally{tripEditBusy=false;}}
 
+const byInviteId=id=>document.getElementById(id);
+const TRIAL_STORE='yeogi.try.v1', DAY_MS=86400000;
+let trialSession=null;
+const inviteBase=()=>location.href.split(/[?#]/)[0];
+async function inviteInfo(code){
+ if(!/^[a-zA-Z0-9_-]{20}$/.test(code))throw Error('대소문자를 구분해 20자리 코드를 확인해 주세요.');
+ const digest=async prefix=>bytesToBase64Url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(prefix+code))));
+ const config=liveValidConfig(LIVE_PUBLIC),client=await liveClient(config);
+ return {config,client,id:await digest('yeogi/id/1/'),secret:await digest('yeogi/key/1/'),v:2};
+}
+async function inviteCall(i,path,data){
+ const r=await liveRequest(i.config,i.client,path,data===undefined?'GET':'PUT',data);
+ if(!r.ok)throw Error('초대 정보를 확인하지 못했습니다 ('+r.status+'). 링크 만료 여부와 초대용 저장 규칙을 확인해 주세요.');
+ return r.json();
+}
+async function newInvite(kind,value){
+ const code=liveRandom(15),i=await inviteInfo(code);
+ const pack=await liveCrypt(i,{kind,value});
+ const result=await inviteCall(i,'yogiInvites/'+i.id,{...pack,kind,created:{'.sv':'timestamp'}});
+ return {code,url:inviteBase()+'#i='+code,end:result.created+(kind==='trial'?60:90)*DAY_MS};
+}
+function inviteDate(t){return new Date(t+9*3600000).toISOString().slice(0,16).replace('T',' ')+' (한국 시간)'}
+async function reserveTrial(i){
+ const uid=i.client.auth.currentUser.uid,path='yogiMembers/'+i.id+'/'+uid;
+ if(await inviteCall(i,path))return;
+ for(let n=0;n<4;n++){
+  const seats=await inviteCall(i,'yogiSeats/'+i.id)||{};
+  let slot=Object.keys(seats).find(k=>seats[k]===uid);
+  if(!slot){
+   const free=Array.from({length:200},(_,j)=>'s'+j).filter(k=>!seats[k]);
+   if(!free.length)throw Error('체험 참여가 마감되었습니다. 개인 API 키를 등록해 주세요.');
+   slot=free[Math.floor(Math.random()*free.length)];
+   try{await inviteCall(i,'yogiSeats/'+i.id+'/'+slot,uid)}catch(e){if(n===3)throw e;continue}
+  }
+  await inviteCall(i,path,slot);return;
+ }
+}
+async function acceptInvite(code,mode='link'){
+ const i=await inviteInfo(code),path='yogiInvites/'+i.id;
+ const [kind,created]=await Promise.all(['kind','created'].map(k=>inviteCall(i,path+'/'+k)));
+ if(!kind||!created)throw Error('초대 코드를 찾을 수 없습니다. 링크 전체를 확인해 주세요.');
+ if(mode==='family'&&kind!=='family')throw Error('가족 API 키 초대 코드만 입력할 수 있어요. 다른 초대는 링크를 눌러 주세요.');
+ const end=created+(kind==='trial'?60:90)*DAY_MS;
+ if(Date.now()>=end)throw Error('사용 기간이 끝났습니다. 새 초대 링크를 요청하거나 개인 API 키를 등록해 주세요.');
+ if(kind==='trial'){
+  if(mode==='link'&&await wizardQuestion('요기어때여 체험하기','체험 종료 '+inviteDate(end)+' · AI 가이드북 생성과 수정을 합쳐 12시간에 10회입니다. 한국 시간 0시와 낮 12시에 초기화됩니다. 한 브라우저에서만 참여해 주세요. 개인 키가 있으면 개인 키를 먼저 사용합니다.',[['yes','체험하기'],['no','닫기']])!=='yes')return;
+  await reserveTrial(i);
+ }
+ const pack=await liveDecrypt(i,await inviteCall(i,path));
+ if(pack.kind!==kind)throw Error('잘못된 초대 링크입니다.');
+ if(kind==='trip')return liveJoin(pack.value);
+ if(kind==='family'){
+  pendingEncryptedHash='!'+pack.value;closeFamilyModal();
+  byInviteId('fam-unlock-password').value='';
+  byInviteId('family-unlock-modal').classList.remove('hidden');return;
+ }
+ if(kind!=='trial')throw Error('지원하지 않는 초대입니다.');
+ localStorage.setItem(TRIAL_STORE,JSON.stringify({code,end}));
+ trialSession={id:i.id,end,key:pack.value};
+ if(!getSavedApiKeys()[selectedProvider]){selectedProvider='gemini';selectProviderInWizard('gemini')}
+ updateStep1AiStatusBadge();paintTrial();
+}
+async function enterInvite(code,mode){
+ try{await acceptInvite(code.trim(),mode)}
+ catch(e){await wizardQuestion('초대를 열지 못했습니다',wizardError(e),[['ok','확인']])}
+}
+function trialPeriod(){return Math.floor((Date.now()+32400000)/43200000)}
+function trialQuota(){
+ const period=trialPeriod(),name='yeogi.usage.'+trialSession.id;
+ const saved=liveRead(name);
+ return {name,period,count:saved.period===period?saved.count:0};
+}
+function trialActive(){return trialSession&&Date.now()<trialSession.end&&selectedProvider==='gemini'&&!getSavedApiKeys().gemini}
+function availableKey(){return (getSavedApiKeys()[selectedProvider]||'').trim()||(trialActive()?trialSession.key:'')}
+function paintTrial(){
+ const bar=byInviteId('trialBar'),saved=liveRead(TRIAL_STORE);
+ bar.hidden=!saved.code;
+ if(!saved.code)return;
+ const expired=Date.now()>=saved.end;
+ if(expired)trialSession=null;
+ byInviteId('trialText').textContent=expired?'체험이 끝났습니다. 기존 여행은 계속 볼 수 있어요.':!trialSession?'체험 연결을 확인하려면 새로고침해 주세요.':!trialActive()?'체험 등록됨 · '+(getSavedApiKeys()[selectedProvider]?'개인 키 사용 중':'Gemini 선택 시 체험 가능'):'체험 중 · '+Math.ceil((saved.end-Date.now())/DAY_MS)+'일 남음 · 생성 및 수정 '+Math.max(0,10-trialQuota().count)+'회 남음 · 한국 시간 0시와 낮 12시에 초기화';
+}
+async function restoreTrial(){
+ const t=liveRead(TRIAL_STORE);paintTrial();
+ if(t.code&&t.end>Date.now())try{await acceptInvite(t.code,'restore')}catch{paintTrial()}
+}
+async function makeTrial(btn){
+ const el=byInviteId('tryKey'),key=el.value.trim();
+ if(!key||Object.values(getSavedApiKeys()).includes(key)){showToast('기존 개인 키와 다른 체험 전용 Gemini 키를 입력하세요.',true);return}
+ btn.disabled=true;
+ try{
+ if(await wizardQuestion('체험 초대를 만들까요?','지금부터 60일 동안 최대 200개 브라우저에서 참여할 수 있어요. 링크를 가진 사람이 체험 키를 확인할 수 있습니다. 종료일에 발급처에서 이 키를 직접 폐기하세요.',[['ok','초대 만들기'],['no','취소']])!=='ok')return;
+ const result=await newInvite('trial',key);
+ el.value='';localStorage.setItem('yeogi.sentTrial',JSON.stringify(result));showSentTrial();
+ }catch(e){await wizardQuestion('초대 생성 실패',wizardError(e),[['ok','확인']])}finally{btn.disabled=false}
+}
+function showSentTrial(){
+ const sent=liveRead('yeogi.sentTrial');
+ byInviteId('sentTrial').hidden=!sent.url;
+ if(sent.url){byInviteId('tryURL').value=sent.url;byInviteId('tryEnd').textContent='체험 종료 및 키 폐기일 · '+inviteDate(sent.end)}
+}
+inviteButtons('tryURL');
+setInterval(paintTrial,30000);
+window.addEventListener('hashchange',()=>{const h=location.hash;if(h.startsWith('#i=')){history.replaceState(null,'',location.pathname+location.search);enterInvite(h.slice(3),'link')}});
     // =========================================================================
     // 10. 초기 로드
     // =========================================================================
@@ -5012,16 +5171,25 @@ if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비�
       updateGuestSummary();
 
       const hash = window.location.hash || '';
-      if (hash.startsWith('#live=')) {
+if(hash.startsWith('#i=')){
+ history.replaceState(null,'',location.pathname+location.search);
+ await enterInvite(hash.slice(3),'link');
+}
+else if(hash.startsWith('#l=')){
+ const s=hash.slice(3);
+ if(!/^[a-zA-Z0-9_-]{75}$/.test(s)){showToast('초대 링크 전체를 다시 복사해 주세요.',true);return}
+ await liveJoin(bytesToBase64Url(new TextEncoder().encode(JSON.stringify({v:2,room:s.slice(0,32),secret:s.slice(32)}))));
+} else       if (hash.startsWith('#live=')) {
         await liveJoin(hash.slice(6));
-      } else if (hash.startsWith('#family=')) {
-        pendingEncryptedHash = hash.slice('#family='.length);
+      } else if (hash.startsWith('#family=')||hash.startsWith('#f=')) {
+        pendingEncryptedHash = hash.startsWith("#f=")?"!"+hash.slice(3):hash.slice('#family='.length);
         document.getElementById('family-unlock-modal').classList.remove('hidden');
       } else if (hash.startsWith('#t=')) {
         await loadSharedTripFromToken(hash.slice('#t='.length));
       } else if (hash.startsWith('#share=')) {
         await loadSharedTripFromHash(hash.slice('#share='.length));
       }
+if(!trialSession)await restoreTrial();
     });
   </script>
 <style>
