@@ -2100,7 +2100,7 @@ byInviteId('fam-result-url').value=issued.url;
         document.getElementById('fam-result-box').classList.remove('hidden');
         showToast('🔒 암호화된 가족 전용 링크가 생성되었습니다!');
       } catch (e) {
-await wizardQuestion('가족 링크 생성 실패',wizardError(e),[['ok','확인']]);
+await wizardQuestion('가족 링크 생성 실패',wizardError(e),[['ok','확인']],e.diagnostic);
       }
     }
 
@@ -2270,23 +2270,78 @@ async function requireFreeKey(provider,key){
  if(checkedKey!==key)throw Error('AI 요청을 보내지 않았어요. 무료 등급이 확인된 키만 사용해 주세요.');
 }
 async function resolveAvailableGeminiModels(){return ['gemini-3.5-flash-lite']}
+// Large schemas are for local checks only. Avoid expanding place fields in every nested list.
+function geminiConfig(kind,limit){
+ const config={responseMimeType:'application/json',maxOutputTokens:limit};
+ if(['translation','wiz-flight','wiz-rental','wiz-hotel','booking'].includes(kind))config.responseJsonSchema=guideSchema(kind);
+ return config;
+}
+function geminiRequestError(code,body,kind,model){
+ const service=body?.error||{};
+ const status=['INVALID_ARGUMENT','FAILED_PRECONDITION','PERMISSION_DENIED','UNAUTHENTICATED','NOT_FOUND','RESOURCE_EXHAUSTED','UNAVAILABLE','INTERNAL'].includes(service.status)?service.status:'';
+ const context=String(service.message||'')+' '+JSON.stringify(service.details||[]);
+ const reason=['API_KEY_INVALID','API_KEY_SERVICE_BLOCKED','API_KEY_HTTP_REFERRER_BLOCKED','SERVICE_DISABLED','BILLING_DISABLED','API_KEY_EXPIRED'].find(k=>context.includes(k));
+ let msg='Gemini가 요청을 처리하지 못했어요.';
+ if(code===429)msg='Gemini 요청 한도에 도달했어요. 잠시 후 다시 시도하거나 직접 작성해 주세요.';
+ else if(code===503||code===500)msg='Gemini 서버가 일시적으로 응답하지 않아요. 잠시 후 다시 시도해 주세요.';
+ else if(reason==='API_KEY_HTTP_REFERRER_BLOCKED')msg='이 키에 허용된 웹사이트 주소를 확인해 주세요.';
+ else if(reason==='API_KEY_INVALID'||reason==='API_KEY_EXPIRED'||/api key (not valid|expired|invalid)/i.test(context))msg='저장된 Gemini 키가 올바르지 않거나 만료됐어요. 내 API키 등록에서 확인해 주세요.';
+ else if(code===403||code===401||reason==='API_KEY_SERVICE_BLOCKED'||reason==='SERVICE_DISABLED')msg='이 키로 Gemini를 사용할 권한이 없어요. 키와 프로젝트의 서비스 설정을 확인해 주세요.';
+ else if(code===404||/model .*not (found|supported)/i.test(context))msg='현재 프로젝트에서 이 Gemini 모델을 사용할 수 없어요.';
+ else if(code===400){
+  if(/schema|too many states|constraint/i.test(context))msg='Gemini가 요청한 응답 형식을 지원하지 않아요.';
+  else if(/token limit|input token|too long|too large|context length/i.test(context))msg='한 번에 보낸 내용이 너무 길어요. 요청 사항이나 사진 크기를 줄여 주세요.';
+  else if(/location|region|country/i.test(context))msg='현재 위치에서 Gemini를 이용할 수 있는지 확인해 주세요.';
+  else if(status==='FAILED_PRECONDITION'||reason==='BILLING_DISABLED')msg='프로젝트의 무료 등급 이용 조건을 확인해 주세요. AI 없이 직접 작성할 수도 있어요.';
+  else msg='Gemini가 요청을 받아들이지 않았어요. 아래 상세 오류에서 요청 종류를 확인해 주세요.';
+ }
+ const e=new Error(msg+' ('+code+')');
+ const title=({timeline:'전체 여행 일정',results:'식당·카페',hubs:'거점별 장소',items:'개별 장소',translation:'회화 번역'})[kind]||'예약 사진';
+ // Do not echo raw provider messages, inputs, credentials, or arbitrary server fields.
+ const field=context.match(/\b(responseJsonSchema|response_json_schema|responseSchema|responseMimeType|generationConfig|maxOutputTokens|inlineData|contents|temperature)\b/i)?.[0];
+ e.diagnostic=[title,model,'HTTP '+code,status,reason,field].filter(Boolean).join(' · ');
+ return e;
+}
+function checkGuideShape(text,kind){
+ const field=({timeline:'timelineDays',results:'results',items:'items',hubs:'hubPlacesData'})[kind];
+ if(!field)return;
+ const obj=extractJsonFromText(text,field);
+ const record=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ const list=x=>x==null||Array.isArray(x)&&x.every(record);
+ const invalid=()=>{throw Error('AI가 보낸 목록을 읽지 못해 저장하지 않았어요. 입력 화면에서 다시 시도해 주세요.')};
+ if(!list(obj[field]))invalid();
+ if(kind==='timeline'){
+  if(!obj.timelineDays.length||!record(obj.tripMeta)||!list(obj.phrases)||!list(obj.checklistData)||!list(obj.reservations?.flights)||!list(obj.reservations?.hotels))invalid();
+  for(const day of obj.timelineDays){
+   if(!list(day.mapStops)||!list(day.events)||!day.events?.length)invalid();
+   for(const ev of day.events)if(!ev.title?.trim?.()||!list(ev.places)||(ev.tips!=null&&!Array.isArray(ev.tips)))invalid();
+  }
+ }
+ if(kind==='hubs'&&obj.hubPlacesData.some(h=>!record(h.categories)||typeof h.hubName!=='string'||!Object.values(h.categories).every(list)))invalid();
+ if(kind==='results'&&obj.results.some(row=>!list(row.restaurants)||!list(row.cafes)))invalid();
+}
+
 async function freeGemini(provider,key,parts,limit,kind){
  await requireFreeKey(provider,key);
  if(key===limitedKey&&Date.now()<limitedUntil)throw Error('Gemini 한도에 도달했어요. 잠시 후 다시 시도해 주세요.');
  const [model]=await resolveAvailableGeminiModels();
  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
  method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
- body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',responseJsonSchema:guideSchema(kind),temperature:0.2,maxOutputTokens:limit}})});
- if(res.status===429){limitedKey=key;limitedUntil=Date.now()+60000;throw Error('Gemini 사용 한도에 도달했어요. 잠시 후 다시 시도하거나 직접 작성해 주세요.')}
- if(!res.ok)throw Error('Gemini 요청을 완료하지 못했어요 ('+res.status+'). 무료 등급 키와 모델 이용 가능 여부를 확인해 주세요.');
+ body:JSON.stringify({contents:[{parts}],generationConfig:geminiConfig(kind,limit)})});
+ if(!res.ok){
+  if(res.status===429){limitedKey=key;limitedUntil=Date.now()+60000}
+  let body;try{body=await res.json()}catch{}
+  throw geminiRequestError(res.status,body,kind,model);
+ }
  const data=await res.json().catch(()=>{throw Error('AI 응답을 읽지 못했어요. 다시 시도해 주세요.')}),candidate=data.candidates?.[0];
  if(candidate?.finishReason==='MAX_TOKENS')throw Error('AI 응답이 길어 중간에 끊겼어요. 입력한 내용은 그대로예요. 요청을 줄이거나 직접 작성해 주세요.');
  const text=candidate?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||'').join('');
  if(!text)throw Error('AI 응답이 비어 있어요. 입력한 내용은 유지됩니다.');
+ checkGuideShape(text,kind);
  return text;
 }
 async function callSelectedAiApi(provider,apiKey,prompt,kind='items'){
- return freeGemini(provider,apiKey,[{text:prompt+'\n최상위 JSON 객체를 정확히 하나만 출력. 모든 항목은 해당 배열에 넣고 바깥에 설명이나 두 번째 객체를 붙이지 마세요. 설명과 팁은 짧은 한 문장으로 제한하고, 분량이 길면 장소 후보 수부터 줄이되 마지막 날짜까지 빠짐없이 작성하세요.'}],16384,kind);
+ return freeGemini(provider,apiKey,[{text:prompt+'\n최상위 JSON 객체를 정확히 하나만 출력. 모든 항목은 해당 배열에 넣고 바깥에 설명이나 두 번째 객체를 붙이지 마세요. 설명과 팁은 짧은 한 문장으로 제한하고, 일정은 day를 1부터 순서대로 쓰고 분량이 길면 장소 후보 수부터 줄이되 마지막 날짜까지 빠짐없이 작성하세요.'}],16384,kind);
 }
 function selfGuide(p){
  const days=1+(Date.parse(p.endDate)-Date.parse(p.startDate))/86400000;
@@ -2591,7 +2646,7 @@ async function removeSpot(button){
   await saveSpot(rec,ref,null);
   if(currentTripId===rec.id){currentTripData=getCurrentTripRecord().data;clearLatest();if(ref.group==='day')renderDaySelectorAndTimeline();else renderFoodHubTab()}
   showToast('추천 목록에서 삭제했어요.');
- }catch(err){await ui.ask('삭제하지 못했어요',wizardError(err),[['ok','확인']])}
+ }catch(err){await ui.ask('삭제하지 못했어요',wizardError(err),[['ok','확인']],err.diagnostic)}
  finally{working=false;ui.close()}
 }
 function fixedMeal(ev){
@@ -2686,7 +2741,7 @@ async function editSpotInfo(btn){
    if(ref.group==='day')renderDaySelectorAndTimeline();else renderFoodHubTab();
   }
   showToast('장소 정보를 수정했어요.');
- }catch(e){await ui.ask('저장하지 못했어요',wizardError(e),[['ok','확인']])}
+ }catch(e){await ui.ask('저장하지 못했어요',wizardError(e),[['ok','확인']],e.diagnostic)}
  finally{working=false;ui.close()}
 }
 function selectDay(items,p,ev){
@@ -2772,7 +2827,7 @@ async function replaceSpot(button){
    }
    showToast('추천 장소를 교체했습니다.');return;
   }
- }catch(err){await ui.ask('교체를 완료하지 못했습니다',wizardError(err),[['ok','확인']])}
+ }catch(err){await ui.ask('교체를 완료하지 못했습니다',wizardError(err),[['ok','확인']],err.diagnostic)}
  finally{working=false;ui.close()}
 }
 // Ratings are model-supplied hints, never live map results.
@@ -2915,7 +2970,7 @@ const item={...place,name,tag};
      }
 
     }
-   }catch(err){return {added,error:wizardError(err)}}
+   }catch(err){return {added,error:wizardError(err),cause:err}}
   }
  }
  return {added};
@@ -2939,7 +2994,7 @@ async function refreshLists(rec,food,p,key,ui){
    removed.set(ev,drop);
   }
   const result=await fillDining(data,p,key,ui,removed,targets);
-  if(result.error)throw Error(result.error);
+  if(result.error)throw result.cause||Error(result.error);
   if(!result.added)return null;
   for(const [ev,old] of original){
    const kind=x=>diningInfo({...ev,places:[x]}).coffee?'cafe':'food';
@@ -2971,7 +3026,7 @@ async function refreshLists(rec,food,p,key,ui){
 
 async function checkDining(data,p,key,ui){
  const result=await fillDining(data,p,key,ui);
- if(result.error)showToast(result.error,true);
+ if(result.error){if(!result.added&&ui.diningOnly)throw result.cause||Error(result.error);showToast(result.error,true);}
  return true;
 }
 async function addDiningToTrip(){
@@ -2985,7 +3040,7 @@ async function addDiningToTrip(){
  const ui=wizardProgress();working=true;
  try{
   if(await ui.ask('식당과 카페를 더 찾을까요?','전체 일정에서 부족한 곳만 추가합니다. 날짜, 동선, 기존 추천과 찜은 유지됩니다. '+(trial?'저장하면 체험 1회가 차감됩니다.':'추가 AI 요청이 발생할 수 있습니다.')+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 중인 가족에게도 반영됩니다.':''),[['ok','추천 장소 추가'],['no','취소']])!=='ok')return;
-  if(!await checkDining(data,placeProfile(data),key,ui))return;
+  ui.diningOnly=true;if(!await checkDining(data,placeProfile(data),key,ui))return;
   const next=editProjection(data);
   if(liveEqual(base,next)){showToast('새로 추가된 장소가 없습니다.');return}
   ui.show('추천 장소를 저장하고 있어요','기존 일정과 함께 저장합니다.');
@@ -2997,7 +3052,7 @@ async function addDiningToTrip(){
   }
   if(trial)localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));
   paintTrial();currentTripData=getCurrentTripRecord().data;renderDaySelectorAndTimeline();showToast('추천 장소를 추가했습니다.');
- }catch(e){await ui.ask('추천 장소를 저장하지 못했습니다',wizardError(e),[['ok','확인']])}
+ }catch(e){await ui.ask('추천 장소를 저장하지 못했습니다',wizardError(e),[['ok','확인']],e.diagnostic)}
  finally{working=false;ui.close()}
 }
     function buildTimelineAiPrompt(p) {
@@ -3145,8 +3200,14 @@ box.setAttribute('aria-labelledby','updateTitle');box.firstElementChild.id='upda
       function show(title,msg){
         heading.textContent=title;desc.textContent=msg;buttons.replaceChildren();clock.hidden=false;
       }
-      function ask(title,msg,choices){
+      function ask(title,msg,choices,diagnostic){
         show(title,msg);clock.hidden=true;
+        if(diagnostic){
+          const info=document.createElement('details'),summary=document.createElement('summary'),content=document.createElement('div');
+          info.style.cssText='margin:12px 0;text-align:left;font-size:14px;line-height:1.6';
+          summary.textContent='상세 오류 보기';summary.style.cssText='cursor:pointer;color:#396958;font-weight:bold;padding:8px';
+          content.textContent=diagnostic;info.append(summary,content);desc.append(info);
+        }
         return new Promise(resolve=>choices.forEach(([key,label],i)=>{
           const b=document.createElement('button');b.type='button';b.textContent=label;
           b.style.cssText='padding:12px;border-radius:12px;background:'+(i?'#edf1f5;color:#192c45':'#bc430d;color:white');
@@ -3157,6 +3218,7 @@ box.setAttribute('aria-labelledby','updateTitle');box.firstElementChild.id='upda
       return {show,ask,close(){clearInterval(timer);box.close();box.remove()}};
     }
     function wizardError(err){
+      if(err?.diagnostic)return err.message;
       const msg=String(err.message||err).replace(/https?:\/\/\S+/g,'[연결 주소]').replace(/AIza[\w-]+/g,'[키]');
       if(err instanceof SyntaxError)return '응답 형식을 읽지 못했습니다. 입력한 내용을 확인하고 다시 시도해 주세요.';
       if(err.name==='QuotaExceededError')return '이 기기의 저장 공간이 부족합니다.';
@@ -3357,7 +3419,7 @@ recordUse();
 if(withSearch)void latestTravelInfo(apiKey,payload,guideJson);
         showToast(self?'직접 작성할 가이드북을 저장했어요.':'🎉 맞춤 여행 가이드북이 완성되었습니다!');
       } catch (err) {
-await statusUI.ask('작업을 완료하지 못했습니다',wizardError(err),[['back','입력 화면으로 돌아가기']]);
+await statusUI.ask('작업을 완료하지 못했습니다',wizardError(err),[['back','입력 화면으로 돌아가기']],err.diagnostic);
       } finally {
 statusUI.close();        document.getElementById('wizard-modal').inert=false;working=false;genBtn.disabled = false;
         genBtn.classList.remove('opacity-50');
@@ -5693,7 +5755,7 @@ async function acceptInvite(code,mode='link'){
 }
 async function enterInvite(code,mode){
  try{await acceptInvite(code.trim(),mode)}
- catch(e){await wizardQuestion('초대를 열지 못했습니다',wizardError(e),[['ok','확인']])}
+ catch(e){await wizardQuestion('초대를 열지 못했습니다',wizardError(e),[['ok','확인']],e.diagnostic)}
 }
 function trialPeriod(){return Math.floor((Date.now()+32400000)/43200000)}
 function trialQuota(){
@@ -5723,7 +5785,7 @@ async function makeTrial(btn){
  if(await wizardQuestion('체험 초대를 만들까요?','지금부터 60일 동안 최대 200개 브라우저에서 참여할 수 있어요. 링크를 가진 사람이 체험 키를 확인할 수 있습니다. 종료일에 발급처에서 이 키를 직접 폐기하세요.',[['ok','초대 만들기'],['no','취소']])!=='ok')return;
  const result=await newInvite('trial',key);
  el.value='';localStorage.setItem('yeogi.sentTrial',JSON.stringify(result));showSentTrial();
- }catch(e){await wizardQuestion('초대 생성 실패',wizardError(e),[['ok','확인']])}finally{btn.disabled=false}
+ }catch(e){await wizardQuestion('초대 생성 실패',wizardError(e),[['ok','확인']],e.diagnostic)}finally{btn.disabled=false}
 }
 function showSentTrial(){
  const sent=liveRead('yeogi.sentTrial');
