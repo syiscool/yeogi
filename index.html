@@ -301,8 +301,27 @@ body{overflow-x:clip}
 .home-book-actions button,.saved-guide-actions button{padding:9px 12px;border-radius:11px;font-size:13px;font-weight:700;min-height:44px;cursor:pointer;border:1px solid transparent}
 .home-share-all,.saved-guide-share{background:rgb(var(--theme-sageLight));color:rgb(var(--theme-sage));border-color:var(--place-action-edge)!important}
 .home-import{background:rgb(var(--theme-navy));color:white}
-.saved-guide-edit{background:rgb(var(--theme-terracottaLight));color:rgb(var(--theme-terracotta))}
-.saved-guide-delete{background:var(--place-delete-bg);color:var(--place-delete-ink);border-color:var(--place-delete-edge)!important}
+.saved-guide-edit{background:var(--share-edit-bg,#fce8e7);color:var(--share-edit-ink,#b33332)}
+.saved-guide-file{background:var(--share-file-bg,#e6effd);color:var(--share-file-ink,#245496)}
+.saved-guide-actions .saved-guide-delete{background:transparent;color:var(--place-muted,#64748b);border:0!important;padding-inline:7px}
+.saved-card-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.saved-guide-actions{margin-left:auto;justify-content:flex-end}
+.saved-guide-actions button{white-space:nowrap}
+@media(max-width:450px){.saved-card-header{align-items:flex-start}.saved-guide-actions{width:100%;justify-content:flex-end;margin-left:0;gap:5px}.saved-guide-actions button{padding-inline:9px}}
+.api-share-menu{display:grid;gap:10px;font-size:15px}
+.api-share-menu button,.api-share-action{display:block;width:100%;padding:13px 12px;border-radius:13px;min-height:44px;font-size:15px;font-weight:700;text-align:center;background:rgb(var(--theme-navy));color:white}
+.api-share-menu button[aria-pressed=true]{background:rgb(var(--theme-terracotta))}
+.api-share-menu .api-share-choice{text-align:left;background:white;color:rgb(var(--theme-navy));border:1px solid #d9e0e9}
+.api-share-choice small{display:block;font-size:13px;font-weight:500;color:#64748b;margin-top:4px}
+.api-share-back{font-size:14px;color:rgb(var(--theme-sage));font-weight:700;padding:8px 0}
+.api-share-notice{font-size:14px;line-height:1.6}
+.api-share-notice ul{margin:7px 0 0;padding-left:20px;list-style:disc}
+.api-share-sub{font-size:15px;line-height:1.6}
+.api-share-sub input{width:100%;min-height:44px}
+.api-share-sub button{min-height:44px}
+#family-modal [hidden]{display:none!important}
+
+
 .home-book-actions button:disabled{opacity:.4;cursor:default}
 .home-book-actions button:not(:disabled):hover,.saved-guide-actions button:hover{filter:brightness(.95)}
 .rentalpair{display:grid;gap:5px}
@@ -334,7 +353,7 @@ body{overflow-x:clip}
           🔑 <span>내 API키 등록</span>
         </button>
         <button type="button" onclick="openFamilyModal()" class="nav-btn px-1 sm:px-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1">
-          👨‍👩‍👧 가족과 함께쓰기
+          🔑 내 API 함께쓰기
         </button>
         <button type="button" onclick="openWizard('international')" class="nav-btn px-1 sm:px-3 min-h-[44px] rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-sm transition cursor-pointer">
           + 새 여행
@@ -987,33 +1006,56 @@ body{overflow-x:clip}
   </div>
 
   <!-- ==================== 5. 가족 전용 AES-256 암호화 링크 모달 ==================== -->
-<div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><h2 class="text-lg font-title">가족 초대 링크</h2><p class="text-sm">이 링크를 받은 사람은 여행을 읽고 수정할 수 있습니다. 가족 단톡방에만 보내세요. 새 초대 링크는 90일 동안 유효합니다. 이미 참여한 가족은 계속 이용할 수 있습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full min-h-[44px] bg-terracotta text-white rounded-xl" onclick="sendInvite('live-share-url',false)">링크 복사하기</button><button class="w-full min-h-[44px] bg-white rounded-xl" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
+<div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><h2 id="live-share-title" class="text-lg font-title">가이드북 실시간 공유</h2><p id="live-share-message" class="text-sm">받은 사람이 여행을 읽고 수정할 수 있습니다. 신뢰하는 사람에게만 보내세요. 링크는 90일간 유효하며 이미 참여한 사람은 계속 이용할 수 있습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full min-h-[44px] bg-terracotta text-white rounded-xl" onclick="sendInvite('live-share-url',false)">링크 복사하기</button><button class="w-full min-h-[44px] bg-white rounded-xl" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
 
   <div id="family-modal" class="hidden fixed inset-0 z-50 bg-navy/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-ivory w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-fade-up">
       <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
         <div>
-          <div class="text-[11px] text-amber-300 font-bold">AES-256-GCM 브라우저 암호화</div>
-          <h3 class="font-serif text-lg font-bold">👨‍👩‍👧 가족과 함께쓰기</h3>
+          
+          <h3 class="font-serif text-lg font-bold">🔑 내 API 함께쓰기</h3>
         </div>
         <button type="button" onclick="closeFamilyModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto text-xs">
-<details class="inviteMenu"><summary>가족 초대 코드로 참여하기</summary>
-<p>가족 API 키 공유용 코드 20자리를 입력하세요.</p><input id="famCodeInput" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="가족 초대 코드"><button onclick="enterInvite(byInviteId('famCodeInput').value,'family')">참여하기</button></details>
-<details class="inviteMenu"><summary>동료에게 체험 링크 보내기</summary>
-<p>체험 기간 60일 · 브라우저 200개까지<br>한 번 만든 링크를 모두에게 보내세요. 새로 만들면 별도의 체험이 시작됩니다.</p>
-<div id="sentTrial" hidden><strong id="tryEnd"></strong><input id="tryURL" readonly aria-label="체험 링크"><button onclick="sendInvite('tryURL',false)">체험 링크 복사하기</button></div>
-<details><summary>새 체험 만들기</summary><p>개인용과 다른 프로젝트의 체험 전용 키만 사용하세요. 참여자가 키를 확인할 수 있습니다. 종료일에 발급처에서 폐기하세요.</p><input type="password" id="tryKey" autocomplete="off" placeholder="체험 전용 Gemini API 키"><button onclick="makeTrial(this)">체험 링크 만들기</button></details></details>
-<h3 class="text-base">가족에게 내 AI 키 공유하기</h3>
-        <p class="rounded-xl bg-sageLight p-3 text-sage">여행을 가족과 함께 수정하려면 가이드북의 [가족과 실시간 공유]를 누르세요. 별도 설정이 필요 없습니다.</p>
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-amber-900 space-y-1.5 leading-relaxed">
-          <div class="font-bold">⚠️ 보안 및 요금 주의사항</div>
-          <p>• 가족 비밀번호를 아는 사람만 내 API 키를 잠금 해제해 쓸 수 있습니다.</p>
-          <p>• 생성된 링크는 <b>가족 단톡방 등 비공개 공간</b>에만 공유하세요.</p>
+        <div id="api-share-root" class="api-share-menu">
+          <p class="api-share-notice">API 함께쓰기는 AI 가이드북 생성에 사용할 API 키를 나누는 기능입니다. 가이드북 자체는 공유되지 않습니다.</p>
+          <button type="button" class="api-share-choice" onclick="selectApiShareMode('family')">가족·동료와 함께쓰기<small>비밀번호를 아는 신뢰할 수 있는 사람에게 API 키 공유</small></button>
+          <button type="button" class="api-share-choice" onclick="selectApiShareMode('trial')">모두와 함께쓰기<small>기간과 참여 수가 정해진 체험판 배포</small></button>
         </div>
-
+        <section id="api-share-mode" hidden class="space-y-3">
+          <button type="button" class="api-share-back" onclick="selectApiShareMode(null)">‹ API 함께쓰기 메뉴</button>
+          <h3 id="api-share-mode-title" class="text-lg font-bold text-navy"></h3>
+          <div id="api-family-notice" hidden class="api-share-notice space-y-2">
+            <p>내 Gemini API 키를 가족이나 동료와 함께 사용합니다. 각자의 브라우저에서 만든 가이드북은 서로 보이지 않으며 자동 공유되지 않습니다. 가이드북을 함께 보거나 수정하려면 [가이드북 공유 → 실시간 공유]를 선택하세요.</p>
+            <p class="rounded-xl bg-amber-50 p-3 text-amber-900">초대 링크와 비밀번호는 따로 전달하세요. 초대 링크는 90일 동안 유효하지만 이미 전달된 키는 자동 폐기되지 않습니다. 사용을 막으려면 발급처에서 키를 폐기하세요. 공유된 키의 요청과 요금은 키 소유자에게 귀속됩니다.</p>
+          </div>
+          <div id="api-trial-notice" hidden class="api-share-notice space-y-2">
+            <p>체험 전용 Gemini API 키로 누구나 체험할 수 있는 링크를 만드는 기능입니다.</p>
+            <ul>
+              <li>체험 기간: 링크 제작일로부터 60일</li>
+              <li>참여: 최대 200개 브라우저 (200명과 같지는 않음)</li>
+              <li>AI 작업: 한 브라우저에서 12시간마다 10회 (한국 시간 0시·12시 초기화)</li>
+              <li>개인 API 키 등록 시 개인 키 우선 사용. 체험 종료 후에도 저장한 여행 열기와 직접 수정 가능</li>
+            </ul>
+            <p class="rounded-xl bg-amber-50 p-3 text-amber-900">체험자의 AI 요청은 배포자의 API 할당량을 사용합니다. 앱의 횟수 제한은 실제 API 요청 수나 토큰 수를 보장하지 않고, 브라우저 제한을 우회할 수도 있습니다. 키가 참여자 브라우저에 전달되므로 별도 무료 등급 프로젝트의 체험 전용 키만 사용하고 AI Studio에서 사용량을 확인하세요. 종료일 또는 문제가 생기면 키를 직접 폐기하세요. 체험판 자체로 가이드북이 공유되지는 않습니다.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 api-share-menu">
+            <button id="api-share-send-btn" type="button" aria-pressed="false" onclick="selectApiShareAction('send')">배포하기</button>
+            <button id="api-share-receive-btn" type="button" aria-pressed="false" onclick="selectApiShareAction('receive')">배포받기</button>
+          </div>
+        </section>
+        <section id="api-family-receive" hidden class="api-share-sub inviteMenu"><h3 class="font-bold">가족·동료 API 초대받기</h3><p>공유받은 20자리 초대 코드 또는 초대 링크를 붙여넣고, 이어서 비밀번호를 입력하세요.</p><input id="famCodeInput" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="초대 코드 또는 링크"><button onclick="receiveApiInvite('family')">참여하기</button></section>
+        <section id="api-trial-receive" hidden class="api-share-sub inviteMenu"><h3 class="font-bold">체험판 배포받기</h3><p>체험판 링크 또는 20자리 초대 코드를 붙여넣으세요.</p><input id="tryCodeInput" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="체험판 링크 또는 코드"><button onclick="receiveApiInvite('trial')">체험하기</button></section>
+        <section id="api-trial-send" hidden class="api-share-sub inviteMenu space-y-2">
+          <h3 class="font-bold">체험판 배포하기</h3>
+          <div id="sentTrial" hidden><strong id="tryEnd"></strong><input id="tryURL" readonly aria-label="체험판 링크"><button onclick="sendInvite('tryURL',false)">체험판 링크 복사하기</button></div>
+          <p>한 번 만든 링크를 여러 사람에게 보내세요. 새 체험판을 만들면 별도 60일 기간·참여 한도가 시작됩니다.</p>
+          <label for="tryKey">체험 전용 Gemini API 키</label><input type="password" id="tryKey" autocomplete="off" placeholder="체험 전용 키 입력"><button onclick="makeTrial(this)">체험판 링크 만들기</button>
+        </section>
+        <section id="api-family-send" hidden class="api-share-sub space-y-3">
+          <h3 class="font-bold">가족·동료 API 배포하기</h3>
         <div class="space-y-3 bg-white p-4 rounded-2xl border border-gray-200">
           <div>
             <label class="block font-bold text-navy mb-1">공유할 AI 서비스 · 무료 등급 키만 사용하세요</label>
@@ -1027,23 +1069,23 @@ body{overflow-x:clip}
             <label class="block font-bold text-navy mb-1">내 API 키</label>
             <input id="fam-apikey" type="password" placeholder="암호화할 API 키를 입력하세요" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs" />
           </div>
-<p class="text-sm">Gemini 자동 검색 허용 여부는 초대할 때의 [내 API키 등록] 설정을 따릅니다. 검색 요금은 키 소유자가 부담합니다.</p>
+
           <div>
-            <label class="block font-bold text-navy mb-1">가족 전용 비밀번호 (4자 이상)</label>
+            <label class="block font-bold text-navy mb-1">초대 비밀번호 (8자 이상 권장, 최소 4자)</label>
             <input id="fam-password" type="password" placeholder="예: myfamily2027" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs" />
           </div>
           <button type="button" onclick="createFamilyEncryptedLink()" class="w-full py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white font-bold cursor-pointer">
-            🔒 암호화된 가족 전용 링크 생성
+            🔒 암호화된 API 초대 링크 만들기
           </button>
         </div>
 
         <div id="fam-result-box" class="hidden bg-sageLight border border-sage/30 rounded-2xl p-3.5 space-y-2">
-          <div class="font-bold text-sage">✅ 가족 전용 링크가 생성되었습니다!</div>
+          <div class="font-bold text-sage">✅ API 초대 링크가 생성되었습니다!</div>
 <p id="famDeadline"></p><input id="famCode" readonly style="width:100%;font-size:16px;text-align:center;padding:10px" aria-label="가족 초대 코드"><button class="bg-navy text-white" onclick="sendInvite('famCode',false)">초대 코드 복사하기</button>          <input id="fam-result-url" type="text" readonly class="w-full rounded-xl bg-white border border-sage/30 px-3 py-2 text-[11px] font-mono text-navy" />
           <button type="button" onclick="sendInvite('fam-result-url',false)" class="w-full min-h-[44px] py-2 rounded-xl bg-sage text-white font-bold cursor-pointer">
             📋 링크 복사하기
           </button>
-<p class="text-sm">가족 비밀번호는 링크와 따로 알려 주세요.</p>        </div>
+<p class="text-sm">초대 비밀번호는 링크와 따로 알려 주세요.</p>        </div></section>
       </div>
     </div>
   </div>
@@ -1053,10 +1095,10 @@ body{overflow-x:clip}
     <div class="bg-ivory w-full max-w-sm rounded-3xl shadow-2xl p-6 space-y-4 animate-fade-up">
       <div class="text-center space-y-1">
         <div class="text-3xl">🔐</div>
-        <h3 class="font-serif text-lg font-bold text-navy">가족 전용 키 잠금 해제</h3>
-        <p class="text-xs text-gray-500">공유받은 가족 비밀번호를 1번만 입력하면 이 기기에서도 바로 AI 가이드북을 만들 수 있습니다.</p>
+        <h3 class="font-serif text-lg font-bold text-navy">공유받은 API 키 잠금 해제</h3>
+        <p class="text-xs text-gray-500">공유받은 초대 비밀번호를 1번만 입력하면 이 기기에서도 바로 AI 가이드북을 만들 수 있습니다.</p>
       </div>
-      <input id="fam-unlock-password" type="password" placeholder="가족 비밀번호 입력" class="w-full rounded-xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm" />
+      <input id="fam-unlock-password" type="password" placeholder="초대 비밀번호 입력" class="w-full rounded-xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm" />
       <div class="flex gap-2">
         <button type="button" onclick="document.getElementById('family-unlock-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-gray-200 text-navy text-xs font-bold cursor-pointer">취소</button>
         <button type="button" onclick="unlockFamilyEncryptedLink()" class="flex-1 py-2.5 rounded-xl bg-terracotta text-white text-xs font-bold cursor-pointer">잠금 해제</button>
@@ -1548,14 +1590,15 @@ clearLatest();
         return `
           <div data-trip-id="${escapeHtml(t.id)}" onclick="openSavedTrip(this.dataset.tripId)" class="bg-white rounded-3xl p-5 border border-gray-200 hover:border-terracotta shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4">
             <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
+              <div class="saved-card-header">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${t.mode === 'domestic' ? 'bg-sageLight text-sage' : 'bg-terracottaLight text-terracotta'}">
                   ${escapeHtml(meta.countryFlag || (t.mode === 'domestic' ? '🇰🇷' : '✈️'))} ${t.mode === 'domestic' ? '국내 여행' : '국외 여행'}
                 </span>
                 <div class="saved-guide-actions">
                   <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-delete" onclick="event.stopPropagation();deleteSavedTrip(this.dataset.tripId)">삭제</button>
                   <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-edit" onclick="event.stopPropagation();openTripEditor(this.dataset.tripId)">수정</button>
-                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-share" onclick="event.stopPropagation();shareCurrentTripWithFamily(this.dataset.tripId)">공유</button>
+                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-file" onclick="event.stopPropagation();saveGuidebookFile(this.dataset.tripId)">파일로 저장</button>
+                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-share" onclick="event.stopPropagation();openGuidebookShare(this.dataset.tripId)">공유</button>
                 </div>
               </div>
               <h3 class="font-serif text-base sm:text-lg font-bold text-navy leading-snug">${escapeHtml(meta.title || '맞춤 여행 가이드북')}</h3>
@@ -1645,15 +1688,28 @@ async function backupPassword(ui,creating){
 function downloadGuideBackup(file){
  const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
-async function shareAllGuidebooks(){
- if(working)return;
- const trips=getSavedTrips();if(!trips.length)return showToast('저장된 가이드북이 없어요.',true);
+function shareAllGuidebooks(){return openGuidebookShare(null)}
+function saveGuidebookFile(id){return exportGuidebooks(id,'save')}
+async function openGuidebookShare(id=null){
+ if(working||liveSharing)return;
+ const trips=id===null?getSavedTrips():getSavedTrips().filter(t=>t.id===id);
+ if(!trips.length)return showToast('저장된 가이드북이 없어요.',true);
+ const all=id===null,title=all?'내 가이드북 전체를 공유하기':'가이드북 공유';
+ const action=await wizardQuestion(title,(all?trips.length+'개 가이드북을 대상으로 합니다. ':'')+'파일로 공유는 현재 내용만 전달하며 자동 동기화하지 않습니다. 실시간 공유는 상대방도 읽고 수정할 수 있으며 가이드북을 열면 변경사항이 동기화됩니다.',[['file','파일로 공유'],['live','실시간 공유'],...(all?[['save','전체 파일로 저장']]:[]),['cancel','취소']]);
+ if(action==='file'||action==='save')return exportGuidebooks(id,action==='save'?'save':'share');
+ if(action==='live')return all?shareGuidebookBundle(trips.map(t=>t.id)):shareCurrentTripWithFamily(id);
+}
+async function exportGuidebooks(id=null,method='share'){
+ if(working||liveSharing)return;
+ const trips=id===null?getSavedTrips():getSavedTrips().filter(t=>t.id===id);
+ if(!trips.length)return showToast('저장된 가이드북이 없어요.',true);
  working=true;const ui=wizardProgress();
  try{
   const password=await backupPassword(ui,true);if(password===null)return;
   ui.show('가이드북을 암호화하고 있어요','등록한 API 키와 공유방 연결 정보는 포함하지 않습니다.');
   const content=await makeGuideBackup(trips,password);
-  const file=new File([content],'yeogi-guidebooks-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
+  const file=new File([content],(id===null?'yeogi-guidebooks-':'yeogi-guidebook-')+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
+  if(method==='save'){downloadGuideBackup(file);showToast('가이드북 파일 저장을 시작했어요.');return}
   let canShare=false;try{canShare=!!navigator.share&&!!navigator.canShare?.({files:[file]})}catch{}
   const action=await ui.ask('가이드북 파일이 준비되었어요',trips.length+'개 여행의 암호화 사본입니다. 다른 브라우저에서 [가이드북 불러오기]를 누르면 열 수 있어요. 받은 사람에게 비밀번호를 별도로 알려주세요.',[...(canShare?[['share','파일 공유하기']]:[]),['download','기기에 파일 저장'],['cancel','닫기']]);
   if(action==='download'){downloadGuideBackup(file);showToast('가이드북 파일 저장을 시작했어요.')}
@@ -2298,8 +2354,35 @@ if(apiModalProvider==='gemini'&&val){
       );
     }
 
+    let apiShareMode=null;
+    function selectApiShareMode(mode){
+      apiShareMode=mode;
+      byInviteId('api-share-root').hidden=!!mode;
+      byInviteId('api-share-mode').hidden=!mode;
+      byInviteId('api-share-mode-title').textContent=mode==='trial'?'모두와 함께쓰기':'가족·동료와 함께쓰기';
+      byInviteId('api-family-notice').hidden=mode!=='family';
+      byInviteId('api-trial-notice').hidden=mode!=='trial';
+      selectApiShareAction(null);
+    }
+    function selectApiShareAction(action){
+      for(const m of ['family','trial'])for(const a of ['send','receive'])byInviteId('api-'+m+'-'+a).hidden=!(m===apiShareMode&&a===action);
+      for(const a of ['send','receive'])byInviteId('api-share-'+a+'-btn').setAttribute('aria-pressed',String(a===action));
+      if(action==='send'&&apiShareMode==='trial')showSentTrial();
+      if(action)requestAnimationFrame(()=>byInviteId('api-'+apiShareMode+'-'+action)?.scrollIntoView({block:'nearest',behavior:'smooth'}));
+    }
+    function apiInviteCode(value){
+      const v=String(value||'').trim();
+      if(/^[A-Za-z0-9_-]{20}$/.test(v))return v;
+      const hash=v.match(/#i=([A-Za-z0-9_-]{20})$/);
+      if(hash)return hash[1];
+      throw Error('20자리 초대 코드 또는 초대 링크 전체를 입력하세요.');
+    }
+    async function receiveApiInvite(mode){
+      try{await enterInvite(apiInviteCode(byInviteId(mode==='trial'?'tryCodeInput':'famCodeInput').value),mode)}
+      catch(e){await wizardQuestion('초대를 열지 못했습니다',wizardError(e),[['ok','확인']])}
+    }
     function openFamilyModal() {
-showSentTrial();byInviteId('tryKey').value='';
+selectApiShareMode(null);showSentTrial();byInviteId('tryKey').value='';byInviteId('fam-password').value='';
       document.getElementById('fam-provider').value = selectedProvider;
       document.getElementById('fam-apikey').value = getSavedApiKeys()[selectedProvider] || '';
       document.getElementById('fam-result-box').classList.add('hidden');
@@ -2307,7 +2390,7 @@ showSentTrial();byInviteId('tryKey').value='';
     }
 
     function closeFamilyModal() {
-byInviteId('tryKey').value='';
+byInviteId('tryKey').value='';byInviteId('fam-apikey').value='';byInviteId('fam-password').value='';
       document.getElementById('family-modal').classList.add('hidden');
     }
 
@@ -2356,7 +2439,7 @@ const issued=await newInvite('family',token);
 byInviteId('famCode').value=issued.code;
 byInviteId('famDeadline').textContent='가족 초대 코드 · 90일간 유효 · '+inviteDate(issued.end)+'까지';
 byInviteId('fam-result-url').value=issued.url;
-        document.getElementById('fam-result-box').classList.remove('hidden');
+        document.getElementById('fam-result-box').classList.remove('hidden');document.getElementById('fam-password').value='';
         showToast('🔒 암호화된 가족 전용 링크가 생성되었습니다!');
       } catch (e) {
 await wizardQuestion('가족 링크 생성 실패',wizardError(e),[['ok','확인']],e.diagnostic);
@@ -2376,6 +2459,8 @@ const decoded=new TextDecoder().decode(plainBuf);
 const obj=compact?{provider:decoded[0]==='G'?'gemini':familyProviders[Number(decoded[0])],apiKey:decoded.slice(1)}:JSON.parse(decoded);
         if(obj?.provider!=='gemini')throw Error('Gemini 무료 등급 키만 사용할 수 있어요.');
         if (obj?.provider && obj?.apiKey) {
+          const previous=getSavedApiKeys()[obj.provider];
+          if(previous&&previous!==obj.apiKey&&await wizardQuestion('등록된 API 키를 바꿀까요?','현재 브라우저에 등록된 Gemini API 키를 공유받은 키로 교체합니다. 기존 키는 별도로 보관해 주세요.',[['yes','공유받은 키 사용'],['no','기존 키 유지']])!=='yes')return;
           setSavedApiKey(obj.provider, obj.apiKey);
 if(obj.provider==='gemini'){
  const allowed=compact&&decoded[0]==='G';
@@ -2387,7 +2472,7 @@ if(obj.provider==='gemini'){
           updateStep1AiStatusBadge();
           document.getElementById('family-unlock-modal').classList.add('hidden');
           history.replaceState(null, '', window.location.pathname + window.location.search);
-          showToast('🔓 가족 키 잠금 해제 완료! 이제 바로 AI 가이드북을 만드실 수 있습니다.');
+          showToast('공유받은 API 키를 등록했어요. 가이드북 자체는 공유되지 않습니다.');
         }
       } catch (e) {
         showToast('비밀번호가 일치하지 않거나 손상된 링크입니다.', true);
@@ -2941,7 +3026,7 @@ async function removeSpot(button){
  const old=spotList(rec.data,ref)?.[ref.index];if(!old||old.name!==ref.name)return showToast('목록이 변경됐어요. 다시 열어 주세요.',true);
  const ui=wizardProgress();working=true;
  try{
-  if(await ui.ask(old.name+' 삭제할까요?','이 추천 목록에서만 지웁니다. 일정과 찜, 예약은 유지돼요.'+(liveRead(LIVE_ROOMS)[rec.id]?' 공유한 가족에게도 반영돼요.':''),[['no','취소'],['yes','삭제']])!=='yes')return;
+  if(await ui.ask(old.name+' 삭제할까요?','이 추천 목록에서만 지웁니다. 일정과 찜, 예약은 유지돼요.'+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 참여자에게도 반영돼요.':''),[['no','취소'],['yes','삭제']])!=='yes')return;
   ui.show('삭제하고 있어요','잠시만 기다려 주세요.');
   await saveSpot(rec,ref,null);
   if(currentTripId===rec.id){currentTripData=getCurrentTripRecord().data;clearLatest();if(ref.group==='day')renderDaySelectorAndTimeline();else renderFoodHubTab()}
@@ -3033,7 +3118,7 @@ async function replaceSpot(button){
  try{
   const actions=[['direct','직접 입력'],['cancel','취소']];
   if(key&&(!trial||quota.count<10))actions.unshift(['ai','AI로 다른 장소 찾기']);
-  const mode=await ui.ask(old.name+' 교체','이 추천 카드 한 곳만 바뀝니다. 일정 제목, 지도 경유지, 찜, 예약은 유지됩니다. '+(liveRead(LIVE_ROOMS)[rec.id]?'공유한 가족에게도 반영됩니다. ':'')+(trial?'AI 교체 저장 시 체험 1회 차감.':key?'AI 요청 시 이용료가 발생할 수 있습니다.':'AI 추천은 키 등록 후 가능합니다.'),actions);
+  const mode=await ui.ask(old.name+' 교체','이 추천 카드 한 곳만 바뀝니다. 일정 제목, 지도 경유지, 찜, 예약은 유지됩니다. '+(liveRead(LIVE_ROOMS)[rec.id]?'공유 참여자에게도 반영됩니다. ':'')+(trial?'AI 교체 저장 시 체험 1회 차감.':key?'AI 요청 시 이용료가 발생할 수 있습니다.':'AI 추천은 키 등록 후 가능합니다.'),actions);
   if(mode==='cancel')return;
   let list=[];
   if(mode==='direct'){
@@ -3368,7 +3453,7 @@ async function addDiningToTrip(dayIndex=null,eventIndex=null){
   const day=data.timelineDays[dayIndex],target=day?.events?.[eventIndex];
   if(dayIndex!==null&&(!target||!liveEqual(currentTripData?.timelineDays?.[dayIndex]?.events?.[eventIndex],target)))return showToast('일정이 바뀌었어요. 다시 열어 주세요.',true);
   const scope=target?'Day '+(dayIndex+1)+' · '+(target.time||'')+' '+target.title+'에만 부족한 추천을 추가해요. ':'전체 일정에서 부족한 곳만 추가합니다. ';
-  if(await ui.ask(target?'이 일정에서만 더 찾을까요?':'전체 일정에서 더 찾을까요?',scope+'기존 추천과 찜은 유지됩니다. '+(trial?'저장하면 체험 1회가 차감됩니다.':'추가 AI 요청이 발생할 수 있습니다.')+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 중인 가족에게도 반영됩니다.':''),[['ok','추천 장소 추가'],['no','취소']])!=='ok')return;
+  if(await ui.ask(target?'이 일정에서만 더 찾을까요?':'전체 일정에서 더 찾을까요?',scope+'기존 추천과 찜은 유지됩니다. '+(trial?'저장하면 체험 1회가 차감됩니다.':'추가 AI 요청이 발생할 수 있습니다.')+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 참여자에게도 반영됩니다.':''),[['ok','추천 장소 추가'],['no','취소']])!=='ok')return;
   let result;
   try{result=await recommendDining(data,placeProfile(data),key,ui,'gap',target)}
   catch(err){
@@ -3963,10 +4048,10 @@ clearLatest();
           <div class="pt-2 flex flex-wrap gap-2">
             <button type="button" onclick="openTripEditor()" class="px-4 py-3 rounded-xl bg-white text-navy text-sm font-bold">✏️ 여행 수정하기</button>
             <button type="button" onclick="openTripHistory()" class="px-4 py-3 rounded-xl bg-white/10 text-white text-sm font-bold">🕘 이전 버전 복구</button>
-            <button type="button" onclick="shareCurrentTripWithFamily()" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
-              🔗 가족과 실시간 공유
+            <button type="button" onclick="openGuidebookShare(currentTripId)" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+              🔗 가이드북 공유
             </button>
-            <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-bold">공유 해제</button>
+            <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-bold">실시간 공유 해제</button>
             <button type="button" onclick="showHomeView()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer">
               ← 내 목록
             </button>
@@ -5814,7 +5899,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       return {apiKey:c.apiKey.trim(),projectId:c.projectId,databaseURL:u.origin};
     }
     // Kept as compatibility entry points; ordinary users never configure Firebase.
-    function openLiveSettings(){showToast('가이드북에서 가족과 실시간 공유를 누르면 자동 연결됩니다.');}
+    function openLiveSettings(){showToast('가이드북 공유에서 [실시간 공유]를 선택하세요.');}
     function saveLiveSettings(){openLiveSettings();}
     async function liveClient(c) {
       c=liveValidConfig(c); const k=JSON.stringify(c);
@@ -5938,23 +6023,25 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       catch{if(liveSession===session){liveStop();liveRetryAt=Date.now()+liveDelay();liveStatus('⚠️ 공유 연결 대기 · 내 기기에 저장 중');}}
       finally{session.renewing=false;}
     }
-    async function liveFlush(id) {
-      const session=liveSession;if(!session||session.id!==id||session.lease.expires<=Date.now()||liveBusy.has(id))return;
+    async function liveFlush(id,explicit=null) {
+      const session=explicit||liveSession;
+      const active=()=>explicit?liveRead(LIVE_ROOMS)[id]?.room===explicit.room.room:liveSession===session&&session.lease.expires>Date.now();
+      if(!session||session.id!==id||!active()||liveBusy.has(id))return;
       const {room,client}=session;liveBusy.add(id);let failed=false;
       try {
-        while(liveSession===session&&(liveRead(LIVE_QUEUE)[id]||[]).length) {
+        while(active()&&(liveRead(LIVE_QUEUE)[id]||[]).length) {
           const change=liveRead(LIVE_QUEUE)[id][0];let merged=change.after;
-          liveStatus('☁️ 변경사항 공유 중…');
+          if(!explicit)liveStatus('☁️ 변경사항 공유 중…');
           if(room.v===2){
             merged={...change.after};
             for(const k of new Set([...Object.keys(change.before),...Object.keys(change.after)])){
               if(!liveSafeField(k)||liveEqual(change.before[k],change.after[k]))continue;
               let committed=false;
               for(let attempt=0;attempt<6;attempt++){
-                if(liveSession!==session||session.lease.expires<=Date.now())throw Error('연결 중단');
+                if(!active())throw Error('연결 중단');
                 const suffix='/fields/'+k,{value,etag}=await liveGet(room,client,suffix);if(!etag)throw Error('동시 수정 확인 실패');
                 const old=value?await liveDecrypt(room,value):{present:false};const v=liveMerge(change.before[k],change.after[k],old.present?old.value:undefined);
-                const p=await liveRest(room,client,'PUT',await liveCrypt(room,v===undefined?{present:false}:{...old,present:true,value:v}),etag);
+                const p=await liveRest(room,client,'PUT',await liveCrypt(room,v===undefined?{present:false}:{...old,present:true,value:v}),etag,suffix);
                 if(p.status===412)continue;if(!p.ok)throw Error('저장 실패 ('+p.status+')');
                 if(v===undefined)delete merged[k];else merged[k]=v;committed=true;break;
               }if(!committed)throw Error('동시 수정 재시도 필요');
@@ -5962,7 +6049,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
           }else{
             let committed=false;
             for(let attempt=0;attempt<6;attempt++){
-              if(liveSession!==session||session.lease.expires<=Date.now())throw Error('연결 중단');
+              if(!active())throw Error('연결 중단');
               const {value,etag}=await liveGet(room,client);if(!etag)throw Error('동시 수정 확인 실패');
               const remote=await liveDecrypt(room,value);if(remote.id!==id)throw Error('여행 ID 오류');
               merged=liveMerge(change.before,change.after,remote);
@@ -5970,17 +6057,17 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
             }if(!committed)throw Error('동시 수정 재시도 필요');
           }
           const q=liveRead(LIVE_QUEUE);if(q[id]?.length){q[id].shift();liveWrite(LIVE_QUEUE,q);}
-          const local=getSavedTrips().find(t=>t.id===id);if(local&&liveSession===session)liveStoreRemote(liveMerge(change.after,local,merged));
+          const local=getSavedTrips().find(t=>t.id===id);if(local&&active())liveStoreRemote(liveMerge(change.after,local,merged));
         }
-      }catch(e){failed=true;if(liveSession===session)liveStatus('⚠️ 공유 대기 · 수정사항은 내 기기에 저장됨');}
-      finally{liveBusy.delete(id);if(!failed&&liveSession===session)liveStatus(session.connected?'● 가족과 실시간 공유 중':'⚠️ 공유 연결 대기 · 내 기기에 저장 중');}
+      }catch(e){failed=true;if(explicit)throw e;if(liveSession===session)liveStatus('⚠️ 공유 대기 · 수정사항은 내 기기에 저장됨');}
+      finally{liveBusy.delete(id);if(!failed&&liveSession===session)liveStatus(session.connected?'● 실시간 공유중':'⚠️ 공유 연결 대기 · 내 기기에 저장 중');}
     }
     function liveStop(){liveEpoch++;if(liveUnsubscribe)liveUnsubscribe();if(liveConnectionUnsubscribe)liveConnectionUnsubscribe();liveConnectionUnsubscribe=null;liveUnsubscribe=null;const session=liveSession;liveSession=null;liveActiveId=null;liveRefreshPending=false;if(session){session.client.d.goOffline(session.client.db);void liveRelease(session.lease);}}
     function liveIsViewing(id){return currentTripId===id&&!document.getElementById('guide-view').classList.contains('hidden');}
     async function liveStart(id) {
       if(liveStarting||!liveIsViewing(id)||document.hidden||!liveRead(LIVE_ROOMS)[id])return;
       if(liveSession?.id===id)return;
-      liveStop();const epoch=liveEpoch,room=liveRead(LIVE_ROOMS)[id];liveStarting=true;liveActiveId=id;liveStatus('☁️ 가족 공유 연결 중…');let lease=null;
+      liveStop();const epoch=liveEpoch,room=liveRead(LIVE_ROOMS)[id];liveStarting=true;liveActiveId=id;liveStatus('☁️ 실시간 공유 연결 중…');let lease=null;
       try {
         const client=await liveClient(room.config);if(epoch!==liveEpoch)return;
         lease=await liveAcquire(room,client);if(epoch!==liveEpoch||!liveIsViewing(id)||document.hidden){void liveRelease(lease);return;}
@@ -5994,7 +6081,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
             if(liveSession!==session||rev!==revision||r.id!==id)return;
             for(const c of liveRead(LIVE_QUEUE)[id]||[])r=liveMerge(c.before,c.after,r);
             if(!liveEqual(r,getSavedTrips().find(t=>t.id===id)))liveStoreRemote(r);
-            liveStatus((liveRead(LIVE_QUEUE)[id]||[]).length?'☁️ 변경사항 공유 중…':session.connected?'● 가족과 실시간 공유 중':'⚠️ 공유 연결 대기 · 내 기기에 저장 중');
+            liveStatus((liveRead(LIVE_QUEUE)[id]||[]).length?'☁️ 변경사항 공유 중…':session.connected?'● 실시간 공유중':'⚠️ 공유 연결 대기 · 내 기기에 저장 중');
           }catch{if(liveSession===session)liveStatus('⚠️ 공유 데이터 읽기 오류');}
         },()=>{if(liveSession===session){liveStop();liveRetryAt=Date.now()+liveDelay();liveStatus('⚠️ 공유 연결 오류 · 다시 연결 대기');}});
         if((liveRead(LIVE_QUEUE)[id]||[]).length)liveFlush(id);
@@ -6002,26 +6089,158 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       finally{liveStarting=false;}
     }
     function liveRetry(){liveRetryAt=0;if(currentTripId)liveStart(currentTripId);}
-    async function shareCurrentTripWithFamily(id=null) {
-      if(liveSharing)return;const rec=id===null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(!rec)return;liveSharing=true;
-      let room=liveRead(LIVE_ROOMS)[rec.id];
-      try {
-        if(!room) {
-          const config=liveValidConfig(LIVE_PUBLIC),client=await liveClient(config);
-          room={v:2,config,room:liveRandom(24),secret:liveRandom(32)};
-          const invite=await liveInvite(room),uid=client.auth.currentUser.uid;
-          const initial=await liveRest(room,client,'PUT',{owner:uid,invite,members:{[uid]:invite},fields:await liveEncodeFields(room,rec)});
-          if(!initial.ok)throw Error('Firebase 저장 실패: '+initial.status);
-          const rooms=liveRead(LIVE_ROOMS);rooms[rec.id]=room;liveWrite(LIVE_ROOMS,rooms);
-          const latest=getSavedTrips().find(t=>t.id===rec.id);if(latest)liveQueueChange(rec,latest);
-          if(liveIsViewing(rec.id)){document.getElementById('live-leave-btn')?.classList.remove('hidden');liveStart(rec.id);}
-        }
-        const linkRoom=room.v===2?{v:2,room:room.room,secret:room.secret}:room;
-let url=inviteBase()+'#live='+bytesToBase64Url(new TextEncoder().encode(JSON.stringify(linkRoom)));
-if(room.v===2)url=(await newInvite('trip',url.split('#live=')[1])).url;
-        document.getElementById('live-share-url').value=url;document.getElementById('live-share-dialog').classList.remove('hidden');
-      }catch(e){showToast('실시간 공유를 시작하지 못했습니다. '+e.message,true);}finally{liveSharing=false;}
+    // Existing per-guide encrypted rooms, grouped only by an encrypted invitation manifest.
+    // A manifest has no live API credentials or authority to discover future trips.
+    const BUNDLE_TYPE='guidebooks-v1',BUNDLE_MAX=2000,BUNDLE_PLAINTEXT_LIMIT=5400;
+    function guideRoomToken(room){
+      const raw=room.v===2?{v:2,room:room.room,secret:room.secret}:room;
+      return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(raw)));
     }
+    function parseGuideRoom(encoded){
+      if(typeof encoded!=='string'||encoded.length>2400)throw Error('잘못된 여행 초대 링크');
+      const raw=JSON.parse(new TextDecoder().decode(base64UrlToBytes(encoded)));
+      if(!/^[A-Za-z0-9_-]{32}$/.test(raw.room)||!/^[A-Za-z0-9_-]{43}$/.test(raw.secret))throw Error('잘못된 여행 초대 링크');
+      return {v:raw.v===2?2:1,config:liveValidConfig(raw.v===2?LIVE_PUBLIC:raw.config),room:raw.room,secret:raw.secret};
+    }
+    async function ensureGuideRoom(id){
+      const rec=getSavedTrips().find(t=>t.id===id);if(!rec)throw Error('저장된 가이드북을 찾을 수 없습니다.');
+      let room=liveRead(LIVE_ROOMS)[id];
+      if(!room){
+        const config=liveValidConfig(LIVE_PUBLIC),client=await liveClient(config);
+        room={v:2,config,room:liveRandom(24),secret:liveRandom(32)};
+        const invite=await liveInvite(room),uid=client.auth.currentUser.uid;
+        const initial=await liveRest(room,client,'PUT',{owner:uid,invite,members:{[uid]:invite},fields:await liveEncodeFields(room,rec)});
+        if(!initial.ok)throw Error('Firebase 저장 실패 ('+initial.status+')');
+        const rooms=liveRead(LIVE_ROOMS);rooms[id]=room;liveWrite(LIVE_ROOMS,rooms);
+        const latest=getSavedTrips().find(t=>t.id===id);if(latest)liveQueueChange(rec,latest);
+      }
+      const client=await liveClient(room.config);
+      // Check the existing membership before including the link. An already deleted room is not silently replaced.
+      const check=await liveGet(room,client,room.v===2?'/owner':'/iv');
+      if(!check.value)throw Error('기존 공유방이 해제되었습니다. 해당 가이드북의 실시간 공유를 해제한 뒤 다시 공유하세요.');
+      const deadline=Date.now()+20000;
+      while(liveBusy.has(id)&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,100));
+      if(liveBusy.has(id))throw Error('기존 수정사항을 전송 중입니다. 잠시 후 다시 시도하세요.');
+      if((liveRead(LIVE_QUEUE)[id]||[]).length)await liveFlush(id,{id,room,client});
+      if((liveRead(LIVE_QUEUE)[id]||[]).length)throw Error('전송되지 않은 수정사항이 남아 있습니다. 잠시 후 다시 시도하세요.');
+      if(liveIsViewing(id)){document.getElementById('live-leave-btn')?.classList.remove('hidden');liveStart(id);}
+      return room;
+    }
+    function showLiveGuideLink(url,count=null){
+      document.getElementById('live-share-title').textContent=count===null?'가이드북 실시간 공유':'전체 가이드북 실시간 공유';
+      document.getElementById('live-share-message').textContent=(count===null?'':count+'개 가이드북의 초대 링크입니다. ')+
+        '받은 사람이 읽고 수정할 수 있으니 신뢰할 수 있는 사람에게만 보내세요. 새 초대는 90일간 유효하며 이미 참여한 사람은 계속 이용할 수 있습니다.'+
+        (count===null?'':' 공유 시점에 포함한 여행만 연결됩니다. 이후 새 여행은 별도 공유해야 합니다.');
+      document.getElementById('live-share-url').value=url;
+      document.getElementById('live-share-dialog').classList.remove('hidden');
+    }
+    async function shareCurrentTripWithFamily(id=null){
+      if(liveSharing||working)return;const rec=id===null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(!rec)return;
+      liveSharing=true;const ui=wizardProgress();
+      try{
+        if(await ui.ask('가이드북을 실시간 공유할까요?','일정, 예약, 메모, 찜, 준비물 및 정산 정보가 공유됩니다. 링크를 받은 사람이 함께 수정할 수 있습니다. API 키는 공유되지 않습니다.',[['ok','실시간 공유'],['cancel','취소']])!=='ok')return;
+        ui.show('공유 링크 생성 중','기존 공유방을 유지하며 연결하고 있어요.');
+        const room=await ensureGuideRoom(rec.id),token=guideRoomToken(room);
+        const url=room.v===2?(await newInvite('trip',token)).url:inviteBase()+'#live='+token;
+        showLiveGuideLink(url);
+      }catch(e){await ui.ask('실시간 공유를 시작하지 못했습니다',wizardError(e),[['ok','확인']])}
+      finally{ui.close();liveSharing=false}
+    }
+    // Split large manifests into private, expiring child invitations so the existing 8192-character Firebase rule remains valid.
+    async function makeGuideBundleInvite(tokens){
+      if(!tokens.length||tokens.length>BUNDLE_MAX)throw Error('공유할 가이드북 수를 확인하세요.');
+      const groups=[];let batch=[];
+      const size=x=>new TextEncoder().encode(JSON.stringify({kind:'trip',value:{type:BUNDLE_TYPE,rooms:x}})).length;
+      for(const token of tokens){
+        if(size([...batch,token])>BUNDLE_PLAINTEXT_LIMIT&&batch.length){groups.push(batch);batch=[]}
+        batch.push(token);
+        if(size(batch)>BUNDLE_PLAINTEXT_LIMIT)throw Error('가이드북 초대 정보가 너무 큽니다.');
+      }
+      if(batch.length)groups.push(batch);
+      if(groups.length===1)return newInvite('trip',{type:BUNDLE_TYPE,rooms:groups[0]});
+      if(groups.length>200)throw Error('한 번에 공유할 수 있는 초대 정보량을 초과했습니다.');
+      const chunks=[];
+      for(const rooms of groups)chunks.push((await newInvite('trip',{type:BUNDLE_TYPE,rooms})).code);
+      return newInvite('trip',{type:BUNDLE_TYPE,chunks});
+    }
+    async function shareGuidebookBundle(ids){
+      if(liveSharing||working)return;ids=[...new Set(ids)];
+      if(!ids.length||ids.length>BUNDLE_MAX)return showToast('공유할 가이드북 수를 확인하세요.',true);
+      liveSharing=true;const ui=wizardProgress();let completed=0;
+      try{
+        const choice=await ui.ask('전체 가이드북을 실시간 공유할까요?',ids.length+'개에 포함된 일정, 예약, 메모, 찜, 준비물 및 정산 정보가 공유되며 상대방도 수정할 수 있습니다. API 키는 공유되지 않습니다. 앞으로 새로 만드는 여행은 별도로 공유해야 합니다.',[['ok','전체 실시간 공유'],['cancel','취소']]);
+        if(choice!=='ok')return;
+        const tokens=[];
+        for(const id of ids){
+          ui.show('전체 가이드북 연결 중',(completed+1)+' / '+ids.length+'개 가이드북을 연결하고 있어요.');
+          tokens.push(guideRoomToken(await ensureGuideRoom(id)));completed++;
+        }
+        ui.show('초대 링크 생성 중','모든 가이드북을 하나의 초대 링크로 묶고 있어요.');
+        const result=await makeGuideBundleInvite(tokens);
+        showLiveGuideLink(result.url,completed);
+      }catch(e){await ui.ask('전체 공유 링크를 만들지 못했습니다',wizardError(e)+(completed?' · '+completed+'개 공유방은 연결되었지만 전체 초대 링크는 생성되지 않았습니다. 다시 시도해 주세요.':''),[['ok','확인']])}
+      finally{ui.close();liveSharing=false;renderSavedTripsHome()}
+    }
+    async function readGuideBundleTokens(value){
+      if(!value||value.type!==BUNDLE_TYPE||!!value.rooms===!!value.chunks)throw Error('지원하지 않는 전체 가이드북 초대입니다.');
+      let tokens=[];
+      if(value.rooms){
+        if(!Array.isArray(value.rooms))throw Error('잘못된 초대 목록입니다.');
+        tokens=value.rooms;
+      }else{
+        if(!Array.isArray(value.chunks)||!value.chunks.length||value.chunks.length>200)throw Error('잘못된 초대 목록입니다.');
+        for(const code of [...new Set(value.chunks)]){
+          const i=await inviteInfo(code),path='yogiInvites/'+i.id;
+          const raw=await inviteCall(i,path);
+          if(!raw||raw.kind!=='trip'||!Number.isFinite(raw.created)||Date.now()>=raw.created+90*DAY_MS)throw Error('전체 초대의 일부가 만료되었습니다.');
+          const part=await liveDecrypt(i,raw);
+          if(part.kind!=='trip'||part.value?.type!==BUNDLE_TYPE||!Array.isArray(part.value.rooms)||part.value.chunks)throw Error('잘못된 초대 목록입니다.');
+          tokens.push(...part.value.rooms);
+          if(tokens.length>BUNDLE_MAX)throw Error('초대 목록이 너무 큽니다.');
+        }
+      }
+      if(!tokens.length||tokens.length>BUNDLE_MAX)throw Error('초대 목록이 올바르지 않습니다.');
+      tokens=[...new Set(tokens)];
+      for(const token of tokens)parseGuideRoom(token);
+      return tokens;
+    }
+    async function joinGuideRoom(encoded){
+      const room=parseGuideRoom(encoded),client=await liveClient(room.config);
+      let r;
+      if(room.v===2){
+        const uid=client.auth.currentUser.uid,invite=await liveInvite(room);
+        const join=await liveRest(room,client,'PUT',invite,undefined,'/members/'+uid);
+        if(!join.ok)throw Error('초대 권한 확인 실패 ('+join.status+')');
+        r=await liveDecodeFields(room,(await liveGet(room,client,'/fields')).value);
+      }else r=await liveDecrypt(room,(await liveGet(room,client)).value);
+      if(!r||typeof r.id!=='string'||!/^[A-Za-z0-9_-]{1,180}$/.test(r.id)||!r.data)throw Error('여행 데이터 오류');
+      const rooms=liveRead(LIVE_ROOMS),prior=rooms[r.id];
+      if(prior&&prior.room!==room.room)throw Error('이미 다른 공유방에 연결된 여행입니다.');
+      // Preserve an independently edited local copy if its ID matches an incoming, previously unlinked trip.
+      const local=getSavedTrips().find(t=>t.id===r.id);
+      if(local&&!prior&&!liveEqual(local,r))saveAllTrips([{...local,id:'trip_copy_'+liveRandom(18)},...getSavedTrips()]);
+      if(!(liveRead(LIVE_QUEUE)[r.id]||[]).length)liveStoreRemote(r);
+      rooms[r.id]=room;liveWrite(LIVE_ROOMS,rooms);
+      return r;
+    }
+    async function joinGuidebookBundle(value){
+      if(working||liveSharing)throw Error('다른 작업이 진행 중입니다. 잠시 후 초대를 다시 열어주세요.');
+      liveSharing=true;const ui=wizardProgress();
+      try{
+        ui.show('전체 가이드북 초대 확인 중','초대 정보를 확인하고 있어요.');
+        const tokens=await readGuideBundleTokens(value);
+        if(await ui.ask('전체 가이드북을 실시간 공유받을까요?',tokens.length+'개 여행을 내 목록에 추가합니다. 각 여행을 열면 다른 참여자의 변경사항이 동기화되며, 나의 수정도 반영됩니다. API 키와 다른 로컬 여행은 공유되지 않습니다.',[['ok','공유받기'],['cancel','취소']])!=='ok')return;
+        let good=0,bad=0;
+        for(const [i,token] of tokens.entries()){
+          ui.show('가이드북 연결 중',(i+1)+' / '+tokens.length+'개를 불러오고 있어요.');
+          try{await joinGuideRoom(token);good++}catch(e){bad++}
+        }
+        if(good)showHomeView();
+        await ui.ask(bad?'일부 가이드북을 연결하지 못했습니다':'전체 가이드북을 공유받았습니다',good+'개 연결 완료'+(bad?' · '+bad+'개 실패. 초대 링크를 다시 열어 재시도하거나 공유자에게 확인해 주세요.':' · 각 가이드북을 내 목록에서 열 수 있습니다.'),[['ok','확인']]);
+      }catch(e){await ui.ask('전체 초대를 열지 못했습니다',wizardError(e),[['ok','확인']])}
+      finally{ui.close();liveSharing=false;renderSavedTripsHome()}
+    }
+
     async function liveLeave(){
       if(liveSharing)return;const rec=getCurrentTripRecord(),room=rec&&liveRead(LIVE_ROOMS)[rec.id];if(!room)return;
       liveSharing=true;
@@ -6029,7 +6248,7 @@ if(room.v===2)url=(await newInvite('trip',url.split('#live=')[1])).url;
         let removeServer=false;
         if(room.v===2){
           let client=null,owner=null;try{client=await liveClient(room.config);owner=(await liveGet(room,client,'/owner')).value;}catch{}
-          if(client&&owner===client.auth.currentUser.uid)removeServer=confirm('모든 가족의 실시간 공유방을 서버에서 삭제할까요? 가족의 기기에 이미 저장된 여행은 삭제되지 않습니다. 취소하면 이 기기에서만 공유를 해제할 수 있습니다.');
+          if(client&&owner===client.auth.currentUser.uid)removeServer=confirm('모든 참여자의 실시간 공유방을 서버에서 삭제할까요? 참여자의 브라우저에 이미 저장된 여행은 삭제되지 않습니다. 취소하면 이 기기에서만 공유를 해제할 수 있습니다.');
           if(removeServer){liveStop();const res=await liveRest(room,client,'PUT',null);if(!res.ok)throw Error('서버 삭제 실패 ('+res.status+')');}
         }
         if(!removeServer&&!confirm('이 기기에서만 실시간 공유를 해제할까요? 여행 내용은 유지됩니다. 아직 전송하지 않은 변경은 내 기기에만 남습니다.'))return;
@@ -6039,17 +6258,10 @@ if(room.v===2)url=(await newInvite('trip',url.split('#live=')[1])).url;
       }catch(e){showToast('공유 해제 실패: '+e.message,true);}finally{liveSharing=false;}
     }
     async function liveJoin(encoded) {
-      try {
-        const raw=JSON.parse(new TextDecoder().decode(base64UrlToBytes(encoded)));
-        if(!/^[A-Za-z0-9_-]{32}$/.test(raw.room)||!/^[A-Za-z0-9_-]{43}$/.test(raw.secret))throw Error('잘못된 링크');
-        const room={v:raw.v===2?2:1,config:liveValidConfig(raw.v===2?LIVE_PUBLIC:raw.config),room:raw.room,secret:raw.secret};
-        const client=await liveClient(room.config);let r;
-        if(room.v===2){const uid=client.auth.currentUser.uid,invite=await liveInvite(room);const join=await liveRest(room,client,'PUT',invite,undefined,'/members/'+uid);if(!join.ok)throw Error('초대 권한 확인 실패 ('+join.status+')');r=await liveDecodeFields(room,(await liveGet(room,client,'/fields')).value);}
-        else{r=await liveDecrypt(room,(await liveGet(room,client)).value);if(!r.id||!r.data)throw Error('여행 데이터 오류');}
-        const rooms=liveRead(LIVE_ROOMS);if(rooms[r.id]&&rooms[r.id].room!==room.room)throw Error('이미 다른 공유방에 연결된 여행입니다.');
-        rooms[r.id]=room;liveWrite(LIVE_ROOMS,rooms);if(!(liveRead(LIVE_QUEUE)[r.id]||[]).length)liveStoreRemote(r);
-        openSavedTrip(r.id);history.replaceState(null,'',location.href.split('#')[0]);showToast('가족 여행을 내 기기에 저장했습니다!');
-      }catch(e){showToast('공유 여행 연결 실패: '+e.message,true);}
+      try{
+        const r=await joinGuideRoom(encoded);
+        openSavedTrip(r.id);history.replaceState(null,'',location.href.split('#')[0]);showToast('공유 가이드북을 저장했습니다!');
+      }catch(e){showToast('공유 여행 연결 실패: '+wizardError(e),true);}
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden){liveHiddenAt=Date.now();}else{if(liveSession&&(Date.now()-liveHiddenAt>=LIVE_IDLE_MS||liveSession.lease.expires<=Date.now()))liveStop();liveHiddenAt=0;liveRetryAt=0;liveRetry();}});
     window.addEventListener('pagehide',()=>liveStop());
@@ -6126,6 +6338,7 @@ async function inviteCall(i,path,data){
 async function newInvite(kind,value){
  const code=liveRandom(15),i=await inviteInfo(code);
  const pack=await liveCrypt(i,{kind,value});
+ if(pack.cipher.length>8192)throw Error('초대 링크에 담을 수 있는 정보량을 초과했습니다.');
  const result=await inviteCall(i,'yogiInvites/'+i.id,{...pack,kind,created:{'.sv':'timestamp'}});
  return {code,url:inviteBase()+'#i='+code,end:result.created+(kind==='trial'?60:90)*DAY_MS};
 }
@@ -6149,16 +6362,16 @@ async function acceptInvite(code,mode='link'){
  const i=await inviteInfo(code),path='yogiInvites/'+i.id;
  const [kind,created]=await Promise.all(['kind','created'].map(k=>inviteCall(i,path+'/'+k)));
  if(!kind||!created)throw Error('초대 코드를 찾을 수 없습니다. 링크 전체를 확인해 주세요.');
- if(mode==='family'&&kind!=='family')throw Error('가족 API 키 초대 코드만 입력할 수 있어요. 다른 초대는 링크를 눌러 주세요.');
+ if(['family','trial'].includes(mode)&&kind!==mode)throw Error(mode==='family'?'가족·동료 API 초대 코드를 입력하세요.':'체험판 초대 코드를 입력하세요.');
  const end=created+(kind==='trial'?60:90)*DAY_MS;
  if(Date.now()>=end)throw Error('사용 기간이 끝났습니다. 새 초대 링크를 요청하거나 개인 API 키를 등록해 주세요.');
  if(kind==='trial'){
-  if(mode==='link'&&await wizardQuestion('요기어때여 체험하기','체험 종료 '+inviteDate(end)+' · AI 가이드북 생성과 수정을 합쳐 12시간에 10회입니다. 한국 시간 0시와 낮 12시에 초기화됩니다. 한 브라우저에서만 참여해 주세요. 개인 키가 있으면 개인 키를 먼저 사용합니다.',[['yes','체험하기'],['no','닫기']])!=='yes')return;
+  if(mode!=='restore'&&await wizardQuestion('요기어때여 체험판 이용 안내','체험판 링크를 통해 앱을 사용하려고 합니다. 개인 API 키를 등록해서 사용할 수도 있어요. 체험 종료: '+inviteDate(end)+' · AI 생성 및 수정은 12시간에 10회 (한국 시간 0시와 낮 12시 초기화). 한 브라우저에서 참여해 주세요. 개인 키를 등록하면 개인 키를 우선 사용합니다.',[['yes','체험판 이용하기'],['no','닫기']])!=='yes')return;
   await reserveTrial(i);
  }
  const pack=await liveDecrypt(i,await inviteCall(i,path));
  if(pack.kind!==kind)throw Error('잘못된 초대 링크입니다.');
- if(kind==='trip')return liveJoin(pack.value);
+ if(kind==='trip')return typeof pack.value==='string'?liveJoin(pack.value):joinGuidebookBundle(pack.value);
  if(kind==='family'){
   pendingEncryptedHash='!'+pack.value;closeFamilyModal();
   byInviteId('fam-unlock-password').value='';
@@ -6168,7 +6381,7 @@ async function acceptInvite(code,mode='link'){
  localStorage.setItem(TRIAL_STORE,JSON.stringify({code,end}));
  trialSession={id:i.id,end,key:pack.value};
  if(!getSavedApiKeys()[selectedProvider]){selectedProvider='gemini';selectProviderInWizard('gemini')}
- updateStep1AiStatusBadge();paintTrial();
+ updateStep1AiStatusBadge();paintTrial();if(mode!=='restore'){closeFamilyModal();showToast('체험판이 등록되었습니다. 내 API 키를 등록해 개인 키를 사용할 수도 있어요.')}
 }
 async function enterInvite(code,mode){
  try{await acceptInvite(code.trim(),mode)}
@@ -6188,7 +6401,7 @@ function paintTrial(){
  if(!saved.code)return;
  const expired=Date.now()>=saved.end;
  if(expired)trialSession=null;
- byInviteId('trialText').textContent=expired?'체험이 끝났습니다. 기존 여행은 계속 볼 수 있어요.':!trialSession?'체험 연결을 확인하려면 새로고침해 주세요.':!trialActive()?'체험 등록됨 · '+(getSavedApiKeys()[selectedProvider]?'개인 키 사용 중':'Gemini 선택 시 체험 가능'):'체험 중 · '+Math.ceil((saved.end-Date.now())/DAY_MS)+'일 남음 · 생성 및 수정 '+Math.max(0,10-trialQuota().count)+'회 남음 · 한국 시간 0시와 낮 12시에 초기화';
+ byInviteId('trialText').textContent=expired?'체험이 끝났습니다. 기존 여행은 계속 볼 수 있어요.':!trialSession?'체험 연결을 확인하려면 새로고침해 주세요.':!trialActive()?'체험 등록됨 · '+(getSavedApiKeys()[selectedProvider]?'등록된 API 키 사용 중':'Gemini 선택 시 체험 가능'):'체험 중 · '+Math.ceil((saved.end-Date.now())/DAY_MS)+'일 남음 · 생성 및 수정 '+Math.max(0,10-trialQuota().count)+'회 남음 · 한국 시간 0시와 낮 12시에 초기화';
 }
 async function restoreTrial(){
  const t=liveRead(TRIAL_STORE);paintTrial();
