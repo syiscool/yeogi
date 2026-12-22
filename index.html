@@ -32,7 +32,7 @@
   --indoor-bg:#F0F2F6; --indoor-edge:#D4DAE5; --indoor-chip:#E0E5EE; --indoor-ink:#4B5D7A;
   --other-bg:#F8F7F3; --other-edge:#DDDBD4; --other-chip:#EDEBE5; --other-ink:#555C68;
   --place-rating-bg:#FFFDF8; --place-neutral-edge:#E1E3E7; --place-surface:#FFFFFF;
-  --place-tip-bg:rgba(255,255,255,.78); --place-muted:#667385;
+  --place-tip-bg:rgba(255,255,255,.78); --place-muted:#667385; --place-pin-color:#C85A64;
   --place-action-edge:#B1CDBD; --place-delete-bg:#FFF6F3; --place-delete-ink:#AB3928; --place-delete-edge:#EDC1B7;
 }
   </style>
@@ -239,6 +239,23 @@ body{overflow-x:clip}
 .place-search-icon:focus-visible,.place-card button:focus-visible,.place-card a:focus-visible{outline:2px solid rgb(var(--theme-navy));outline-offset:2px}
 .place-location,.place-description,.place-tip,.place-note{font-size:13px;line-height:1.6}
 .place-location{color:var(--place-muted)}
+.place-info{display:grid;gap:3px}
+.place-info-row{display:flex;align-items:flex-start;gap:5px;overflow-wrap:anywhere}
+.place-info-row>svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--place-muted)}
+.place-info-row[data-place-info="location"]>svg{color:var(--place-pin-color)}
+.place-info-row>span:last-child{min-width:0}
+.guide-title-line{display:flex;align-items:baseline;gap:.3em;min-width:0}
+.guide-title-text{font:inherit;text-align:left;word-break:break-word;min-width:0;border:1px solid transparent;border-radius:8px;padding:2px 4px;color:inherit;cursor:text}
+.guide-title-text:hover,.guide-title-text:focus-visible{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.08);outline:none}
+.guide-title-input{flex:1;min-width:0;width:100%;font:inherit;line-height:inherit;color:rgb(var(--theme-navy));border:1px solid var(--dialog-neutral-bg);border-radius:8px;padding:2px 6px;background:white;outline:2px solid rgba(255,255,255,.35)}
+.guide-title-text[hidden],.guide-title-input[hidden],.dom-ticket[hidden]{display:none!important}
+.dom-ticket{background:white;border:1px solid var(--place-neutral-edge);border-radius:16px;padding:14px;display:grid;gap:12px}
+.dom-ticket-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dom-ticket-leg{min-width:0;background:rgb(var(--theme-ivory));border:1px solid var(--place-neutral-edge);border-radius:12px;padding:10px;display:grid;gap:8px}
+.dom-ticket-leg .entry{background:white}
+.dom-ticket-leg .airpair{min-width:0;width:100%}
+.dom-ticket-shot{border:1px solid var(--place-neutral-edge);border-radius:10px;padding:9px;min-height:44px;background:white;color:rgb(var(--theme-navy));font-size:13px;font-weight:700}
+@media(max-width:500px){.dom-ticket-grid{grid-template-columns:1fr}}
 .place-description{margin:0}
 .place-tip{padding:8px 10px;border:1px solid var(--place-edge);border-radius:10px;background:var(--place-tip-bg)}
 .place-note{color:var(--place-ink);margin:0}
@@ -357,7 +374,7 @@ body{overflow-x:clip}
         <span class="w-8 h-8 rounded-xl bg-terracotta flex items-center justify-center text-base shadow-sm group-hover:scale-105 transition">🧭</span>
         <div>
           <div class="font-title font-bold text-base sm:text-lg tracking-tight leading-tight">요기어때여</div>
-          <div class="text-[10px] text-white/60 hidden sm:block">맞춤 동선 · 예약 · 1/N 정산 · 지도 자동 생성</div>
+          <div class="text-[10px] text-white/60 hidden sm:block">AI 맞춤 장소 추천 · 여행 가이드북</div>
         </div>
       </button>
 
@@ -384,14 +401,11 @@ body{overflow-x:clip}
       <div class="absolute -left-10 -bottom-16 w-56 h-56 rounded-full bg-sage/25 blur-3xl pointer-events-none"></div>
 
       <div class="relative z-10 max-w-2xl space-y-4">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-amber-200 text-xs font-semibold border border-white/15">
-          ✨ 국내 · 국외 맞춤 분기 · 스크린샷 자동입력 · 1/N 정산
-        </div>
         <h1 class="font-serif text-2xl sm:text-4xl font-bold leading-snug">
-          몇 가지 질문에 답하면<br />우리만의 여행 가이드북 완성
+          내 여행에 맞는 장소를<br />추천받아 보세요
         </h1>
-        <p class="text-sm sm:text-base text-white/75 leading-relaxed">
-          항공편·숙소·여행 장소와 활동을 입력하면 최단 동선·대중교통 환승·여행 조건에 맞는 맛집·예약 관리와 1/N 정산까지 한 번에 만들어 드립니다.
+        <p class="text-sm sm:text-base text-white/85 leading-relaxed">
+          교통편·숙소·대략적인 일정과 여행 목적, 취향을 입력하면 AI가 동선에 맞춰 평가가 좋은 음식점, 카페, 쇼핑 장소, 명소, 체험, 박물관 등을 추천합니다. 마음에 드는 곳을 골라 나만의 여행 가이드북을 완성하세요.
         </p>
 
         <div class="pt-2 flex flex-wrap gap-3">
@@ -845,8 +859,9 @@ body{overflow-x:clip}
                 <button type="button" onclick="toggleChip(this)" data-value="렌터카" class="wiz-chip px-3.5 py-2 rounded-full border border-gray-200 bg-white text-xs font-semibold text-navy hover:border-terracotta transition cursor-pointer">🚙 현지 렌터카</button>
               </div>
             </div>
-<details><summary>교통편 정보 입력 (선택)</summary>            <div>
-              <label class="block text-xs font-bold text-navy mb-1.5">교통편 · 출발 시각 메모 <span class="text-gray-400 font-normal">(선택)</span></label>
+<div id="wiz-dom-ticket-sections"></div>
+<details><summary>기타 교통편 정보 입력 (선택)</summary>            <div>
+              <label class="block text-xs font-bold text-navy mb-1.5">추가 교통편 · 출발 시각 메모 <span class="text-gray-400 font-normal">(선택)</span></label>
               <input id="wiz-dom-transport-note" type="text" placeholder="예: 서울역 KTX 08:30 출발 → 강릉역 10:25 도착" class="w-full rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
             </div>
 </details>          </div>
@@ -1592,6 +1607,7 @@ paintTrial();
     // 2. 홈 화면 & 저장된 여행 관리
     // =========================================================================
     function showHomeView() {
+      if(titleEditId)finishGuideTitleEdit(true);
 clearLatest();
       liveStop();
       document.getElementById('guide-view').classList.add('hidden');
@@ -1814,6 +1830,7 @@ function tripStep(){
  W('step-1').parentElement.scrollTop=0;
  W('period').textContent=W('start-date').value+' ~ '+W('end-date').value+' · 날짜를 비우면 여행 기간을 사용합니다.';
  W('rent-wrap').hidden=!getSelectedChipValues('wiz-'+(currentWizardMode==='domestic'?'dom':'intl')+'-transport-chips').includes('렌터카');
+ paintDomesticTickets();
 }
 function openWizard(mode='international',step=1,r=null){
  if(working)return;
@@ -1826,6 +1843,7 @@ function openWizard(mode='international',step=1,r=null){
  W('air-wrap').innerHTML=wizardPanel('air','항공편을 예약하셨나요?',['아직 예약 전','예약 완료'],W('air-wrap').innerHTML);
  W('rent-wrap').innerHTML=wizardPanel('rent','렌터카를 예약하셨나요?',['아직 예약 전','예약 완료'],W('rent-wrap').innerHTML);
  W('step-2').append(W('rent-wrap'));
+ initDomesticTickets();
  W('step-3').innerHTML='<p id="wiz-period"></p>'+wizardPanel('stay','숙소나 숙박 지역을 정하셨나요?',['아직 미정','예약 완료 · 지역만 결정'],W('step-3').innerHTML); W('stay-panel').parentElement.insertAdjacentHTML('beforeend','<p>미정이면 동선에 맞는 숙박 지역을 추천합니다.</p>');
  for(const k of ['air','rent','stay'])choosePlan(k,0);
  W('next-btn').insertAdjacentHTML('beforebegin','<button id="wiz-fast" class="shortcut" onclick="generateAiGuidebook(true)">AI로 바로 만들기</button><button id="wiz-review" class="shortcut" onclick="goToWizardStep(6)">수정 마무리</button>');
@@ -1898,6 +1916,7 @@ function hydrate(r){
  guestCounts=p.guests||guestCounts;updateGuestSummary();onTripDateChanged();
  for(const [id,arr] of [['theme',p.themes],['intl-transport',p.transports],['dom-transport',p.transports]])W(id+'-chips').querySelectorAll('button').forEach(b=>setChipState(b,!!arr?.includes(b.dataset.value)));
  for(const dir of ['out','in'])if(p[dir]?.length){const box=W('flight-'+dir+'-list');box.innerHTML='';for(const seg of p[dir]){addFlightSegment(dir,seg.text);box.lastElementChild.querySelectorAll('input.range-date').forEach((e,i)=>e.value=seg.dates?.[i]||'');box.lastElementChild.querySelectorAll('[type=time]').forEach((e,i)=>e.value=seg.times?.[i]||'');paintAir(box.lastElementChild.querySelector('.airpair'))}}
+ if(r.mode==='domestic')hydrateDomesticTickets(p.domesticTickets);
  if(p.stay===1&&p.area){p.hotels=[{name:p.area,areaOnly:true,breakfast:false}];p.stay=2}
  if(p.hotels?.length){W('hotels-list').innerHTML='';for(const h of p.hotels)addHotelRow(h.name,h.checkIn,h.checkOut,h.breakfast,h.dinner,h.bookingCode,h.bookingUrl,h.areaOnly)}
  for(const k of ['air','rent','stay'])choosePlan(k,p[k]??(k==='stay'&&p.hotels?.length?2:0));
@@ -1918,6 +1937,7 @@ function collectWizardPayload(){
  p[dir==='out'?'flightsOut':'flightsIn']=p[dir].filter(x=>x.text||x.times.some(Boolean)||x.dates.some(Boolean)).map(x=>[x.times.every(Boolean)?x.text.replace(/\b\d{1,2}:\d{2}\b/g,'').trim():x.text,'출발 '+(x.dates[0]||date)+' '+x.times[0],'도착 '+(x.dates[1]||x.dates[0]||date)+' '+x.times[1]].join(' '));
  }
  if(p.mode!=='domestic')p.domTransportNote='';p.area='';
+ p.domesticTickets=p.mode==='domestic'?readDomesticTickets(p.transports):{};
  if(p.stay!==2)p.hotels=[];
  for(const h of p.hotels){h.checkIn||=p.startDate;h.checkOut||=p.endDate}
  p.area=p.hotels.filter(h=>h.areaOnly).map(h=>h.name+' ('+h.checkIn+'~'+h.checkOut+')').join(', ');
@@ -1974,6 +1994,7 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
       document.getElementById('wiz-mode-badge').textContent = isDom ? '🇰🇷 국내 여행' : '✈️ 국외 여행';
       document.getElementById('wiz-transport-domestic').classList.toggle('hidden', !isDom);
       document.getElementById('wiz-transport-international').classList.toggle('hidden', isDom);
+      paintDomesticTickets();
     }
 
     function goToWizardStep(step) {
@@ -2071,6 +2092,105 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
       return Array.from(document.querySelectorAll(`#${containerId} .wiz-chip[data-selected="true"]`)).map(b => b.dataset.value);
     }
 
+// The same date/time picker is used for international flights and domestic tickets.
+function transportDatePairHtml(showOr=true){
+ return `<div class="airpair"><div hidden><input class="range-date" type="date"><input class="range-date" type="date"><input type="time"><input type="time"></div>
+${showOr?'<div class="airOr">또는</div>':''}<button type="button" class="airLaunch" aria-haspopup="dialog">📅 출발·도착 일시 선택</button>
+<button type="button" hidden class="airClear" onclick="this.parentElement.querySelectorAll('input').forEach(x=>x.value='');paintAir(this.parentElement)">일시 지우기</button></div>`;
+}
+const DOM_TICKET_TYPES={train:{chip:'KTX·SRT',title:'열차 이동 정보',icon:'🚄',label:'열차번호 · 구간',example:'예: KTX 123 서울역 → 부산역',booking:'transport'},flight:{chip:'국내선 항공',title:'국내선 항공편',icon:'✈️',label:'항공편명 · 구간',example:'예: 대한항공 KE123 김포 → 제주',booking:'flight'}};
+function initDomesticTickets(){
+ const host=W('dom-ticket-sections');if(!host)return;
+ host.className='space-y-3';
+ host.innerHTML=Object.entries(DOM_TICKET_TYPES).map(([kind,meta])=>`<section class="dom-ticket" data-dom-kind="${kind}" hidden>
+  <b>${meta.icon} ${meta.title} (선택)</b>
+  <p class="text-xs">편명·열차번호만으로 정확한 시각을 확인할 수는 없어요. 승차권 또는 항공권을 읽거나 일시를 직접 입력하세요.</p>
+  <div class="dom-ticket-grid">${['out','in'].map(dir=>`<div class="dom-ticket-leg" data-dom-dir="${dir}">
+    <b>${dir==='out'?'가는 편':'오는 편'}</b>
+    <label>${meta.label}<input class="entry dom-ticket-text" type="text" maxlength="200" placeholder="${meta.example}"></label>
+    <input class="dom-ticket-file" type="file" accept="image/*" hidden onchange="handleScreenshotFileSelected(event,'wiz-dom-ticket')">
+    <button class="dom-ticket-shot" type="button" onclick="triggerDomesticTicket(this)">📷 ${kind==='train'?'승차권':'항공권'} 스크린샷 읽기</button>
+    ${transportDatePairHtml(false)}
+  </div>`).join('')}</div>
+ </section>`).join('');
+}
+function paintDomesticTickets(){
+ const host=W('dom-ticket-sections');if(!host)return;
+ const selected=getSelectedChipValues('wiz-dom-transport-chips');
+ host.querySelectorAll('[data-dom-kind]').forEach(section=>{section.hidden=currentWizardMode!=='domestic'||!selected.includes(DOM_TICKET_TYPES[section.dataset.domKind]?.chip)});
+}
+function domesticTicketLeg(kind,dir){
+ return W('dom-ticket-sections')?.querySelector('[data-dom-kind="'+kind+'"] [data-dom-dir="'+dir+'"]');
+}
+function cleanTicketDate(v){
+ if(typeof v!=='string'||!/^20\d{2}-\d{2}-\d{2}$/.test(v))return '';
+ const d=new Date(v+'T00:00:00Z');return !Number.isNaN(+d)&&d.toISOString().slice(0,10)===v?v:'';
+}
+function cleanTicketTime(v){return typeof v==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v)?v:''}
+function cleanTicketLeg(value={}){
+ const text=typeof value.text==='string'?value.text.trim().slice(0,200):'';
+ const dates=[0,1].map(i=>cleanTicketDate(value.dates?.[i])),times=[0,1].map(i=>cleanTicketTime(value.times?.[i]));
+ return {text,dates,times};
+}
+function readDomesticTickets(selected){
+ const out={};
+ for(const [kind,meta] of Object.entries(DOM_TICKET_TYPES)){
+  if(!selected.includes(meta.chip))continue;
+  for(const dir of ['out','in']){
+   const el=domesticTicketLeg(kind,dir);if(!el)continue;
+   const value=cleanTicketLeg({text:el.querySelector('.dom-ticket-text').value,dates:[...el.querySelectorAll('.range-date')].map(x=>x.value),times:[...el.querySelectorAll('[type=time]')].map(x=>x.value)});
+   if(value.text||value.dates.some(Boolean)||value.times.some(Boolean))(out[kind]||={})[dir]=value;
+  }
+ }
+ return out;
+}
+function setDomesticTicketLeg(el,value,merge=false){
+ const leg=cleanTicketLeg(value),input=el.querySelector('.dom-ticket-text');
+ if(!merge||leg.text)input.value=leg.text;
+ for(const [selector,values] of [['.range-date',leg.dates],['[type=time]',leg.times]])el.querySelectorAll(selector).forEach((x,i)=>{if(!merge||values[i])x.value=values[i]});
+ paintAir(el.querySelector('.airpair'));
+}
+function hydrateDomesticTickets(tickets){
+ for(const kind of Object.keys(DOM_TICKET_TYPES))for(const dir of ['out','in']){
+  const el=domesticTicketLeg(kind,dir),value=tickets?.[kind]?.[dir];if(el&&value)setDomesticTicketLeg(el,value);
+ }
+ paintDomesticTickets();
+}
+function triggerDomesticTicket(button){
+ if(!availableKey()){showToast('스크린샷 자동 입력을 사용하려면 API 키를 등록해 주세요.',true);openApiModal();return}
+ const input=button.closest('.dom-ticket-leg').querySelector('.dom-ticket-file');input.value='';input.click();
+}
+function domesticTicketFromImage(parsed){
+ const text=[parsed.number,parsed.from&&parsed.to?parsed.from+' → '+parsed.to:parsed.from||parsed.to].filter(v=>typeof v==='string'&&v.trim()).join(' ');
+ return cleanTicketLeg({text,dates:[parsed.departureDate,parsed.arrivalDate],times:[parsed.departureTime,parsed.arrivalTime]});
+}
+function domesticTicketSummary(leg,dir,p){
+ if(!leg)return '';
+ const info=(i,label)=>leg.dates?.[i]||leg.times?.[i]?label+' '+(leg.dates?.[i]||'날짜 미정')+(leg.times?.[i]?' '+leg.times[i]:' (시각 미정)'):'';
+ return [leg.text,info(0,'출발'),info(1,'도착')].filter(Boolean).join(' · ');
+}
+function domesticTicketPrompt(p){
+ return Object.entries(p.domesticTickets||{}).filter(([kind])=>Object.hasOwn(DOM_TICKET_TYPES,kind)).flatMap(([kind,legs])=>['out','in'].map(dir=>{
+  const detail=domesticTicketSummary(legs[dir],dir,p);
+  return detail?DOM_TICKET_TYPES[kind].title+' '+(dir==='out'?'가는 편':'오는 편')+': '+detail:'';
+ })).filter(Boolean).join(' / ');
+}
+function domesticTicketBookings(p){
+ return Object.entries(p.domesticTickets||{}).filter(([kind])=>Object.hasOwn(DOM_TICKET_TYPES,kind)).map(([kind,legs])=>{
+  const meta=DOM_TICKET_TYPES[kind];
+  const detail=['out','in'].map(dir=>{const s=domesticTicketSummary(legs[dir],dir,p);return s?(dir==='out'?'가는 편: ':'오는 편: ')+s:''}).filter(Boolean).join('\n');
+  return {id:'bk_dom_'+kind+'_'+Date.now(),category:meta.booking,title:meta.title,datetime:'',bookingCode:'',url:'',detail,aiTip:''};
+ }).filter(b=>b.detail);
+}
+function domesticTicketInvalid(p){
+ for(const legs of Object.values(p.domesticTickets||{}))for(const [dir,leg] of Object.entries(legs)){
+  const start=leg.dates?.[0],end=leg.dates?.[1],a=leg.times?.[0],b=leg.times?.[1];
+  if(start&&end&&(end<start||end===start&&a&&b&&b<a))return true;
+  if(start&&(start<p.startDate||start>p.endDate)||end&&(end<p.startDate||end>p.endDate))return true;
+ }
+ return false;
+}
+
     function addFlightSegment(dir, value = '') {
       const list = document.getElementById(dir === 'out' ? 'wiz-flight-out-list' : 'wiz-flight-in-list');
       const idx = list.children.length + 1;
@@ -2078,9 +2198,7 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
       row.className = 'flex flex-wrap items-center gap-1.5';
       row.innerHTML = `
 <label style="width:100%;font-size:14px">${idx===1?'편명':'경유 구간 편명'}<input type="text" class="flight-seg-input entry" value="${escapeHtml(value)}" placeholder="${dir==='out'?'예: 대한항공 KE0467':'예: 대한항공 KE0468'}" /></label>        ${idx > 1 ? '<button type="button" onclick="this.parentElement.remove()" class="text-gray-400 hover:text-red-500 text-xs font-bold px-1 cursor-pointer">✕</button>' : ''}
-<div class="airpair"><div hidden><input class="range-date" type="date"><input class="range-date" type="date"><input type="time"><input type="time"></div>
-<div class="airOr">또는</div><button type="button" class="airLaunch" aria-haspopup="dialog">📅 출발·도착 일시 선택</button>
-<button type="button" hidden class="airClear" onclick="this.parentElement.querySelectorAll('input').forEach(x=>x.value='');paintAir(this.parentElement)">일시 지우기</button></div>      `;
+${transportDatePairHtml()}      `;
       list.appendChild(row);
     }
 
@@ -2526,6 +2644,7 @@ function guideSchema(kind){
  const obj=(properties,required=[])=>({type:'object',properties,additionalProperties:false,...(required.length?{required}:{})});
  if(kind==='translation')return obj(fields('langLabel langCode local pron'),['local','pron']);
  if(kind==='wiz-flight')return obj({flightsOut:arr(S),flightsIn:arr(S)});
+ if(kind==='wiz-dom-ticket')return obj(fields('number from to departureDate departureTime arrivalDate arrivalTime'));
  if(kind==='wiz-rental')return obj(fields('pickup returnTime note bookingCode'));
  if(kind==='wiz-hotel')return obj({...fields('name checkIn checkOut bookingCode'),breakfast:B,dinner:B});
  return obj(fields('category title datetime bookingCode detail'));
@@ -2583,7 +2702,7 @@ async function resolveAvailableGeminiModels(){return ['gemini-3.5-flash-lite']}
 // Large schemas are for local checks only. Avoid expanding place fields in every nested list.
 function geminiConfig(kind,limit){
  const config={responseMimeType:'application/json',maxOutputTokens:limit};
- if(['translation','wiz-flight','wiz-rental','wiz-hotel','booking'].includes(kind))config.responseJsonSchema=guideSchema(kind);
+ if(['translation','wiz-flight','wiz-dom-ticket','wiz-rental','wiz-hotel','booking'].includes(kind))config.responseJsonSchema=guideSchema(kind);
  return config;
 }
 function geminiRequestError(code,body,kind,model){
@@ -2815,14 +2934,17 @@ async function callSelectedAiVisionApi(provider,apiKey,prompt,base64Data,mimeTyp
       if (!apiKey) { fileInput.value = ''; openApiModal(); return; }
 
       const btnMap = { 'wiz-flight': 'wiz-flight-shot-btn', 'wiz-rental': 'wiz-rental-shot-btn', 'wiz-hotel': 'wiz-hotel-shot-btn', 'tab-booking': 'booking-shot-btn' };
- const targetRow=targetType==='wiz-hotel'?fileInput.hotelTarget:null;const btn=targetRow?.querySelector('.hotelShot')||document.getElementById(btnMap[targetType]);
+ const ticketLeg=targetType==='wiz-dom-ticket'?fileInput.closest('.dom-ticket-leg'):null;
+ const targetRow=targetType==='wiz-hotel'?fileInput.hotelTarget:null;const btn=ticketLeg?.querySelector('.dom-ticket-shot')||targetRow?.querySelector('.hotelShot')||document.getElementById(btnMap[targetType]);
       const origText = btn ? btn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = '✨ 텍스트 추출 중...'; }
 
       try {
         const { base64Data, mimeType } = await readImageFileCompressed(file);
         let prompt = '';
-        if (targetType === 'wiz-flight') {
+        if (targetType === 'wiz-dom-ticket') {
+          prompt='이 '+(ticketLeg?.closest('[data-dom-kind]')?.dataset.domKind==='train'?'열차 승차권':'국내선 항공권')+'의 선택한 방향 차량 한 구간만 읽으세요. 스크린샷에 명시된 열차번호/편명, 탑승 출발역/공항, 하차 도착역/공항, 출발/도착 날짜(YYYY-MM-DD)와 24시간 시각(HH:MM)만 추출. 추측·시간표 검색·예약번호·개인정보 금지, 모르면 빈 문자열. JSON {"number":"","from":"","to":"","departureDate":"","departureTime":"","arrivalDate":"","arrivalTime":""}';
+        } else if (targetType === 'wiz-flight') {
           prompt = '이 항공권 예약 스크린샷에서 정보를 추출해 순수 JSON만 응답하세요: {"flightsOut":["가는 편 구간 문자열"],"flightsIn":["오는 편 구간 문자열"]}';
         } else if (targetType === 'wiz-rental') {
           prompt = '이 렌터카 예약 스크린샷에서 정보를 추출해 순수 JSON만 응답하세요: {"pickup":"YYYY-MM-DDTHH:MM","returnTime":"YYYY-MM-DDTHH:MM","note":"지점·차종·옵션","bookingCode":"예약번호"}';
@@ -2835,7 +2957,13 @@ async function callSelectedAiVisionApi(provider,apiKey,prompt,base64Data,mimeTyp
         const raw = await callSelectedAiVisionApi(selectedProvider, apiKey, prompt, base64Data, mimeType,targetType);
         const parsed = extractJsonFromText(raw);
 
-        if (targetType === 'wiz-flight') {
+        if(targetType==='wiz-dom-ticket'){
+          if(!ticketLeg?.isConnected)return;
+          const leg=domesticTicketFromImage(parsed);
+          if(!leg.text&&!leg.dates.some(Boolean)&&!leg.times.some(Boolean)){showToast('승차권·항공권에서 정보를 읽지 못했어요. 직접 입력해 주세요.',true);return}
+          setDomesticTicketLeg(ticketLeg,leg);
+          showToast('스크린샷에서 읽은 교통편 정보입니다. 날짜와 시간을 확인해 주세요.');
+        } else if (targetType === 'wiz-flight') {
           if (Array.isArray(parsed.flightsOut) && parsed.flightsOut.length) {
             document.getElementById('wiz-flight-out-list').innerHTML = '';
             parsed.flightsOut.forEach(seg => addFlightSegment('out', seg));
@@ -2960,7 +3088,11 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
   if(!/[\p{L}\p{N}]/u.test(localName)||!/\p{L}/u.test(localArea))continue;
   if(p.mode!=='domestic'&&!/\p{L}/u.test((localName+' '+localArea).replace(/\p{Script=Hangul}/gu,'')))continue;
   const item={name,localName,localArea,branch,areaKo:koWords(x.areaKo).slice(0,40),tag:x.tag,known:true,flags:x.flags,chain:!!x.chain};
-  for(const k of ['desc','tip','check','distance'])if(typeof x[k]==='string'&&!/블루리본|미쉐린|미슐랭|평점|리뷰\s*\d|인증|영업시간|영업 중|영업중/.test(x[k]))item[k]=x[k];
+  for(const k of ['desc','tip','check'])if(typeof x[k]==='string'&&!/블루리본|미쉐린|미슐랭|평점|리뷰\s*\d|인증|영업시간|영업 중|영업중/.test(x[k]))item[k]=x[k];
+  const details=placeInformation(x);
+  if(details.location)item.areaKo=koWords(details.location).slice(0,40);
+  if(details.distance)item.distance=details.distance;
+  if(details.hours)item.hours=details.hours;
   if(p.mode!=='domestic'){
    if(x.samePlace===false||x.categoryMatch===false)continue;
    if(/다른 지점|상호 불일치|위치 불명|존재 불확실|폐업 확정/.test(x.check||''))continue;
@@ -3150,7 +3282,7 @@ async function replaceSpot(button){
    list=[x];
   }else{
    ui.show('다른 장소를 찾고 있습니다','원래 장소는 교체를 확정할 때까지 유지됩니다.');
-   const context={category:cat,day:day?.dateLabel,time:ev?.time,area:ev?day.themeTitle:visibleHubs(rec.data)[ref.a].hubName,route:ev?.transit?.route};
+   const context={category:cat,day:day?.dateLabel,time:ev?.time,area:ev?(ev.areaName||day.themeTitle):visibleHubs(rec.data)[ref.a].hubName,point:ev?.basePoint||(!ev?visibleHubs(rec.data)[ref.a].basePoint:''),route:ev?.transit?.route};
    const raw=await callSelectedAiApi(selectedProvider,key,placeRules(p)+' 같은 지역, 같은 업종의 다른 후보 최대 2곳. 확신 없으면 빈 배열. JSON {"items":[]}만 응답. 조건 '+JSON.stringify(context));
    list=candidatePlaces(extractJsonFromText(raw,'items')?.items,p,cat,ev,items).slice(0,2);
    list.forEach(x=>x.tag=old.tag||cat);
@@ -3180,7 +3312,7 @@ function placeProfile(data){
 }
 function placeRules(p){
  const domestic=p.mode==='domestic';
- return '실재와 지점이 확실한 곳만 known:true. 한글 통용명 name, 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 chain:true와 branch. 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 영업·인증 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
+ return '실재와 지점이 확실한 곳만 known:true. 한글 통용명 name, 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 chain:true와 branch. 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 인증 추측 금지. areaKo는 실제 동네·역·거리 위치만, distance는 기준점에서 도보/대중교통/차량으로 이동하는 소요시간(예: 도보 약 5분), hours는 아는 영업시간만. 모르는 소요시간·영업시간은 생략, 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
 }
 function placeType(x,ev={}){
  const s=x.tag||x.type||ev.badge||'';
@@ -3391,7 +3523,7 @@ function restoreMeals(data,p,old){
   if(index>=0)e.places=editClone(prior.splice(index,1)[0].e.places||[]);
  }
 }
-const placeExample='{"name":"한국어 통용명","localName":"현지 상호","localArea":"현지 동네 또는 주소","areaKo":"한글 지역","known":true,"tag":"식당","cuisine":"요리 종류","desc":"","tip":"","distance":""}';
+const placeExample='{"name":"한국어 통용명","localName":"현지 상호","localArea":"현지 동네 또는 주소","areaKo":"한글 지역","known":true,"tag":"식당","cuisine":"요리 종류","desc":"","tip":"","distance":"","hours":""}';
 async function recommendDining(data,p,key,ui,mode,target=null){
  const jobs=[];
  const retry=mode==='shortage';
@@ -3507,8 +3639,7 @@ async function addDiningToTrip(dayIndex=null,eventIndex=null){
 - 기간: ${p.startDate} ~ ${p.endDate}
 - 인원: ${p.guestText}
 - 여행 테마: ${p.themes.length ? p.themes.join(', ') : '일반 자유여행'}
-- 가는 편 항공/교통: ${p.flightsOut.length ? p.flightsOut.join(' → ') : (p.domTransportNote || '미지정')}
-- 오는 편 항공/교통: ${p.flightsIn.length ? p.flightsIn.join(' → ') : '미지정'}
+${isDom?'- 국내 열차·항공편 입력 정보: '+(domesticTicketPrompt(p)||'미지정')+'\n- 기타 국내 교통편 메모: '+(p.domTransportNote||'미지정'):'- 가는 편 항공/교통: '+(p.flightsOut.length?p.flightsOut.join(' → '):'미지정')+'\n- 오는 편 항공/교통: '+(p.flightsIn.length?p.flightsIn.join(' → '):'미지정')}
 - 현지 이동수단: ${p.transports.length ? p.transports.join(', ') : '대중교통/도보'}
 - 렌터카 정보: ${p.transports.includes('렌터카') ? `인수 ${p.rentalPickup||p.startDate+' 시간 미정'}, 반납 ${p.rentalReturn||p.endDate+' 시간 미정'} (${p.rentalNote})` : '해당 없음'}
 - 숙소 목록: ${p.hotels.length ? p.hotels.map(h => h.areaOnly ? `희망 지역(미예약): ${h.name} (${h.checkIn}~${h.checkOut})` : `${h.name} (${h.checkIn}~${h.checkOut}, 조식:${h.breakfast ? '포함' : '미포함'}, 석식:${h.dinner ? '포함' : '미포함'})`).join(' / ') : '미지정'}
@@ -3653,6 +3784,7 @@ async function runGuide(fast=false){
       const partial=policy==='food'||policy==='place';
       const payload = partial?{...placeProfile(edit.record.data),mode:edit.record.mode,hotels:edit.record.data.planInput?.hotels||[]}:collectWizardPayload();
       if(!partial&&(!payload.destination||!payload.startDate||!payload.endDate||payload.endDate<payload.startDate)){goToWizardStep(1);alert('여행지와 여행 기간을 확인해 주세요.');return}
+      if(!partial&&domesticTicketInvalid(payload)){goToWizardStep(2);showToast('교통편 출발·도착 일시와 여행 기간을 확인해 주세요.',true);return}
       if(!partial&&payload.rentalPickup&&payload.rentalReturn&&payload.rentalReturn<=payload.rentalPickup){goToWizardStep(2);showToast('렌터카 반납 일시는 인수 일시보다 늦어야 합니다.',true);return}
       if(!partial&&payload.hotels.some(h=>h.checkOut&&h.checkIn&&h.checkOut<=h.checkIn)){goToWizardStep(3);alert('체크아웃은 체크인 다음 날부터 가능합니다.');return}
       if(edit&&manual&&edit.base.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000&&await wizardQuestion('여행 기간만 바꿀까요?','기존 일차별 일정은 그대로 유지됩니다.',[['ok','기간만 변경'],['cancel','돌아가기']])!=='ok')return;
@@ -3686,7 +3818,7 @@ statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 
  
  showToast(label+' 추천을 추가했어요.');return;
  }
-        const extra='\n항공편의 직접 입력 일시는 기존 설명보다 우선하며 편명만으로 운항시각을 확정하지 마세요. 미예약 정보는 추천으로만 안내하고 확정 예약을 만들지 마세요. 첫날과 마지막 날은 여유 있게 구성하세요. 숙박 희망 지역: '+(payload.area||'동선에 맞게 추천')+' 렌터카 미정 시 선택했다면 여행 기간 전체 기준. 이동 미정 시 적합한 방법 추천.';
+        const extra='\n항공편·열차의 직접 입력 및 승차권에서 입력한 일시는 우선 반영. 가는 편은 명시된 출발·도착 날짜 및 시각 이후 목적지 활동, 오는 편은 명시된 출발 시각 이전 충분한 역·공항 이동 및 대기 시간 확보. 편명·열차번호만으로 운항시각을 확정하지 마세요. 미예약 정보는 추천으로만 안내하고 확정 예약을 만들지 마세요. 첫날과 마지막 날은 여유 있게 구성하세요. 숙박 희망 지역: '+(payload.area||'동선에 맞게 추천')+' 렌터카 미정 시 선택했다면 여행 기간 전체 기준. 이동 미정 시 적합한 방법 추천.';
         const context=policy==='keep'?' 기존 동선은 최대한 유지하고 변경 조건만 조정하세요. '+JSON.stringify(edit.base.timelineDays.map(d=>[d.dateLabel,d.themeTitle,d.events.map(e=>[e.time,e.title,e.basePoint])])):'';
         const timelineRaw=manual?null:await requestSchedule(payload,apiKey,statusUI,buildTimelineAiPrompt(payload)+extra+context);
         const guideJson=manual?editClone(edit.record.data):extractJsonFromText(timelineRaw,'timelineDays');
@@ -3729,7 +3861,7 @@ if(!manual){
  if(edit&&outcome.error)throw outcome.error;
  if(outcome.error)poolWarning+='일부 추천을 마치지 못했어요. '+wizardError(outcome.error);
 }
-        const initialBookings = [];
+        const initialBookings = domesticTicketBookings(payload);
         const aiFlights = guideJson?.reservations?.flights || [];
         const aiHotels = guideJson?.reservations?.hotels || [];
 
@@ -3796,7 +3928,7 @@ if(saved==='copy'){latest.id='trip_'+Date.now()+'_'+liveRandom(6);latest.created
           latest.bookings||=[];
           for(const [i,b] of initialBookings.entries()){
             if(liveEqual(edit.record.data.planInput,payload))break;
-            const same=latest.bookings.find(x=>x.category===b.category&&(b.category!=='hotel'||x.title===b.title));
+            const same=latest.bookings.find(x=>x.category===b.category&&(!['hotel','transport'].includes(b.category)&&!b.id.startsWith('bk_dom_')||x.title===b.title));
             if(!same)latest.bookings.push(b);
             else if(!liveEqual(edit.record.data.planInput,payload)&&['detail','datetime','bookingCode','url'].some(k=>b[k]&&b[k]!==same[k])){
 if(await statusUI.ask('예약 정보도 변경할까요?',same.title+' 예약에 새 입력값을 반영합니다.',[['yes','예약 정보 변경'],['no','기존 예약 유지']])==='yes')Object.assign(same,{...b,id:same.id,bookingCode:b.bookingCode||same.bookingCode,url:b.url||same.url});
@@ -4031,6 +4163,7 @@ function scrollGuidePanelStart(force=false){
 }
 setupTripToolbars();
     function renderGuidebookView() {
+      titleEditId=null;
 clearLatest();
       liveStop();
       document.getElementById('home-view').classList.add('hidden');
@@ -4062,8 +4195,10 @@ clearLatest();
           <div class="text-xs font-bold text-amber-300">
             <span id="edit-header-meta">${escapeHtml(meta.dateRange || '')} &nbsp;·&nbsp; ${escapeHtml(meta.travelers || '')}</span>
           </div>
-          <h1 class="font-serif text-xl sm:text-3xl font-bold leading-snug">
-            <span id="edit-header-title">${escapeHtml(meta.countryFlag || '🧭')} ${escapeHtml(meta.title || '맞춤 여행 가이드북')}</span>
+          <h1 class="font-serif text-xl sm:text-3xl font-bold leading-snug guide-title-line">
+            <span id="edit-header-flag">${escapeHtml(meta.countryFlag || '🧭')}</span>
+            <button type="button" id="edit-header-title" class="guide-title-text" title="제목을 눌러 수정" aria-label="가이드북 제목 수정" onclick="beginGuideTitleEdit()">${escapeHtml(meta.title || '맞춤 여행 가이드북')}</button>
+            <input type="text" id="edit-header-title-input" class="guide-title-input" aria-label="가이드북 제목" maxlength="160" hidden onkeydown="guideTitleKey(event)" onblur="finishGuideTitleEdit(true)">
           </h1>
           <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
             ${meta.mealRhythm ? `<span class="px-3 py-1 rounded-full bg-white/10 text-white/90 font-medium">🍽️ ${escapeHtml(meta.mealRhythm)}</span>` : ''}
@@ -4173,10 +4308,39 @@ function placeMapActions(item,isDomestic){
   renderKoreanNaviButtonsHtml(q,'','','내비 바로 시작')+'<a href="'+escapeHtml(urls.naverSearch)+'" target="_blank" rel="noopener noreferrer" class="place-map-link">🗺️ 네이버 지도에서 위치·상세 보기 ↗</a>':
   '<a href="'+escapeHtml(urls.dir)+'" target="_blank" rel="noopener noreferrer" class="place-navi-link">🧭 구글 내비 바로 시작 ↗</a><a href="'+escapeHtml(urls.search)+'" target="_blank" rel="noopener noreferrer" class="place-map-link">📍 구글 지도에서 위치·리뷰 보기 ↗</a>')+'</div>';
 }
+function placeInformation(x){
+ const known=v=>{
+  const t=placeText(v);
+  return t&&!/^(?:미정|미확인|정보 없음|정보없음|알 수 없음|확인 필요|방문 전 확인(?: 필요)?|영업시간 미상|영업시간 확인 필요|시간 미상|영업시간 정보 없음|영업시간 미확인|미상|불명|없음|unknown|n\/?a|-|—)$/i.test(t)?t:'';
+ };
+ const duration=/\d+(?:\s*[-~–〜]\s*\d+)?\s*(?:시간|분|초|hours?|hrs?|minutes?|mins?)\b|\d+(?:\s*[-~–〜]\s*\d+)?\s*(?:시간|분|초)/i;
+ const hasDuration=v=>duration.test(v);
+ const raw=known(x.distance),fields=[x.areaKo,x.location,x.area,x.address,x.localArea].map(known);
+ const legacyLocation=raw&&!hasDuration(raw)&&!/^\s*(?:약\s*)?\d+(?:[.,]\d+)?\s*(?:m|km|킬로미터|미터)\s*$/i.test(raw)&&!/^도보$|^차량$|^대중교통$/.test(raw)?raw:'';
+ const location=legacyLocation||fields.find(v=>v&&!hasDuration(v))||'';
+ const distance=[raw,known(x.travelTime),known(x.travelDuration),...fields].find(v=>v&&hasDuration(v))||'';
+ const hours=[x.hours,x.openingHours,x.businessHours,x.operatingHours].map(known).find(v=>v&&(/\d{1,2}\s*[:시]\s*\d{0,2}|24\s*시간|연중무휴|오전\s*\d|오후\s*\d|\d{1,2}\s*(?:am|pm)|상시\s*개방/i.test(v)))||'';
+ return {location,distance,hours};
+}
+// Shared outline icons: no external icon library or per-category markup needed.
+const PLACE_INFO_ICONS={
+ location:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+ distance:'<circle cx="6" cy="18" r="2.5"/><path d="M9 18h6.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="4" r="2.5"/>',
+ hours:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+function placeInfoIcon(kind){
+ return '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PLACE_INFO_ICONS[kind]+'</svg>';
+}
+function renderPlaceInformation(x){
+ const {location,distance,hours}=placeInformation(x);
+ const row=(kind,label,value)=>value?'<div class="place-info-row" data-place-info="'+kind+'">'+placeInfoIcon(kind)+'<span aria-label="'+label+'">'+escapeHtml(value)+'</span></div>':'';
+ const rows=row('location','위치',location)+row('distance','이동 소요시간',distance)+row('hours','영업시간',hours);
+ return rows?'<div class="place-location place-info">'+rows+'</div>':'';
+}
+
 // Both tabs share one card. Only the stored list reference differs.
 function renderPlaceCard(item,raw,group,a,b,category,isDomestic){
  const meta=placeCategory(category),key=(item.name||'').trim(),wished=isSpotWishlisted(key);
- const location=item.distance||item.areaKo||'';
  return `<div class="place-tone place-card${wished?' place-card-wished':''}" data-place-category="${meta.key}" data-dish="${escapeHtml(foodKind(item))}">
   <div class="place-card-main">
    <div class="place-card-top">
@@ -4188,8 +4352,7 @@ function renderPlaceCard(item,raw,group,a,b,category,isDomestic){
     ${renderRatingBadgeHtml(item,isDomestic)}
    </div>
    ${placeTitleHtml(item)}
-   ${location?'<div class="place-location">📍 '+escapeHtml(location)+'</div>':''}
-   ${item.hours?'<div class="place-location">🕒 '+escapeHtml(item.hours)+'</div>':''}
+   ${renderPlaceInformation(item)}
    ${item.desc?'<p class="place-description">'+escapeHtml(item.desc)+'</p>':''}
    ${item.tip?'<div class="place-tip">💡 <b>맞춤 팁:</b> '+escapeHtml(item.tip)+'</div>':''}
    ${placeExtras(item)}
@@ -6313,7 +6476,46 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     function editApply(data,p){
       const generated=p.generated;
       return {...data,...(generated?{phrases:generated.phrases,reservations:generated.reservations}:{}),planInput:p.planInput||data.planInput,tripMeta:{...data.tripMeta,...generated?.meta,title:p.title,dateRange:p.dateRange,travelers:p.travelers},timelineDays:editClone(p.timelineDays),hubPlacesData:editClone(p.hubPlacesData??data.hubPlacesData??[])};}
-    function refreshEditHeader(){const m=currentTripData?.tripMeta||{},a=document.getElementById('edit-header-title'),b=document.getElementById('edit-header-meta');if(a)a.textContent=(m.countryFlag||'🧭')+' '+(m.title||'맞춤 여행 가이드북');if(b)b.textContent=(m.dateRange||'')+' · '+(m.travelers||'');}
+    function refreshEditHeader(){
+      const m=currentTripData?.tripMeta||{},a=document.getElementById('edit-header-title'),flag=document.getElementById('edit-header-flag'),b=document.getElementById('edit-header-meta');
+      if(a)a.textContent=m.title||'맞춤 여행 가이드북';
+      if(flag)flag.textContent=m.countryFlag||'🧭';
+      if(b)b.textContent=(m.dateRange||'')+' · '+(m.travelers||'');
+    }
+    let titleEditId=null,titleEditOriginal='';
+    function beginGuideTitleEdit(){
+      if(working||titleEditId)return;
+      const r=getCurrentTripRecord(),button=document.getElementById('edit-header-title'),input=document.getElementById('edit-header-title-input');
+      if(!r||!button||!input)return;
+      titleEditId=r.id;input.value=r.data.tripMeta?.title||button.textContent;titleEditOriginal=input.value.trim();
+      button.hidden=true;input.hidden=false;input.focus();input.select();
+    }
+    function saveGuideTitle(id,title){
+      const r=getSavedTrips().find(t=>t.id===id),value=String(title||'').trim().slice(0,160);
+      if(!r||!value||value===r.data.tripMeta?.title)return false;
+      r.data.tripMeta||={};r.data.tripMeta.title=value;
+      upsertTrip(r);
+      if(currentTripId===id){currentTripData=r.data;refreshEditHeader()}
+      return true;
+    }
+    function finishGuideTitleEdit(save){
+      const id=titleEditId;if(!id)return;
+      titleEditId=null;
+      const input=document.getElementById('edit-header-title-input'),button=document.getElementById('edit-header-title');
+      if(!input||!button)return;
+      const value=input.value.trim();input.hidden=true;button.hidden=false;
+      if(save&&currentTripId===id){
+        if(!value)showToast('제목은 비워 둘 수 없어요.',true);
+        else try{if(value!==titleEditOriginal&&saveGuideTitle(id,value))showToast('가이드북 제목을 수정했습니다.')}catch(e){showToast('제목을 저장하지 못했습니다. '+wizardError(e),true)}
+      }
+      refreshEditHeader();liveRefresh();
+    }
+    function guideTitleKey(event){
+      if(event.isComposing||event.keyCode===229)return;
+      if(event.key==='Enter'||event.key==='Escape'){
+        event.preventDefault();finishGuideTitleEdit(event.key==='Enter');document.getElementById('edit-header-title')?.focus();
+      }
+    }
     function editModal(title){let el=document.getElementById('trip-edit-modal');if(!el){el=document.createElement('div');el.id='trip-edit-modal';el.className='fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-3';document.body.append(el);}el.classList.remove('hidden');el.innerHTML=`<section class="bg-ivory rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl"><header class="bg-navy text-white p-4 flex items-center justify-between"><h2 class="text-lg">${escapeHtml(title)}</h2><button class="px-4 py-2" onclick="closeTripEditor()">✕ 닫기</button></header><div id="trip-edit-body" class="p-4 overflow-y-auto space-y-3"></div></section>`;return document.getElementById('trip-edit-body');}
     function closeTripEditor(){if(tripEditBusy)return;document.getElementById('trip-edit-modal')?.classList.add('hidden');tripEditDraft=null;tripEditBase=null;tripHistoryCache=[];tripEditId=null;}
     const editInputClass='w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base';
@@ -6577,11 +6779,13 @@ function flightWithDates(i){
  if(air)at.forEach((t,i)=>t.value=air.querySelectorAll('[type=time]')[i].value);
  pair=rental?[W('rental-pickup'),W('rental-return')]:host?[...host.querySelectorAll('.range-date')]:[el('wiz-start-date'),el('wiz-end-date')];
  labels=rental?['인수일','반납일']:hotel?['체크인','체크아웃']:host?['출발일','도착일']:['시작일','종료일'];
- el('dateTitle').textContent=rental?'렌터카 인수·반납 일시':hotel?'숙박 기간 선택':host?'항공 일정 선택':'여행 기간 선택';
+ const domesticLeg=input.closest('.dom-ticket-leg');
+ const returnLeg=domesticLeg?.dataset.domDir==='in'||!!input.closest('#wiz-flight-in-list');
+ el('dateTitle').textContent=rental?'렌터카 인수·반납 일시':hotel?'숙박 기간 선택':domesticLeg?'교통편 출발·도착 일시':host?'항공 일정 선택':'여행 기간 선택';
  start=pair[0].value;end=pair[1].value;
  if(rental){setRentTimes([...(start.split('T')[1]||':').split(':'),...(end.split('T')[1]||':').split(':')]);start=start.split('T')[0];end=end.split('T')[0]}
- if(air&&!start){start=end=el(input.closest('#wiz-flight-in-list')?'wiz-end-date':'wiz-start-date').value}
- const seed=input.value||start||end||el(input.closest('#wiz-flight-in-list')?'wiz-end-date':'wiz-start-date').value;
+ if(air&&!start){start=end=el(returnLeg?'wiz-end-date':'wiz-start-date').value}
+ const seed=input.value||start||end||el(returnLeg?'wiz-end-date':'wiz-start-date').value;
  const d=(seed||start)?new Date((seed||start)+'T12:00:00'):new Date();
  month=Math.max(24240,Math.min(25199,d.getFullYear()*12+d.getMonth()));draw();dlg.showModal()
  }
