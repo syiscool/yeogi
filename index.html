@@ -19,6 +19,10 @@
   --theme-terracottaLight: 251 234 226;
   --theme-sage: 61 107 91;
   --theme-sageLight: 231 241 237;
+  /* Dialog decisions: change these tokens to recolor all required actions. */
+  --dialog-primary-bg:rgb(var(--theme-terracotta)); --dialog-primary-fg:#FFFFFF;
+  --dialog-neutral-bg:#EDF1F5; --dialog-neutral-fg:rgb(var(--theme-navy));
+  --award-ribbon-color:#2764A8; --award-star-color:#B5352C;
   --food-bg:#FFF3EB; --food-edge:#EDCDBB; --food-chip:#F8DFD1; --food-ink:#A73D13;
   --cafe-bg:#F5F0FC; --cafe-edge:#DCD0EB; --cafe-chip:#E8DDF7; --cafe-ink:#674494;
   --bar-bg:#FDF0F4; --bar-edge:#EBCCDA; --bar-chip:#F6DCE6; --bar-ink:#9B3C64;
@@ -165,7 +169,12 @@ body button.nav-btn{font-size:14px;padding-inline:2px;flex-wrap:wrap;align-conte
 #wizard-modal p{font-size:14px;color:#516174}
 #wiz-legacy{color:#a54214}
 @media(max-width:520px){#wizard-modal div:has(>#wiz-prev-btn){padding:8px;gap:3px}#wizard-modal div:has(>#wiz-prev-btn) button{padding:8px;font-size:14px}#wiz-step-3 .flex{flex-wrap:wrap}}
-</style><style>#updateProgress::backdrop{background:rgba(13,27,46,.68)}#updateProgress>div:not([hidden]){color:rgb(var(--theme-sage));font-weight:bold}</style><style>#updateProgress h2{background:rgb(var(--theme-navy));color:white;margin:-24px -24px 20px;padding:22px 12px;border-bottom:4px solid rgb(var(--theme-terracotta))}#updateProgress p{line-height:1.65;word-break:keep-all}#updateProgress button{font-size:16px;min-height:48px}</style><style>
+</style><style>#updateProgress::backdrop{background:rgba(13,27,46,.68)}#updateProgress>div:not([hidden]){color:rgb(var(--theme-sage));font-weight:bold}</style><style>#updateProgress h2{background:rgb(var(--theme-navy));color:white;margin:-24px -24px 20px;padding:22px 12px;border-bottom:4px solid var(--dialog-primary-bg)}#updateProgress p{line-height:1.65;word-break:keep-all}#updateProgress button{font-size:16px;min-height:48px}
+.dialog-choice{padding:12px;border-radius:12px;background:var(--dialog-neutral-bg);color:var(--dialog-neutral-fg);border:1px solid transparent;font-weight:700;cursor:pointer;min-height:44px}
+.dialog-choice.dialog-choice-primary{background:var(--dialog-primary-bg);color:var(--dialog-primary-fg)}
+.dialog-choice:not(:disabled):hover{filter:brightness(.96)}
+.dialog-choice:focus-visible{outline:2px solid var(--dialog-neutral-fg);outline-offset:2px}
+.dialog-choice:disabled{opacity:.5;cursor:not-allowed}</style><style>
 body{overflow-x:clip}
 #guide-view{min-width:0}
 #day-route-map{isolation:isolate}
@@ -218,6 +227,10 @@ body{overflow-x:clip}
 .place-wish-mark{color:rgb(var(--theme-terracotta));font-size:12px;font-weight:800}
 .place-rating{display:inline-block;padding:5px 8px;border-radius:8px;background:var(--place-rating-bg);color:rgb(var(--theme-navy));font-size:13px;font-weight:800;line-height:1.4}
 .place-rating-domestic{display:grid;gap:3px;max-width:100%;overflow-wrap:anywhere}
+.place-award-ribbon{display:inline-block;position:relative;width:14px;height:15px;vertical-align:-3px;margin-right:4px;color:var(--award-ribbon-color)}
+.place-award-ribbon::before{content:"";position:absolute;z-index:1;top:0;left:2px;width:10px;height:10px;background:currentColor;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor,inset 0 0 0 3px white}
+.place-award-ribbon::after{content:"";position:absolute;top:7px;left:1px;width:12px;height:8px;background:currentColor;clip-path:polygon(17% 0,83% 0,100% 100%,72% 77%,51% 100%,49% 100%,28% 77%,0 100%)}
+.place-award-stars{color:var(--award-star-color);display:inline-block;white-space:nowrap;letter-spacing:.07em;margin-right:4px;line-height:1;font-size:13px}
 .place-card-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:16px;font-weight:800;color:rgb(var(--theme-navy));line-height:1.45}
 .place-card-title>span:first-child{min-width:0;overflow-wrap:anywhere}
 .place-search-icons{display:inline-flex;align-items:center;gap:5px;flex:none}
@@ -309,8 +322,8 @@ body{overflow-x:clip}
 .saved-guide-actions button{white-space:nowrap}
 @media(max-width:450px){.saved-card-header{align-items:flex-start}.saved-guide-actions{width:100%;justify-content:flex-end;margin-left:0;gap:5px}.saved-guide-actions button{padding-inline:9px}}
 .api-share-menu{display:grid;gap:10px;font-size:15px}
-.api-share-menu button,.api-share-action{display:block;width:100%;padding:13px 12px;border-radius:13px;min-height:44px;font-size:15px;font-weight:700;text-align:center;background:rgb(var(--theme-navy));color:white}
-.api-share-menu button[aria-pressed=true]{background:rgb(var(--theme-terracotta))}
+.api-share-menu button,.api-share-action{display:block;width:100%;padding:13px 12px;border-radius:13px;min-height:44px;font-size:15px;font-weight:700;text-align:center;background:var(--dialog-neutral-bg);color:var(--dialog-neutral-fg);border:1px solid transparent}
+.api-share-menu button[aria-pressed=true]{border-color:var(--dialog-neutral-fg);box-shadow:inset 0 0 0 1px var(--dialog-neutral-fg)}
 .api-share-menu .api-share-choice{text-align:left;background:white;color:rgb(var(--theme-navy));border:1px solid #d9e0e9}
 .api-share-choice small{display:block;font-size:13px;font-weight:500;color:#64748b;margin-top:4px}
 .api-share-back{font-size:14px;color:rgb(var(--theme-sage));font-weight:700;padding:8px 0}
@@ -362,7 +375,7 @@ body{overflow-x:clip}
     </div>
   </header>
 <div id="trialBar" hidden style="background:#ecf5ef;color:#214d41;padding:12px;text-align:center;font-size:15px"><span id="trialText"></span> <button onclick="openApiModal()" style="text-decoration:underline">내 API 키 등록</button></div>
-<style>.inviteMenu{background:white;border:1px solid #dae2e9;padding:14px;border-radius:16px;color:rgb(var(--theme-navy));font-size:15px;line-height:1.65}.inviteMenu summary{cursor:pointer;font-weight:700}.inviteMenu input,.inviteMenu button,#fam-result-box button{width:100%;padding:10px;border-radius:12px;min-height:44px;margin-top:8px}.inviteMenu input{border:1px solid #d5dde4}.inviteMenu button{background:rgb(var(--theme-navy));color:white}#family-modal [hidden],#trialBar[hidden]{display:none!important}</style>
+<style>.inviteMenu{background:white;border:1px solid #dae2e9;padding:14px;border-radius:16px;color:rgb(var(--theme-navy));font-size:15px;line-height:1.65}.inviteMenu summary{cursor:pointer;font-weight:700}.inviteMenu input,.inviteMenu button,#fam-result-box button{width:100%;padding:10px;border-radius:12px;min-height:44px;margin-top:8px}.inviteMenu input{border:1px solid #d5dde4}.inviteMenu button{background:var(--dialog-primary-bg);color:var(--dialog-primary-fg)}.inviteMenu #sentTrial button{background:var(--dialog-neutral-bg);color:var(--dialog-neutral-fg)}#family-modal [hidden],#trialBar[hidden]{display:none!important}</style>
 
   <!-- ==================== 1. 랜딩 홈 화면 ==================== -->
   <main id="home-view" class="flex-1 w-full max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-10">
@@ -402,7 +415,7 @@ body{overflow-x:clip}
         </div>
         <div class="home-book-actions"><button id="share-all-guides" class="home-share-all" type="button" onclick="shareAllGuidebooks()">내 가이드북 전체를 공유하기</button><button class="home-import" type="button" onclick="document.getElementById('guidebook-file-input').click()">가이드북 불러오기</button><input id="guidebook-file-input" type="file" class="hidden" accept=".json,application/json" onchange="importGuidebooks(event)"></div>
       </div>
-      <p class="text-xs text-gray-500 mt-0.5">가이드북은 현재 브라우저에 저장됩니다. 다른 브라우저·기기에서는 보이지 않으며, 브라우저 데이터 삭제 시 사라질 수 있습니다. 파일을 저장해 다른 브라우저에서 불러올 수 있어요.</p>
+      <p class="text-xs text-gray-500 mt-0.5">가이드북은 현재 브라우저에 저장됩니다. 다른 브라우저·기기에서는 자동으로 보이지 않으며, 사이트 데이터 삭제 시 사라질 수 있습니다. 파일로 저장한 뒤 불러오거나 실시간 공유 링크를 이용할 수 있어요.</p>
       <div id="saved-trips-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </section>
   </main>
@@ -925,6 +938,22 @@ body{overflow-x:clip}
             <textarea id="wiz-special-notes" rows="3" placeholder="예: 스위스 트래블 패스 사용 예정, 유모차 지참, 토스 체크카드 무료 ATM 표시 등" class="w-full rounded-2xl bg-white border border-gray-200 p-3.5 text-sm focus:outline-none focus:border-terracotta"></textarea>
           </div>
 
+          <aside id="wiz-guidebook-notices" class="bg-white rounded-2xl p-4 border border-gray-200 space-y-3 text-sm leading-relaxed text-navy">
+            <div class="space-y-1">
+              <h3 class="font-bold text-navy">💾 가이드북 저장 및 공유 안내</h3>
+              <p>가이드북은 기본적으로 지금 사용하는 브라우저의 저장 공간에 보관됩니다. 다른 브라우저나 기기에서는 자동으로 보이지 않으며, 사이트 데이터를 삭제하면 사라질 수 있습니다.</p>
+              <p>다른 브라우저나 기기에서도 사용하려면 <b>파일로 저장</b>한 뒤 <b>가이드북 불러오기</b>를 이용하세요. 변경사항을 함께 반영하려면 <b>실시간 공유</b> 링크를 만들어 이용하세요.</p>
+            </div>
+            <div class="pt-3 border-t border-gray-200 space-y-1">
+              <h3 class="font-bold text-terracotta">⚠️ AI 추천 장소 확인 안내</h3>
+              <p>AI가 실제로 존재하지 않는 장소를 추천하거나 위치, 영업 여부 등 잘못된 정보를 제공할 수 있습니다. 방문 전에 지도에서 확인하고, 잘못된 장소는 <b>다른 장소로 교체</b>하거나 <b>삭제</b>해 주세요.</p>
+            </div>
+            <div class="pt-3 border-t border-gray-200 space-y-1">
+              <h3 class="font-bold text-navy">🤖 AI 이용 요금 안내</h3>
+              <p>Gemini API는 무료 등급 이용을 권장합니다. 등록한 API 키의 프로젝트 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다. 사용량과 결제 여부는 Google AI Studio에서 확인해 주세요.</p>
+            </div>
+          </aside>
+
           <div class="bg-white rounded-2xl p-4 border border-gray-200 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="text-xs font-bold text-navy">🤖 AI 연결 · 가이드북 생성에 필요</div>
@@ -994,19 +1023,19 @@ body{overflow-x:clip}
           <input id="api-modal-input" type="password" oninput="updateSearchOptions()" placeholder="발급받은 Google Gemini API 키를 붙여넣으세요" class="w-full rounded-xl bg-ivory border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
           <p class="text-[11px] text-gray-500">키는 이 브라우저에 저장되며 요청할 때 선택한 AI 서비스로 전송됩니다.</p>
         </div>
-<section id="autoSearchBox" class="p-4 rounded-2xl bg-sageLight text-sm text-navy"><input hidden disabled type="checkbox" id="autoSearchOpt"><b>결제 연결 없는 Gemini 무료 등급 키만 사용해 주세요.</b><p>한도에 도달하면 AI 요청이 중단됩니다. 자동 검색과 지도 검색 API는 사용하지 않습니다. 앱은 키의 결제 상태를 확인할 수 없어요.</p><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" class="underline">Google AI Studio에서 등급 확인 ↗</a></section>
+<section id="autoSearchBox" class="p-4 rounded-2xl bg-sageLight text-sm text-navy"><input hidden disabled type="checkbox" id="autoSearchOpt"><b>Gemini 무료 등급 이용을 권장합니다.</b><p>프로젝트 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다. 앱에서는 결제 상태를 확인할 수 없어요. API 한도에 도달하면 요청이 중단됩니다. 자동 검색과 지도 검색 API는 사용하지 않습니다.</p><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" class="underline">Google AI Studio에서 등급 확인 ↗</a></section>
         <div id="api-guide-box" class="bg-white p-4 rounded-2xl border border-gray-200 text-xs text-gray-600 space-y-1.5 leading-relaxed"></div>
       </div>
 
       <div class="px-5 py-3.5 bg-white border-t border-gray-200 flex justify-end gap-2">
-        <button type="button" onclick="closeApiModal()" class="px-4 py-2 rounded-xl bg-ivory text-navy text-xs font-bold cursor-pointer">닫기</button>
-        <button type="button" onclick="saveApiModalSettings()" class="px-5 py-2 rounded-xl bg-terracotta text-white text-xs font-bold cursor-pointer">저장하기</button>
+        <button type="button" onclick="closeApiModal()" class="px-4 dialog-choice text-xs">닫기</button>
+        <button type="button" onclick="saveApiModalSettings()" class="px-5 dialog-choice dialog-choice-primary text-xs">저장하기</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== 5. 가족 전용 AES-256 암호화 링크 모달 ==================== -->
-<div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><h2 id="live-share-title" class="text-lg font-title">가이드북 실시간 공유</h2><p id="live-share-message" class="text-sm">받은 사람이 여행을 읽고 수정할 수 있습니다. 신뢰하는 사람에게만 보내세요. 링크는 90일간 유효하며 이미 참여한 사람은 계속 이용할 수 있습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full min-h-[44px] bg-terracotta text-white rounded-xl" onclick="sendInvite('live-share-url',false)">링크 복사하기</button><button class="w-full min-h-[44px] bg-white rounded-xl" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
+<div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><h2 id="live-share-title" class="text-lg font-title">가이드북 실시간 공유</h2><p id="live-share-message" class="text-sm">받은 사람이 여행을 읽고 수정할 수 있습니다. 신뢰하는 사람에게만 보내세요. 링크는 90일간 유효하며 이미 참여한 사람은 계속 이용할 수 있습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full dialog-choice" onclick="sendInvite('live-share-url',false)">링크 복사하기</button><button class="w-full dialog-choice" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
 
   <div id="family-modal" class="hidden fixed inset-0 z-50 bg-navy/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-ivory w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-fade-up">
@@ -1074,15 +1103,15 @@ body{overflow-x:clip}
             <label class="block font-bold text-navy mb-1">초대 비밀번호 (8자 이상 권장, 최소 4자)</label>
             <input id="fam-password" type="password" placeholder="예: myfamily2027" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs" />
           </div>
-          <button type="button" onclick="createFamilyEncryptedLink()" class="w-full py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white font-bold cursor-pointer">
+          <button type="button" onclick="createFamilyEncryptedLink()" class="w-full dialog-choice dialog-choice-primary">
             🔒 암호화된 API 초대 링크 만들기
           </button>
         </div>
 
         <div id="fam-result-box" class="hidden bg-sageLight border border-sage/30 rounded-2xl p-3.5 space-y-2">
           <div class="font-bold text-sage">✅ API 초대 링크가 생성되었습니다!</div>
-<p id="famDeadline"></p><input id="famCode" readonly style="width:100%;font-size:16px;text-align:center;padding:10px" aria-label="가족 초대 코드"><button class="bg-navy text-white" onclick="sendInvite('famCode',false)">초대 코드 복사하기</button>          <input id="fam-result-url" type="text" readonly class="w-full rounded-xl bg-white border border-sage/30 px-3 py-2 text-[11px] font-mono text-navy" />
-          <button type="button" onclick="sendInvite('fam-result-url',false)" class="w-full min-h-[44px] py-2 rounded-xl bg-sage text-white font-bold cursor-pointer">
+<p id="famDeadline"></p><input id="famCode" readonly style="width:100%;font-size:16px;text-align:center;padding:10px" aria-label="가족 초대 코드"><button class="dialog-choice" onclick="sendInvite('famCode',false)">초대 코드 복사하기</button>          <input id="fam-result-url" type="text" readonly class="w-full rounded-xl bg-white border border-sage/30 px-3 py-2 text-[11px] font-mono text-navy" />
+          <button type="button" onclick="sendInvite('fam-result-url',false)" class="w-full dialog-choice">
             📋 링크 복사하기
           </button>
 <p class="text-sm">초대 비밀번호는 링크와 따로 알려 주세요.</p>        </div></section>
@@ -1100,8 +1129,8 @@ body{overflow-x:clip}
       </div>
       <input id="fam-unlock-password" type="password" placeholder="초대 비밀번호 입력" class="w-full rounded-xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm" />
       <div class="flex gap-2">
-        <button type="button" onclick="document.getElementById('family-unlock-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-gray-200 text-navy text-xs font-bold cursor-pointer">취소</button>
-        <button type="button" onclick="unlockFamilyEncryptedLink()" class="flex-1 py-2.5 rounded-xl bg-terracotta text-white text-xs font-bold cursor-pointer">잠금 해제</button>
+        <button type="button" onclick="document.getElementById('family-unlock-modal').classList.add('hidden')" class="flex-1 dialog-choice text-xs">취소</button>
+        <button type="button" onclick="unlockFamilyEncryptedLink()" class="flex-1 dialog-choice dialog-choice-primary text-xs">잠금 해제</button>
       </div>
     </div>
   </div>
@@ -1144,7 +1173,7 @@ body{overflow-x:clip}
           <div class="font-bold text-navy">✨ Google Gemini API 키 발급 방법</div>
           <div>1. <a href="https://aistudio.google.com/apikey" target="_blank" class="text-terracotta underline font-bold">Google AI Studio ↗</a>에 구글 계정으로 로그인합니다.</div>
           <div>2. <b>[Create API key]</b> 버튼을 눌러 새 키를 생성하고 복사합니다.</div>
-          <div>3. 무료 등급(Free Tier) 프로젝트만 사용하세요. 결제 등록은 필요 없습니다.</div>`
+          <div>3. 무료 등급(Free Tier) 프로젝트 이용을 권장합니다. 프로젝트의 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다.</div>`
       },
       openai: {
         label: 'OpenAI ChatGPT API Key (gpt-4o-mini)',
@@ -1672,7 +1701,7 @@ async function readGuideBackup(text,password){
  return payload.records.map(backupRecord);
 }
 async function backupPassword(ui,creating){
- const answer=ui.ask(creating?'가이드북 파일 암호 설정':'가이드북 파일 불러오기',creating?'저장 파일에는 여행 정보와 예약·메모·정산 등 개인 기록이 포함됩니다. 파일을 열 때 사용할 비밀번호를 정해 주세요. 비밀번호는 따로 보관하세요.':'본인 또는 신뢰할 수 있는 사람이 저장한 가이드북 파일만 불러오세요. 파일을 저장할 때 정한 비밀번호를 입력하세요.',[['ok',creating?'암호화 파일 만들기':'내용 확인'],['cancel','취소']]);
+ const answer=ui.ask(creating?'가이드북 파일 암호 설정':'가이드북 파일 불러오기',creating?'저장 파일에는 여행 정보와 예약·메모·정산 등 개인 기록이 포함됩니다. 파일을 열 때 사용할 비밀번호를 정해 주세요. 비밀번호는 따로 보관하세요.':'본인 또는 신뢰할 수 있는 사람이 저장한 가이드북 파일만 불러오세요. 파일을 저장할 때 정한 비밀번호를 입력하세요.',[['ok',creating?'암호화 파일 만들기':'내용 확인',true],['cancel','취소']]);
  const box=document.createElement('div');box.className='spotPreview hub-add-form';
  box.innerHTML='<label for="backup-password">비밀번호'+(creating?' (12자 이상 권장, 최소 8자)':'')+'</label><input id="backup-password" type="password" autocomplete="'+(creating?'new-password':'current-password')+'" maxlength="256">'+(creating?'<label for="backup-confirm-password">비밀번호 확인</label><input id="backup-confirm-password" type="password" autocomplete="new-password" maxlength="256">':'')+'<small role="status"></small>';
  document.querySelector('#updateProgress [role=status]').append(box);
@@ -1695,7 +1724,7 @@ async function openGuidebookShare(id=null){
  const trips=id===null?getSavedTrips():getSavedTrips().filter(t=>t.id===id);
  if(!trips.length)return showToast('저장된 가이드북이 없어요.',true);
  const all=id===null,title=all?'내 가이드북 전체를 공유하기':'가이드북 공유';
- const action=await wizardQuestion(title,(all?trips.length+'개 가이드북을 대상으로 합니다. ':'')+'파일로 공유는 현재 내용만 전달하며 자동 동기화하지 않습니다. 실시간 공유는 상대방도 읽고 수정할 수 있으며 가이드북을 열면 변경사항이 동기화됩니다.',[['file','파일로 공유'],['live','실시간 공유'],...(all?[['save','전체 파일로 저장']]:[]),['cancel','취소']]);
+ const action=await wizardQuestion(title,(all?trips.length+'개 가이드북을 대상으로 합니다. ':'')+'파일로 공유는 현재 내용만 전달하며 자동 동기화하지 않습니다. 실시간 공유는 상대방도 읽고 수정할 수 있으며 가이드북을 열면 변경사항이 동기화됩니다.'+(all?' 개인정보 보호를 위해 공유 시점에 포함된 여행만 공유되며, 이후 새로 만드는 여행은 자동으로 공개되지 않습니다.':''),[['file','파일로 공유'],['live','실시간 공유'],...(all?[['save','전체 파일로 저장']]:[]),['cancel','취소']]);
  if(action==='file'||action==='save')return exportGuidebooks(id,action==='save'?'save':'share');
  if(action==='live')return all?shareGuidebookBundle(trips.map(t=>t.id)):shareCurrentTripWithFamily(id);
 }
@@ -1741,7 +1770,7 @@ async function importGuidebooks(e){
   const records=await readGuideBackup(await file.text(),password);
   const preview=mergeGuideBackups(getSavedTrips(),records);
   if(!preview.count){await ui.ask('이미 불러온 가이드북이에요','기존에 저장된 내용과 동일하여 추가하지 않았습니다.',[['ok','확인']]);return}
-  if(await ui.ask('가이드북을 불러올까요?',preview.count+'개 여행을 새 사본으로 추가합니다. 기존 여행을 덮어쓰지 않으며 가족 실시간 공유방에는 연결되지 않습니다.',[['ok','불러오기'],['cancel','취소']])!=='ok')return;
+  if(await ui.ask('가이드북을 불러올까요?',preview.count+'개 여행을 새 사본으로 추가합니다. 기존 여행을 덮어쓰지 않으며 가족 실시간 공유방에는 연결되지 않습니다.',[['ok','불러오기',true],['cancel','취소']])!=='ok')return;
   const result=mergeGuideBackups(getSavedTrips(),records);
   saveAllTrips(result.list);renderSavedTripsHome();showToast(result.count+'개 가이드북을 불러왔어요.');
  }catch(e){await ui.ask('파일을 불러오지 못했어요',wizardError(e),[['ok','확인']])}
@@ -2413,7 +2442,7 @@ function inviteButtons(id){
  input.onclick=()=>input.select();
  if(!navigator.share)return;
  const button=document.createElement('button');
- button.type='button';button.className='w-full min-h-[44px] rounded-xl bg-navy text-white font-bold';
+ button.type='button';button.className='w-full dialog-choice';
  button.textContent='공유하기';button.onclick=()=>sendInvite(id,true);
  input.after(button);
 }
@@ -2457,7 +2486,7 @@ const payload=compact?{s:bytesToBase64Url(raw.slice(0,16)),i:bytesToBase64Url(ra
         const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64UrlToBytes(payload.i) }, aesKey, base64UrlToBytes(payload.c));
 const decoded=new TextDecoder().decode(plainBuf);
 const obj=compact?{provider:decoded[0]==='G'?'gemini':familyProviders[Number(decoded[0])],apiKey:decoded.slice(1)}:JSON.parse(decoded);
-        if(obj?.provider!=='gemini')throw Error('Gemini 무료 등급 키만 사용할 수 있어요.');
+        if(obj?.provider!=='gemini')throw Error('Gemini API 키만 사용할 수 있어요.');
         if (obj?.provider && obj?.apiKey) {
           const previous=getSavedApiKeys()[obj.provider];
           if(previous&&previous!==obj.apiKey&&await wizardQuestion('등록된 API 키를 바꿀까요?','현재 브라우저에 등록된 Gemini API 키를 공유받은 키로 교체합니다. 기존 키는 별도로 보관해 주세요.',[['yes','공유받은 키 사용'],['no','기존 키 유지']])!=='yes')return;
@@ -2546,16 +2575,9 @@ function extractJsonFromText(rawText,field=''){
  }
  throw Error('AI 응답이 잘렸거나 형식이 맞지 않아 읽지 못했어요. 입력한 내용은 그대로예요. 잠시 후 다시 시도해 주세요.');
 }
-let checkedKey='',checkingFree=null,limitedKey='',limitedUntil=0;
-async function requireFreeKey(provider,key){
- if(provider!=='gemini'||!key)throw Error('결제가 연결되지 않은 Gemini 무료 등급 키만 사용할 수 있어요.');
- if(checkedKey===key)return;
- if(!checkingFree)checkingFree=(async()=>{
-  const ok=await wizardQuestion('무료 등급 키인가요?','앱에서 결제 상태를 확인할 수 없어요. Google AI Studio에서 무료 등급(Free Tier)으로 확인한 키만 사용하세요. 가족·체험 키는 제공자에게 확인해 주세요. 유료 프로젝트 키는 비용이 발생할 수 있어요.',[['no','사용하지 않기'],['yes','무료 등급 확인했어요']]);
-  if(ok==='yes')checkedKey=key;
- })().finally(()=>{checkingFree=null});
- await checkingFree;
- if(checkedKey!==key)throw Error('AI 요청을 보내지 않았어요. 무료 등급이 확인된 키만 사용해 주세요.');
+let limitedKey='',limitedUntil=0;
+function requireGeminiKey(provider,key){
+ if(provider!=='gemini'||!String(key||'').trim())throw Error('Gemini API 키를 등록해 주세요.');
 }
 async function resolveAvailableGeminiModels(){return ['gemini-3.5-flash-lite']}
 // Large schemas are for local checks only. Avoid expanding place fields in every nested list.
@@ -2701,8 +2723,8 @@ function checkGuideShape(text,kind){
  return obj;
 }
 
-async function freeGemini(provider,key,parts,limit,kind){
- await requireFreeKey(provider,key);
+async function requestGemini(provider,key,parts,limit,kind){
+ requireGeminiKey(provider,key);
  if(key===limitedKey&&Date.now()<limitedUntil)throw Error('Gemini 한도에 도달했어요. 잠시 후 다시 시도해 주세요.');
  const [model]=await resolveAvailableGeminiModels();
  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
@@ -2735,7 +2757,7 @@ async function guideRequest(key,prompt,kind,ui){
  }
 }
 async function callSelectedAiApi(provider,apiKey,prompt,kind='items'){
- return freeGemini(provider,apiKey,[{text:prompt+'\nJSON 객체 하나만 출력. 설명과 팁은 짧은 한 문장.'+(kind==='timeline'?' 지정한 날짜와 day 번호만 빠짐없이 작성.':'')}],16384,kind);
+ return requestGemini(provider,apiKey,[{text:prompt+'\nJSON 객체 하나만 출력. 설명과 팁은 짧은 한 문장.'+(kind==='timeline'?' 지정한 날짜와 day 번호만 빠짐없이 작성.':'')}],16384,kind);
 }
     function readImageFileCompressed(file) {
       return new Promise((resolve, reject) => {
@@ -2766,7 +2788,7 @@ async function callSelectedAiApi(provider,apiKey,prompt,kind='items'){
     }
 
 async function callSelectedAiVisionApi(provider,apiKey,prompt,base64Data,mimeType,kind){
- return freeGemini(provider,apiKey,[{text:prompt},{inlineData:{mimeType,data:base64Data}}],2048,kind);
+ return requestGemini(provider,apiKey,[{text:prompt},{inlineData:{mimeType,data:base64Data}}],2048,kind);
 }
     function triggerScreenshotExtract(targetType) {
       const apiKey = availableKey();
@@ -3001,7 +3023,7 @@ function savedMap(x){
  return map?'<a class="swapPlace" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(map.href)+'">'+map.brand+' 지도 링크 열기 ↗</a>':'';
 }
 function directSpot(ui,old,p){
- const pending=ui.ask('확인한 장소 입력','지도 링크만 붙여넣거나, 상호명과 위치를 입력하세요.',[['ok','입력 내용 확인'],['cancel','취소']]);
+ const pending=ui.ask('확인한 장소 입력','지도 링크만 붙여넣거나, 상호명과 위치를 입력하세요.',[['ok','입력 내용 확인',true],['cancel','취소']]);
  const card=document.createElement('div');card.className='spotPreview';
  card.innerHTML='<label>구글 지도 또는 네이버 지도 링크<input maxlength="4096" placeholder="공유한 링크 붙여넣기"></label><small role="status"></small><label>상호명과 지점명<input maxlength="100" placeholder="지도에 표시된 이름"></label><label>지역 또는 주소<input maxlength="140" placeholder="'+(p.mode==='domestic'?'예: 강릉시 교동':'예: 후쿠오카시 텐진')+'"></label>';
  document.querySelector('#updateProgress [role=status]').append(card);
@@ -3229,15 +3251,16 @@ function domesticPlaceFacts(x){
  else if(facts.michelinBibGourmand)delete facts.michelinSelected;
  return facts;
 }
-function domesticRatingLabels(x){
+function domesticRatingEntries(x){
  const f=domesticPlaceFacts(x),out=[];
+ const add=(text,kind='',stars=0)=>out.push({text,kind,stars});
  const reviews=(n,atLeast)=>n.toLocaleString('ko-KR')+'개'+(atLeast?' 이상':'');
- if(f.kakaoRating||f.kakaoReviewCount)out.push('카카오맵 '+(f.kakaoRating?'⭐ '+f.kakaoRating.toFixed(1)+'점':'')+(f.kakaoReviewCount?(f.kakaoRating?' · ':'')+'리뷰 '+reviews(f.kakaoReviewCount,f.kakaoReviewsAtLeast):''));
- if(f.naverVisitorReviewCount)out.push('네이버 방문자 리뷰 '+reviews(f.naverVisitorReviewCount,f.naverReviewsAtLeast));
- if(f.blueRibbonYear||f.blueRibbonListed)out.push('🎀 '+(f.blueRibbonYear?f.blueRibbonYear+'년 ':'')+'블루리본 수록');
- if(f.michelinStars)out.push('⭐ 미쉐린 '+f.michelinStars+'스타');
- else if(f.michelinBibGourmand)out.push('미쉐린 빕 구르망');
- else if(f.michelinSelected)out.push('미쉐린 가이드 선정');
+ if(f.kakaoRating||f.kakaoReviewCount)add('카카오맵 '+(f.kakaoRating?'⭐ '+f.kakaoRating.toFixed(1)+'점':'')+(f.kakaoReviewCount?(f.kakaoRating?' · ':'')+'리뷰 '+reviews(f.kakaoReviewCount,f.kakaoReviewsAtLeast):''));
+ if(f.naverVisitorReviewCount)add('네이버 방문자 리뷰 '+reviews(f.naverVisitorReviewCount,f.naverReviewsAtLeast));
+ if(f.blueRibbonYear||f.blueRibbonListed)add((f.blueRibbonYear?f.blueRibbonYear+'년 ':'')+'블루리본 수록','ribbon');
+ if(f.michelinStars)add('미쉐린 '+f.michelinStars+'스타','stars',f.michelinStars);
+ else if(f.michelinBibGourmand)add('미쉐린 빕 구르망');
+ else if(f.michelinSelected)add('미쉐린 가이드 선정');
  return out;
 }
 
@@ -3542,6 +3565,10 @@ async function addDiningToTrip(dayIndex=null,eventIndex=null){
 }`;
     }
 
+// Choices are equal by default. Only a sole action or an explicitly required step is emphasized.
+function dialogChoiceClass(choices,required){
+ return 'dialog-choice'+(choices.length===1||required===true?' dialog-choice-primary':'');
+}
 async function wizardQuestion(title,message,choices){
  const ui=wizardProgress();
  try{return await ui.ask(title,message,choices)}finally{ui.close()}
@@ -3569,9 +3596,9 @@ box.setAttribute('aria-labelledby','updateTitle');box.firstElementChild.id='upda
           summary.textContent='상세 오류 보기';summary.style.cssText='cursor:pointer;color:rgb(var(--theme-sage));font-weight:bold;padding:8px';
           content.textContent=diagnostic;info.append(summary,content);desc.append(info);
         }
-        return new Promise(resolve=>choices.forEach(([key,label],i)=>{
+        return new Promise(resolve=>choices.forEach(([key,label,required],i)=>{
           const b=document.createElement('button');b.type='button';b.textContent=label;
-          b.style.cssText='padding:12px;border-radius:12px;background:'+(i?'#edf1f5;color:rgb(var(--theme-navy))':'rgb(var(--theme-terracotta));color:white');
+          b.className=dialogChoiceClass(choices,required);
           b.onclick=()=>{buttons.replaceChildren();resolve(key)};
           buttons.append(b);if(!i)b.focus();
         }));
@@ -3635,7 +3662,7 @@ const quota=useTrial?trialQuota():null;
 if(useTrial&&quota.count>=10){await wizardQuestion('체험 횟수를 모두 사용했습니다','한국 시간 자정과 낮 12시에 10회씩 다시 이용할 수 있어요. 직접 수정은 계속 가능합니다.',[['ok','확인']]);return}
 function recordUse(){if(useTrial){localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));paintTrial()}}
       if (!manual&&!apiKey) { goToWizardStep(6);showToast(edit?'AI 없이 수정하려면 정보만 수정하고 일정 유지를 선택하세요.':'Gemini API 키를 등록한 뒤 가이드북을 생성해 주세요.');return; }
- if(!manual){try{working=true;await requireFreeKey(selectedProvider,apiKey)}catch(e){goToWizardStep(6);showToast(e.message);return}finally{working=false}}
+ if(!manual){try{requireGeminiKey(selectedProvider,apiKey)}catch(e){goToWizardStep(6);showToast(e.message);return}}
       if(!manual&&!useTrial)setSavedApiKey(selectedProvider, apiKey);working=true;goToWizardStep(6);
 
       const genBtn = document.getElementById('wiz-generate-btn');
@@ -4113,8 +4140,11 @@ clearLatest();
 
 function renderRatingBadgeHtml(x,isDomestic){
  if(isDomestic){
-  const labels=domesticRatingLabels(x);
-  return labels.length?'<span class="place-rating place-rating-domestic">'+labels.map(t=>'<span>'+escapeHtml(t)+'</span>').join('')+'</span>':'';
+  const entries=domesticRatingEntries(x);
+  return entries.length?'<span class="place-rating place-rating-domestic">'+entries.map(({text,kind,stars})=>{
+   const icon=kind==='ribbon'?'<span class="place-award-ribbon" aria-hidden="true"></span>':kind==='stars'?'<span class="place-award-stars" aria-hidden="true">'+'★'.repeat(stars)+'</span>':'';
+   return '<span>'+icon+escapeHtml(text)+'</span>';
+  }).join('')+'</span>':'';
  }
  const [score,n]=placeScore(x);
  if(score<1&&!n)return '';
@@ -4386,7 +4416,7 @@ async function addManualHub(){
  working=true;
  try{
   const canRecommend=!!availableKey()&&(!trialActive()||trialQuota().count<10);
-  const choices=canRecommend?[['recommend','추가하고 주변 장소 추천받기'],['add','거점만 추가'],['cancel','취소']]:[['add','거점 추가'],['cancel','취소']];
+  const choices=canRecommend?[['recommend','추가하고 주변 장소 추천받기'],['add','거점만 추가'],['cancel','취소']]:[['add','거점 추가',true],['cancel','취소']];
   const pending=ui.ask('거점 추가','숙소, 관광지, 역 등 주변을 둘러보고 싶은 장소를 등록하세요. 기존 여행 일정은 변경하지 않습니다.',choices);
   const form=document.createElement('div');
   form.className='spotPreview hub-add-form';
@@ -6130,7 +6160,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       document.getElementById('live-share-title').textContent=count===null?'가이드북 실시간 공유':'전체 가이드북 실시간 공유';
       document.getElementById('live-share-message').textContent=(count===null?'':count+'개 가이드북의 초대 링크입니다. ')+
         '받은 사람이 읽고 수정할 수 있으니 신뢰할 수 있는 사람에게만 보내세요. 새 초대는 90일간 유효하며 이미 참여한 사람은 계속 이용할 수 있습니다.'+
-        (count===null?'':' 공유 시점에 포함한 여행만 연결됩니다. 이후 새 여행은 별도 공유해야 합니다.');
+        (count===null?'':' 공유 시점에 포함된 여행만 공유되며, 이후 새로 만드는 여행은 자동으로 공개되지 않습니다.');
       document.getElementById('live-share-url').value=url;
       document.getElementById('live-share-dialog').classList.remove('hidden');
     }
@@ -6168,7 +6198,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if(!ids.length||ids.length>BUNDLE_MAX)return showToast('공유할 가이드북 수를 확인하세요.',true);
       liveSharing=true;const ui=wizardProgress();let completed=0;
       try{
-        const choice=await ui.ask('전체 가이드북을 실시간 공유할까요?',ids.length+'개에 포함된 일정, 예약, 메모, 찜, 준비물 및 정산 정보가 공유되며 상대방도 수정할 수 있습니다. API 키는 공유되지 않습니다. 앞으로 새로 만드는 여행은 별도로 공유해야 합니다.',[['ok','전체 실시간 공유'],['cancel','취소']]);
+        const choice=await ui.ask('전체 가이드북을 실시간 공유할까요?',ids.length+'개에 포함된 일정, 예약, 메모, 찜, 준비물 및 정산 정보가 공유되며 상대방도 수정할 수 있습니다. API 키는 공유되지 않습니다. 공유 시점에 포함된 여행만 공유되며, 이후 새로 만드는 여행은 자동으로 공개되지 않습니다. 새 여행은 별도로 공유해 주세요.',[['ok','전체 실시간 공유'],['cancel','취소']]);
         if(choice!=='ok')return;
         const tokens=[];
         for(const id of ids){
@@ -6484,7 +6514,7 @@ if(!trialSession)await restoreTrial();
 #dates nav button{min-width:38px;background:#f6f4ef}
 #dates button:disabled{opacity:.36;cursor:default}
 #dates footer button{flex:1;background:#f2f4f6}
-#dates #applyDates{background:#b84412;color:white}
+#dates #applyDates{background:var(--dialog-primary-bg);color:var(--dialog-primary-fg)}
 #dates .week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:4px}
 #dates .week>:nth-child(7n+1){color:#b53528}
 #dates .week>:nth-child(7n){color:#215da6}
