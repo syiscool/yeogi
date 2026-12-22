@@ -169,7 +169,7 @@ body button.nav-btn{font-size:14px;padding-inline:2px;flex-wrap:wrap;align-conte
 body{overflow-x:clip}
 #guide-view{min-width:0}
 #day-route-map{isolation:isolate}
-.tripToolbar{position:sticky;top:var(--guideHeader,0px);z-index:20;background:rgb(var(--theme-ivory));padding:6px 0;box-shadow:0 5px 7px -7px #1b2a4180}
+.tripToolbar{background:rgb(var(--theme-ivory));min-width:0}
 .toolbarLine{display:flex;align-items:center;gap:6px;min-width:0}
 .toolbarLine+.toolbarLine{margin-top:4px}
 .toolbarLabel{font-size:14px;font-weight:700;min-width:64px;text-align:center;color:rgb(var(--theme-sage))}
@@ -179,7 +179,7 @@ body{overflow-x:clip}
 .tripToolbar .stripArrow:disabled{opacity:.4}
 .tripToolbar .stripArrow[hidden]{display:none}
 @media(max-width:640px){.toolbarLabel{font-size:13px;min-width:46px}.tripToolbar .stripArrow{width:26px}.toolbarLine{gap:3px}.pillStrip button{padding-inline:11px}}
-@media(max-height:480px){body>header.sticky{position:relative}.tripToolbar{top:0}}
+@media(max-height:480px){body>header.sticky{position:relative}}
 </style><style>
 .spotLinks{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.spotLinks a,.swapPlace{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;border-radius:12px;font-size:14px;font-weight:700;background:rgb(var(--theme-sageLight));color:rgb(var(--theme-sage))}
 .spotLinks a{flex:1 1 115px}.swapPlace{width:100%;border:1px solid #aad0bc;margin-top:8px}.spotPreview{margin:14px 0;background:rgb(var(--theme-ivory));padding:12px;border-radius:16px;overflow-wrap:anywhere}.spotPreview input{width:100%;border:1px solid #ccd5df;padding:10px;border-radius:12px;display:block;margin:6px 0}.spotPreview label{display:block;text-align:left}#updateProgress button:disabled{opacity:.5}
@@ -242,6 +242,43 @@ body{overflow-x:clip}
 .spotPreview .place-card-title{justify-content:center}
 .spotPreview .place-rating{margin:6px 0}
 @media(max-width:639px){.place-card-grid{grid-template-columns:1fr}.place-card{padding:13px}.place-search-icon{width:44px;height:44px}}
+</style><style id="guide-navigation-style">
+/* The primary and contextual menus use one sticky surface. */
+#guide-navigation{position:sticky;top:var(--guideHeader,0px);z-index:22;background:rgb(var(--theme-ivory));padding:6px 0;box-shadow:0 5px 9px -7px rgb(var(--theme-navy) / .42);min-width:0}
+#guide-main-tabs{display:flex;align-items:stretch;gap:6px;min-width:0}
+#guide-main-tabs .guide-tab-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:9px 13px;border-radius:14px;border:1px solid var(--place-neutral-edge);background:var(--place-surface);color:rgb(var(--theme-navy));font-size:14px;font-weight:700;line-height:1.25;white-space:nowrap;transition:background .15s,border-color .15s;cursor:pointer}
+#guide-main-tabs .guide-tab-btn[aria-pressed="true"]{background:rgb(var(--theme-terracotta));border-color:rgb(var(--theme-terracotta));color:white}
+#guide-main-tabs .guide-tab-btn:hover:not([aria-pressed="true"]){border-color:rgb(var(--theme-terracotta))}
+#guide-main-tabs .guide-tab-btn:focus-visible,.event-actions button:focus-visible{outline:2px solid rgb(var(--theme-navy));outline-offset:2px}
+.guide-tab-icon{font-size:16px;line-height:1.1}
+.guide-tab-short{display:none}
+#guide-navigation .tripToolbar{position:static;z-index:auto;box-shadow:none;padding:6px 0 0;border-top:1px solid var(--place-neutral-edge);margin-top:6px}
+#guide-navigation .tripToolbar[hidden]{display:none!important}
+@media(max-width:900px){
+ #guide-main-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ #guide-main-tabs .guide-tab-btn{flex-direction:column;gap:4px;white-space:normal;min-height:49px;padding:5px 2px;border-radius:10px;font-size:12px;word-break:keep-all}
+ .guide-tab-full{display:none}.guide-tab-short{display:block}.guide-tab-icon{font-size:17px}
+}
+@media(max-width:359px){
+ #guide-main-tabs .guide-tab-btn{font-size:11px}
+}
+@media(max-height:480px){#guide-navigation{top:0}}
+/* Timeline badges and editing controls use the same palette as place cards. */
+.event-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.event-card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-height:42px;min-width:0}
+.event-kind{font-size:13px;padding:5px 9px}
+.event-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto;flex:none}
+.event-actions .event-edit-button,.event-actions .event-collapse-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 12px;border-radius:10px;border:1px solid var(--place-neutral-edge);font-size:13px;line-height:1.4;font-weight:700;min-height:44px;white-space:nowrap;cursor:pointer}
+.event-actions .event-edit-button{background:rgb(var(--theme-sageLight));color:rgb(var(--theme-sage));border-color:var(--place-action-edge)}
+.event-actions .event-edit-button:hover{background:rgb(var(--theme-sage));color:white}
+.event-actions .event-collapse-button{background:var(--place-surface);color:rgb(var(--theme-navy))}
+.event-actions .event-collapse-button:hover{background:rgb(var(--theme-ivory))}
+.event-edit-target{outline:2px solid rgb(var(--theme-sage));outline-offset:2px}
+@media(max-width:639px){
+ .event-card-header{gap:4px}
+ .event-actions .event-edit-button,.event-actions .event-collapse-button{padding:8px 10px}
+ .event-card-meta{min-height:30px}
+}
 </style></head>
 <body class="min-h-screen flex flex-col">
 
@@ -319,27 +356,21 @@ body{overflow-x:clip}
     <section id="guide-header-card" class="bg-navy text-white rounded-3xl p-5 sm:p-7 shadow-lg space-y-4"></section>
 <section id="latestTripInfo" hidden class="bg-white border rounded-2xl p-4 space-y-3" style="overflow-wrap:anywhere;line-height:1.75"></section>
 
-    <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="guide-main-tabs">
-      <button type="button" onclick="switchGuideTab('timeline')" data-tab="timeline" class="guide-tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer bg-terracotta text-white shadow-sm">
-        📅 일정 & 루트 지도
-      </button>
-      <button type="button" onclick="switchGuideTab('food')" data-tab="food" class="guide-tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-navy border border-gray-200 hover:border-terracotta">
-        📍 여행지별 가볼만한 곳
-      </button>
-      <button type="button" onclick="switchGuideTab('info')" data-tab="info" class="guide-tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-navy border border-gray-200 hover:border-terracotta">
-        📋 예약 · 교통 · 예산
-      </button>
-      <button type="button" onclick="switchGuideTab('phrases')" data-tab="phrases" class="guide-tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-navy border border-gray-200 hover:border-terracotta">
-        💬 현지 회화 · 준비물
-      </button>
-      <button type="button" onclick="switchGuideTab('memo')" data-tab="memo" class="guide-tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-navy border border-gray-200 hover:border-terracotta">
-        📝 가족 공유 메모
-      </button>
-    </nav>
+    <div id="guide-navigation">
+      <nav id="guide-main-tabs" aria-label="가이드북 메뉴">
+        <button type="button" onclick="switchGuideTab('timeline')" data-tab="timeline" class="guide-tab-btn" aria-pressed="true" aria-controls="tab-panel-timeline" aria-label="일정 & 루트 지도" title="일정 & 루트 지도"><span class="guide-tab-icon" aria-hidden="true">📅</span><span class="guide-tab-full">일정 & 루트 지도</span><span class="guide-tab-short" aria-hidden="true">일정·지도</span></button>
+        <button type="button" onclick="switchGuideTab('food')" data-tab="food" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-food" aria-label="여행지별 가볼만한 곳" title="여행지별 가볼만한 곳"><span class="guide-tab-icon" aria-hidden="true">📍</span><span class="guide-tab-full">여행지별 가볼만한 곳</span><span class="guide-tab-short" aria-hidden="true">장소 추천</span></button>
+        <button type="button" onclick="switchGuideTab('info')" data-tab="info" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-info" aria-label="예약 · 교통 · 예산" title="예약 · 교통 · 예산"><span class="guide-tab-icon" aria-hidden="true">📋</span><span class="guide-tab-full">예약 · 교통 · 예산</span><span class="guide-tab-short" aria-hidden="true">예약·예산</span></button>
+        <button type="button" onclick="switchGuideTab('phrases')" data-tab="phrases" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-phrases" aria-label="현지 회화 · 준비물" title="현지 회화 · 준비물"><span class="guide-tab-icon" aria-hidden="true">💬</span><span class="guide-tab-full">현지 회화 · 준비물</span><span class="guide-tab-short" aria-hidden="true">회화·준비</span></button>
+        <button type="button" onclick="switchGuideTab('memo')" data-tab="memo" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-memo" aria-label="가족 공유 메모" title="가족 공유 메모"><span class="guide-tab-icon" aria-hidden="true">📝</span><span class="guide-tab-full">가족 공유 메모</span><span class="guide-tab-short" aria-hidden="true">가족 메모</span></button>
+      </nav>
+<div class="tripToolbar" id="dateToolbar"><div class="toolbarLine"><span class="toolbarLabel">날짜</span><button class="stripArrow" type="button" hidden aria-label="날짜 이전 항목">‹</button><div id="day-selector-pills" class="pillStrip" role="group" aria-label="날짜"></div><button class="stripArrow" type="button" hidden aria-label="날짜 다음 항목">›</button></div></div>
+<div class="tripToolbar" id="hubToolbar" hidden><div class="toolbarLine"><span class="toolbarLabel">거점</span><button class="stripArrow" type="button" hidden aria-label="거점 이전 항목">‹</button><div id="food-hub-pills" class="pillStrip" role="group" aria-label="거점"></div><button class="stripArrow" type="button" hidden aria-label="거점 다음 항목">›</button></div><div class="toolbarLine"><span class="toolbarLabel">분류</span><button class="stripArrow" type="button" hidden aria-label="분류 이전 항목">‹</button><div id="food-category-pills" class="pillStrip" role="group" aria-label="분류"></div><button class="stripArrow" type="button" hidden aria-label="분류 다음 항목">›</button></div></div>
+    </div>
 
     <!-- 탭 1: 일정 & 루트 지도 -->
     <section id="tab-panel-timeline" class="guide-tab-panel space-y-5">
-<div class="tripToolbar" id="dateToolbar"><div class="toolbarLine"><span class="toolbarLabel">날짜</span><button class="stripArrow" type="button" hidden aria-label="날짜 이전 항목">‹</button><div id="day-selector-pills" class="pillStrip" role="group" aria-label="날짜"></div><button class="stripArrow" type="button" hidden aria-label="날짜 다음 항목">›</button></div></div>
+
 
       <div class="bg-white rounded-3xl border border-gray-200 shadow-2xs overflow-hidden">
         <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-2">
@@ -382,7 +413,7 @@ body{overflow-x:clip}
         </div>
       </div>
 
-<p class="text-sm text-gray-600">카테고리는 여러 개 선택할 수 있어요. 전체를 누르면 선택이 해제됩니다.</p><div class="tripToolbar" id="hubToolbar"><div class="toolbarLine"><span class="toolbarLabel">거점</span><button class="stripArrow" type="button" hidden aria-label="거점 이전 항목">‹</button><div id="food-hub-pills" class="pillStrip" role="group" aria-label="거점"></div><button class="stripArrow" type="button" hidden aria-label="거점 다음 항목">›</button></div><div class="toolbarLine"><span class="toolbarLabel">분류</span><button class="stripArrow" type="button" hidden aria-label="분류 이전 항목">‹</button><div id="food-category-pills" class="pillStrip" role="group" aria-label="분류"></div><button class="stripArrow" type="button" hidden aria-label="분류 다음 항목">›</button></div></div>
+<p class="text-sm text-gray-600">카테고리는 여러 개 선택할 수 있어요. 전체를 누르면 선택이 해제됩니다.</p>
 
       <div id="food-hub-sections" class="space-y-6"></div>
     </section>
@@ -3575,7 +3606,7 @@ function viewPool(idx,dining){
  currentFoodHub=h.hubId;selectedPlaceCategories=dining?['food','cafe']:[];
  for(const k of selectedPlaceCategories)collapsedCategoryBoxes[h.hubId+'_'+k]=false;
  switchGuideTab('food');
- document.getElementById('food-hub-pills').scrollIntoView({block:'center'});
+ scrollGuidePanelStart(true);
 }
 function cuisineButtons(items){
  const names=[...new Set(items.map(foodKind))];
@@ -3688,7 +3719,7 @@ function setupTripToolbars(){
   row.addEventListener('click',e=>{
    const index=[...row.children].indexOf(e.target.closest('button'));
    if(index<0)return;
-   const offset=row.scrollLeft,bar=row.closest('.tripToolbar');
+   const offset=row.scrollLeft;
    requestAnimationFrame(()=>{
     row.scrollLeft=offset;
     const b=row.children[index];
@@ -3697,12 +3728,18 @@ function setupTripToolbars(){
      row.scrollLeft+=c.left<r.left?c.left-r.left:Math.max(0,c.right-r.right);
     }
     update();
-    const target=bar.nextElementSibling;
-    const delta=target.getBoundingClientRect().top-parseFloat(getComputedStyle(bar).top)-bar.offsetHeight-12;
-    if(delta<0)window.scrollBy({top:delta,behavior:'instant'});
+    scrollGuidePanelStart();
    });
   },true);
  }
+}
+function scrollGuidePanelStart(force=false){
+ const panel=document.querySelector('.guide-tab-panel:not(.hidden)');
+ const nav=document.getElementById('guide-navigation');
+ if(!panel||!nav||!nav.offsetHeight)return;
+ const top=parseFloat(getComputedStyle(nav).top)||0;
+ const delta=panel.getBoundingClientRect().top-top-nav.offsetHeight-12;
+ if(delta<0||force)window.scrollBy({top:delta,behavior:'instant'});
 }
 setupTripToolbars();
     function renderGuidebookView() {
@@ -3773,12 +3810,10 @@ clearLatest();
     }
 
     function switchGuideTab(tabName) {
-      document.querySelectorAll('.guide-tab-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.className = active
-          ? 'guide-tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer bg-terracotta text-white shadow-sm'
-          : 'guide-tab-btn shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-navy border border-gray-200 hover:border-terracotta';
-      });
+      const previous=document.querySelector('.guide-tab-btn[aria-pressed="true"]')?.dataset.tab;
+      document.querySelectorAll('.guide-tab-btn').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.tab===tabName)));
+      document.getElementById('dateToolbar').hidden=tabName!=='timeline';
+      document.getElementById('hubToolbar').hidden=tabName!=='food';
       document.querySelectorAll('.guide-tab-panel').forEach(p => {
         p.classList.toggle('hidden', p.id !== `tab-panel-${tabName}`);
       });
@@ -3788,6 +3823,7 @@ clearLatest();
       else if (tabName === 'info') renderInfoTab();
       else if (tabName === 'phrases') { renderPhrasesTab(); renderChecklistTab(); }
       else if (tabName === 'memo') renderFamilyMemoTab();
+      if(previous!==tabName)scrollGuidePanelStart();
     }
 
     function getPaymentIcons(pay) {
@@ -3897,6 +3933,34 @@ function renderTimelinePlaceGroups(places,ev,evIdx,isDomestic){
 }
 
 
+function renderEventKind(ev){
+ const raw=String(ev.badge||'일정').trim();
+ let category='other';
+ if(Object.hasOwn(placeLimits,raw))category=raw;
+ else if(cafePattern.test(raw))category='cafe';
+ else if(mealPattern.test(raw)||/🍽|🍴|🥢/.test(raw)||/^(아침|저녁)$/.test(raw))category='food';
+ else if(/박물관|실내|미술관/.test(raw))category='indoor';
+ else if(/바$|^바[\s·]|펍|야간/.test(raw))category='bar';
+ else if(/쇼핑|마트|시장|기념품/.test(raw))category='shopping';
+ else if(/명소|공원|자연|관광|전망/.test(raw))category='nature';
+ else if(/액티비티|체험/.test(raw))category='activity';
+ const meta=placeCategory(category);
+ const label=category==='other'?raw:(Object.hasOwn(placeLimits,raw)?meta.shortLabel:raw.replace(/^[\s\p{S}\uFE0F\u200D]+/u,'').trim()||meta.shortLabel);
+ return '<span class="place-tone place-kind event-kind" data-place-category="'+category+'">'+(category==='other'?'':meta.icon+' ')+escapeHtml(label)+'</span>';
+}
+function openTimelineEventEditor(dayIndex,eventIndex){
+ if(tripEditBusy)return;
+ const ev=currentTripData?.timelineDays?.[dayIndex]?.events?.[eventIndex];
+ if(!ev)return;
+ openDirectEditor();
+ const body=document.getElementById('trip-edit-body');
+ const target=body?.querySelector('[data-edit-day="'+dayIndex+'"] [data-edit-event="'+eventIndex+'"]');
+ if(!target)return;
+ document.querySelector('#trip-edit-modal header h2').textContent='Day '+(dayIndex+1)+' · 일정 수정';
+ target.classList.add('event-edit-target');
+ body.scrollTop+=target.getBoundingClientRect().top-body.getBoundingClientRect().top-10;
+ target.focus({preventScroll:true});
+}
     function renderDaySelectorAndTimeline() {
       const days = currentTripData?.timelineDays || [];
       if (!days.length) return;
@@ -3958,13 +4022,16 @@ const dining=diningInfo({...ev,places});
         const placesHtml = places.length ? renderTimelinePlaceGroups(places,ev,evIdx,isDomestic) : '';
         return `
           <article class="bg-white rounded-3xl p-4 sm:p-6 border border-gray-200 shadow-2xs space-y-3.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
+            <div class="event-card-header">
+              <div class="event-card-meta">
                 <span class="px-3 py-1 rounded-full bg-navy text-white text-xs font-extrabold">${escapeHtml(ev.time || '')}</span>
-                <span class="px-2.5 py-1 rounded-full bg-terracottaLight text-terracotta text-xs font-bold">${escapeHtml(ev.badge || '일정')}</span>
+                ${renderEventKind(ev)}
                 ${wishInEv > 0 ? `<span class="px-2.5 py-1 rounded-full bg-terracotta text-white text-xs font-extrabold">★ 찜 ${wishInEv}</span>` : ''}
               </div>
-              <button type="button" onclick="openDirectEditor();document.getElementById('trip-edit-body').querySelectorAll(':scope > div.bg-white')[currentDayIndex]?.querySelectorAll('div.bg-ivory')[${evIdx}]?.scrollIntoView()" class="text-sage font-bold p-2">수정</button><button type="button" onclick="toggleEventCollapse(${evIdx})" class="text-xs text-gray-400 hover:text-navy font-semibold shrink-0 cursor-pointer" id="ev-toggle-btn-${evIdx}">접기 ▲</button>
+              <div class="event-actions">
+                <button type="button" class="event-edit-button" onclick="openTimelineEventEditor(${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+' 수정하기')}">✎ 이 일정 수정</button>
+                <button type="button" class="event-collapse-button" onclick="toggleEventCollapse(${evIdx})" aria-expanded="true" aria-controls="ev-body-${evIdx}" id="ev-toggle-btn-${evIdx}">접기 ▲</button>
+              </div>
             </div>
 
             <div class="space-y-1">
@@ -3994,6 +4061,7 @@ const dining=diningInfo({...ev,places});
       if (!body || !btn) return;
       const hidden = body.classList.toggle('hidden');
       btn.textContent = hidden ? '펼치기 ▼' : '접기 ▲';
+      btn.setAttribute('aria-expanded',String(!hidden));
     }
 
     // (중복 선언되어 네이버 지도를 덮어쓰던 구버전 Leaflet 전용 renderDayRouteMap / focusMapStop / resetMapBounds 제거)
@@ -5744,8 +5812,8 @@ if(room.v===2)url=(await newInvite('trip',url.split('#live=')[1])).url;
     function openDirectEditor(id){const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(!r||tripEditBusy)return;tripEditId=r.id;tripEditBase=editProjection(r.data);tripEditDraft=editClone(tripEditBase);editModal('여행 수정하기');renderTripEditor();}
     function renderTripEditor(){const b=document.getElementById('trip-edit-body'),p=tripEditDraft;if(!b||!p)return;
       b.innerHTML=`<p class="text-sm text-sage">가족 메모, 준비물, 찜 목록, 예약 및 정산은 그대로 유지됩니다. 수정 전 일정은 Firebase에 최근 3개까지 보관됩니다.</p><p class="text-sm text-gray-600">개인 여행도 수정 이력을 보관하려면 최초 저장 시 비공개 클라우드 공간을 만듭니다. 초대 링크를 보내기 전에는 가족에게 공개되지 않습니다. 인터넷 연결이 필요합니다.</p>${[['title','여행 제목'],['dateRange','여행 기간 (표시 문구)'],['travelers','여행 인원 (표시 문구)']].map(([k,l])=>`<label class="block text-sm font-bold">${l}<input class="${editInputClass}" value="${escapeHtml(p[k])}" oninput="tripEditDraft.${k}=this.value"></label>`).join('')}
-      ${p.timelineDays.map((d,i)=>`<div class="bg-white border rounded-2xl p-3 space-y-3"><div class="flex justify-between items-center"><b>${i+1}일차</b><div><button onclick="editMoveDay(${i},-1)" class="p-2">↑</button><button onclick="editMoveDay(${i},1)" class="p-2">↓</button><button onclick="editRemoveDay(${i})" class="p-2 text-terracotta">삭제</button></div></div><label class="block text-sm">날짜<input class="${editInputClass}" value="${escapeHtml(d.dateLabel||'')}" oninput="tripEditDraft.timelineDays[${i}].dateLabel=this.value"></label><label class="block text-sm">하루 일정 제목<input class="${editInputClass}" value="${escapeHtml(d.themeTitle||'')}" oninput="tripEditDraft.timelineDays[${i}].themeTitle=this.value"></label>
-      ${(d.events||[]).map((e,j)=>`<div class="rounded-xl bg-ivory p-3 space-y-2"><div class="flex justify-between"><b>일정 ${j+1}</b><div><button class="p-2" onclick="editMoveEvent(${i},${j},-1)">↑</button><button class="p-2" onclick="editMoveEvent(${i},${j},1)">↓</button><button class="p-2 text-terracotta" onclick="editRemoveEvent(${i},${j})">삭제</button></div></div>${[['time','시간'],['title','장소·일정'],['badge','종류']].map(([k,l])=>`<label class="block text-sm">${l}<input class="${editInputClass}" value="${escapeHtml(e[k]||'')}" oninput="tripEditDraft.timelineDays[${i}].events[${j}].${k}=this.value"></label>`).join('')}<label class="block text-sm">상세 설명<textarea class="${editInputClass}" rows="2" oninput="tripEditDraft.timelineDays[${i}].events[${j}].desc=this.value">${escapeHtml(e.desc||'')}</textarea></label><button class="text-sm text-terracotta underline" onclick="editClearRoute(${i},${j})">기존 이동 안내·추천 장소 지우기</button></div>`).join('')}
+      ${p.timelineDays.map((d,i)=>`<div data-edit-day="${i}" class="bg-white border rounded-2xl p-3 space-y-3"><div class="flex justify-between items-center"><b>${i+1}일차</b><div><button onclick="editMoveDay(${i},-1)" class="p-2">↑</button><button onclick="editMoveDay(${i},1)" class="p-2">↓</button><button onclick="editRemoveDay(${i})" class="p-2 text-terracotta">삭제</button></div></div><label class="block text-sm">날짜<input class="${editInputClass}" value="${escapeHtml(d.dateLabel||'')}" oninput="tripEditDraft.timelineDays[${i}].dateLabel=this.value"></label><label class="block text-sm">하루 일정 제목<input class="${editInputClass}" value="${escapeHtml(d.themeTitle||'')}" oninput="tripEditDraft.timelineDays[${i}].themeTitle=this.value"></label>
+      ${(d.events||[]).map((e,j)=>`<div data-edit-event="${j}" tabindex="-1" class="rounded-xl bg-ivory p-3 space-y-2"><div class="flex justify-between"><b>일정 ${j+1}</b><div><button class="p-2" onclick="editMoveEvent(${i},${j},-1)">↑</button><button class="p-2" onclick="editMoveEvent(${i},${j},1)">↓</button><button class="p-2 text-terracotta" onclick="editRemoveEvent(${i},${j})">삭제</button></div></div>${[['time','시간'],['title','장소·일정'],['badge','종류']].map(([k,l])=>`<label class="block text-sm">${l}<input class="${editInputClass}" value="${escapeHtml(e[k]||'')}" oninput="tripEditDraft.timelineDays[${i}].events[${j}].${k}=this.value"></label>`).join('')}<label class="block text-sm">상세 설명<textarea class="${editInputClass}" rows="2" oninput="tripEditDraft.timelineDays[${i}].events[${j}].desc=this.value">${escapeHtml(e.desc||'')}</textarea></label><button class="text-sm text-terracotta underline" onclick="editClearRoute(${i},${j})">기존 이동 안내·추천 장소 지우기</button></div>`).join('')}
       <button class="w-full py-3 rounded-xl bg-navy text-white" onclick="editAddEvent(${i})">+ 일정 추가</button><details><summary class="py-2 text-sm font-bold">지도 거점 수정 (선택)</summary><p class="text-xs text-gray-600">위도·경도를 직접 입력합니다. 일정 변경만으로 좌표가 자동 검색되지는 않습니다.</p>${(d.mapStops||[]).map((m,j)=>`<div class="border rounded-xl p-2 space-y-1"><input aria-label="거점 이름" class="${editInputClass}" value="${escapeHtml(m.name||'')}" oninput="tripEditDraft.timelineDays[${i}].mapStops[${j}].name=this.value"><div class="grid grid-cols-2 gap-2"><label>위도<input type="number" step="any" class="${editInputClass}" value="${m.lat??''}" oninput="tripEditDraft.timelineDays[${i}].mapStops[${j}].lat=this.value===''?null:Number(this.value)"></label><label>경도<input type="number" step="any" class="${editInputClass}" value="${m.lng??''}" oninput="tripEditDraft.timelineDays[${i}].mapStops[${j}].lng=this.value===''?null:Number(this.value)"></label></div><button class="p-2" onclick="editMoveStop(${i},${j},-1)">↑</button><button class="p-2" onclick="editMoveStop(${i},${j},1)">↓</button><button class="p-2 text-terracotta" onclick="tripEditDraft.timelineDays[${i}].mapStops.splice(${j},1);renderTripEditor()">삭제</button></div>`).join('')}<button class="p-2 text-sage" onclick="editAddStop(${i})">+ 지도 거점 추가</button></details></div>`).join('')}
       <button class="w-full py-3 border border-navy rounded-xl" onclick="tripEditDraft.timelineDays.push({dateLabel:'',themeTitle:'',events:[],mapStops:[]});renderTripEditor()">+ 여행 날짜 추가</button><p class="text-sm text-gray-600">일정 변경 후 지도·교통 정보와 예약 탭을 확인하세요. 예약 내역은 자동 변경하지 않습니다.</p><button id="trip-edit-save" class="w-full py-4 rounded-xl bg-terracotta text-white font-bold" onclick="saveTripEdit()">수정 내용 저장</button><div id="trip-edit-status" role="status" class="text-sm text-sage"></div>`;
     }
