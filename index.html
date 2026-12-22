@@ -173,7 +173,10 @@ body{overflow-x:clip}
 .toolbarLine{display:flex;align-items:center;gap:6px;min-width:0}
 .toolbarLine+.toolbarLine{margin-top:4px}
 .toolbarLabel{font-size:14px;font-weight:700;min-width:64px;text-align:center;color:rgb(var(--theme-sage))}
-.toolbarLine .pillStrip{display:flex;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#b8c1ca transparent;padding:0;gap:6px;overscroll-behavior-x:contain}
+.toolbarLine .pillStrip{display:flex;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding:0;gap:6px;overscroll-behavior-x:contain}
+.pillStrip::-webkit-scrollbar{display:none}
+.pillStrip{user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
+@media(pointer:fine){.pillStrip{cursor:grab}.pillStrip.is-dragging,.pillStrip.is-dragging button{cursor:grabbing}}
 .pillStrip button{flex:none;white-space:nowrap;min-height:44px}
 .tripToolbar .stripArrow{width:34px;height:44px;flex:none;font-size:23px;line-height:1;background:white;border:1px solid #dde2e8;border-radius:12px}
 .tripToolbar .stripArrow:disabled{opacity:.4}
@@ -279,6 +282,20 @@ body{overflow-x:clip}
  .event-actions .event-edit-button,.event-actions .event-collapse-button{padding:8px 10px}
  .event-card-meta{min-height:30px}
 }
+</style><style id="hub-controls-style">
+/* Hub actions share the existing centralized theme palette. */
+.hub-add-button{border:1px solid rgb(var(--theme-sage));color:rgb(var(--theme-sage));background:rgb(var(--theme-sageLight));padding:8px 13px;border-radius:14px;font-size:14px;font-weight:700;min-height:44px;cursor:pointer}
+.hub-add-button:hover{background:rgb(var(--theme-sage));color:white}
+.hub-section-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.hub-header-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;max-width:100%;margin-left:auto}
+.hub-collapse-button,.hub-delete-button{font-size:13px;padding:8px 11px;min-height:44px;border-radius:11px;cursor:pointer;white-space:nowrap}
+.hub-collapse-button{color:rgb(var(--theme-navy));background:var(--place-surface);border:1px solid var(--place-neutral-edge)}
+.hub-delete-button{background:var(--place-delete-bg);color:var(--place-delete-ink);border:1px solid var(--place-delete-edge)}
+.hub-recommend-button{width:100%;color:white;background:rgb(var(--theme-sage));padding:12px;border-radius:13px;font-size:15px;min-height:44px;cursor:pointer}
+.hub-recommend-button:hover{filter:brightness(.94)}
+.hub-add-form{text-align:left}
+.hub-add-form small{color:var(--place-delete-ink);display:block;min-height:16px;font-size:13px}
+@media(max-width:639px){.hub-header-actions{width:100%;justify-content:space-between}.hub-collapse-button,.hub-delete-button{padding-inline:9px}}
 </style></head>
 <body class="min-h-screen flex flex-col">
 
@@ -400,17 +417,11 @@ body{overflow-x:clip}
             여행지별 가볼만한 곳 모아보기
           </h2>
           <p class="text-xs text-gray-600 mt-1 leading-relaxed">
-직접 입력한 희망 장소와 숙소에서 이동 시간 20분 이내를 목표로 추천합니다.
+여행 설계 단계에서 등록한 숙소와 희망 방문 장소, 직접 추가한 거점을 기준으로 도보·대중교통·차량으로 약 20분 이내에 갈 수 있는 주변 장소를 추천합니다.
           </p>
         </div>
 
-        <div class="bg-white rounded-2xl px-4 py-2.5 border border-gray-200 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-gray-600">
-          <span class="font-bold text-navy">결제 수단 표시:</span>
-          <span>💵 현금 전용</span>
-          <span>💳 카드 전용</span>
-          <span>💵💳 현금·카드 모두 가능</span>
-          <span class="text-terracotta font-bold">· ⏱️ 도보·대중교통·차량 20분 이내 목표</span>
-        </div>
+
       </div>
 
 <p class="text-sm text-gray-600">카테고리는 여러 개 선택할 수 있어요. 전체를 누르면 선택이 해제됩니다.</p>
@@ -1131,6 +1142,7 @@ body{overflow-x:clip}
     let currentFoodHub = 'ALL';
     let selectedPlaceCategories = [];
     let collapsedCategoryBoxes = {};
+    let collapsedHubs = new Set();
     let leafletMap = null;
     let leafletLayerGroup = null;
     let naverMapInstance = null;
@@ -2939,7 +2951,7 @@ function placeProfile(data){
 }
 function placeRules(p){
  const domestic=p.mode==='domestic';
- return '실재와 지점이 확실한 곳만 known:true. 한글 통용명 name, 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 chain:true와 branch. 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용은 작성하지 않는다. 영업·인증 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
+ return '실재와 지점이 확실한 곳만 known:true. 한글 통용명 name, 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 chain:true와 branch. 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 영업·인증 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
 }
 function placeType(x,ev={}){
  const s=x.tag||x.type||ev.badge||'';
@@ -3100,7 +3112,7 @@ function foodKind(x){
  for(const [pattern,name] of [[/스시|초밥|회전초밥/,'초밥'],[/야끼?니|야키니|불고기|삼겹|구이|스테이크/,'고기'],[/우동|라멘|소바|국수|냉면/,'면 요리'],[/해물|해산물|생선/,'해산물'],[/돈카츠|돈가스|정식|가정식/,'정식'],[/피자|파스타/,'이탈리아 요리']])if(pattern.test(text))return name;
  return '기타';
 }
-// Only explicit wizard input can create a sightseeing hub. Keep meal locations separate.
+// Only explicit wizard input or manually registered hubs can create a sightseeing hub.
 function inputHubs(p,source=[]){
  const hubs=[];
  function add(value,stay){
@@ -3110,6 +3122,15 @@ function inputHubs(p,source=[]){
  }
  for(const h of p.hotels||[])add(h.name,true);
  if(!p.autoAiAll)for(const a of p.anchors||[])add(a.place,false);
+ // Add explicitly registered hubs before merging their saved recommendations.
+ for(const old of source||[]){
+  if(old?.manualHub!==true||!/^manual-[A-Za-z0-9_-]{12}$/.test(old.hubId))continue;
+  const name=placeText(old.hubName),key=diningName(name);
+  if(!key||hubs.some(h=>h.hubId===old.hubId))continue;
+  const same=hubs.find(h=>diningName(h.hubName)===key);
+  if(same){same.hubId=old.hubId;same.manualHub=true}
+  else hubs.push({hubId:old.hubId,hubName:name,basePoint:name,kind:'manual',manualHub:true,icon:'📍',categories:normalizeHubCategories({})});
+ }
  for(const old of source||[]){
   const h=hubs.find(x=>diningName(x.basePoint)===diningName(old.basePoint))||hubs.find(x=>diningName(x.hubName)===diningName(old.hubName));
   if(!h)continue;
@@ -3177,7 +3198,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
 async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
  if(mode==='food'||mode==='gap')return recommendDining(data,p,key,ui,mode);
  const hubs=data.hubPlacesData=inputHubs(p,data.hubPlacesData);
- if(!hubs.length&&mode==='place')throw Error('희망 장소 또는 숙소를 먼저 입력하고 저장해 주세요.');
+ if(!hubs.length&&mode==='place')throw Error('여행지별 가볼만한 곳에서 거점을 추가하거나 희망 장소 또는 숙소를 먼저 저장해 주세요.');
  const jobs=[];
  for(const h of hubs){
   if(onlyHub&&h.hubId!==onlyHub.hubId)continue;
@@ -3189,7 +3210,7 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
  let added=0,error;
  for(let i=0;i<jobs.length;i+=2){
   const batch=jobs.slice(i,i+2);
-  ui.show('희망 장소와 숙소 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(i/2+1)+' / '+Math.ceil(jobs.length/2)+')');
+  ui.show('선택한 거점 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(i/2+1)+' / '+Math.ceil(jobs.length/2)+')');
   const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 목표 수. food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
   try{
    const rows=await requestRecommendations(key,ui,'hubs',prompt,batch.map(j=>j.request));
@@ -3467,7 +3488,8 @@ if(!manual){
  if(prior&&mealSlots(prior,placeProfile(prior)).some(x=>x.info.food)&&!meals.some(x=>x.info.food))
   throw Error('조정된 일정에 식당 추천이 없어 기존 가이드북을 유지했어요.');
  if(missing.length)poolWarning=missing.length+'개 식사·간식 일정에 추천이 없어요. 일정에서 더 찾을 수 있어요. ';
- guideJson.hubPlacesData=inputHubs(payload,prior?.hubPlacesData);
+ const hubSource=prior?.hubPlacesData||(edit?visibleHubs(edit.record.data).filter(h=>h.manualHub).map(h=>({...h,categories:normalizeHubCategories({})})):[]);
+ guideJson.hubPlacesData=inputHubs(payload,hubSource);
  const outcome=dining.error?dining:await recommendPools(guideJson,payload,apiKey,statusUI,'build');
  if(edit&&outcome.error)throw outcome.error;
  if(outcome.error)poolWarning+='일부 추천을 마치지 못했어요. '+wizardError(outcome.error);
@@ -3577,12 +3599,13 @@ statusUI.close();        document.getElementById('wizard-modal').inert=false;wor
       }
     }
 
-async function loadMoreCategoryPlaces(hubIdx,catKey){
+async function loadMoreCategoryPlaces(hubIdx,catKey=null){
  if(working)return;
  const key=availableKey(),rec=getCurrentTripRecord();
+ if(!rec)return;
  if(!key)return openApiModal();
  const data=editClone(rec.data),h=visibleHubs(data)[hubIdx],quota=trialActive()?trialQuota():null;
- if(!h||!Object.hasOwn(placeLimits,catKey))return;
+ if(!h||(catKey!==null&&!Object.hasOwn(placeLimits,catKey)))return;
  if(quota&&quota.count>=10)return showToast('이번 체험 횟수를 모두 사용했어요.',true);
  const ui=wizardProgress();working=true;
  try{
@@ -3603,7 +3626,8 @@ function poolLink(e,info){
 }
 function viewPool(idx,dining){
  const h=visibleHubs(currentTripData)[idx];
- currentFoodHub=h.hubId;selectedPlaceCategories=dining?['food','cafe']:[];
+ if(!h)return;
+ currentFoodHub=h.hubId;collapsedHubs.delete(h.hubId);selectedPlaceCategories=dining?['food','cafe']:[];
  for(const k of selectedPlaceCategories)collapsedCategoryBoxes[h.hubId+'_'+k]=false;
  switchGuideTab('food');
  scrollGuidePanelStart(true);
@@ -3716,7 +3740,36 @@ function setupTripToolbars(){
   row.addEventListener('scroll',update,{passive:true});
   new ResizeObserver(update).observe(row);
   new MutationObserver(update).observe(row,{childList:true});
+  let drag=null,suppressClick=false;
+  row.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='mouse'||e.button!==0)return;
+   suppressClick=false;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:row.scrollLeft,active:false};
+  });
+  row.addEventListener('pointermove',e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   if(!e.buttons){drag=null;row.classList.remove('is-dragging');return}
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(!drag.active){
+    if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy))return;
+    drag.active=true;suppressClick=true;row.classList.add('is-dragging');
+    try{row.setPointerCapture(e.pointerId)}catch{}
+   }
+   e.preventDefault();row.scrollLeft=drag.left-dx;
+  });
+  const endDrag=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   if(drag.active){suppressClick=true;setTimeout(()=>{suppressClick=false},250)}
+   drag=null;row.classList.remove('is-dragging');
+   if(row.hasPointerCapture(e.pointerId))row.releasePointerCapture(e.pointerId);
+  };
+  row.addEventListener('pointerup',endDrag);
+  row.addEventListener('pointercancel',endDrag);
+  row.addEventListener('lostpointercapture',endDrag);
+  row.addEventListener('pointerleave',e=>{if(drag&&!drag.active)drag=null});
   row.addEventListener('click',e=>{
+   if(suppressClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;return}
+   if(e.target.closest('[data-hub-add]'))return;
    const index=[...row.children].indexOf(e.target.closest('button'));
    if(index<0)return;
    const offset=row.scrollLeft;
@@ -3751,6 +3804,7 @@ clearLatest();
       currentFoodHub = 'ALL';
       selectedPlaceCategories = [];
       collapsedCategoryBoxes = {};
+      collapsedHubs = new Set();
       selectedMemoTagIds = [];
       memoFilterTagId = 'ALL';
       editingMemoId = null;
@@ -3826,12 +3880,6 @@ clearLatest();
       if(previous!==tabName)scrollGuidePanelStart();
     }
 
-    function getPaymentIcons(pay) {
-      if (pay === 'cash') return '💵';
-      if (pay === 'card') return '💳';
-      return pay==='both'?'💵💳':'';
-    }
-
     function isSpotWishlisted(spotKey) {
       const rec = getCurrentTripRecord();
       return (rec?.wishlist || []).includes(spotKey);
@@ -3873,7 +3921,7 @@ function placeSearchIcons(item){
  return '<span class="place-search-icons">'+link('https://www.google.com/search?hl=ko&q='+encodeURIComponent(q),'구글 검색',GOOGLE_SEARCH_ICON)+link('https://www.youtube.com/results?hl=ko&search_query='+encodeURIComponent(q+' #shorts'),'유튜브 쇼츠 검색',YOUTUBE_SEARCH_ICON)+'</span>';
 }
 function placeTitleHtml(item){
- return '<div class="place-card-title"><span>'+escapeHtml(cardTitle(item))+'</span>'+placeSearchIcons(item)+(getPaymentIcons(item.payment)?'<span class="text-xs">'+getPaymentIcons(item.payment)+'</span>':'')+'</div>';
+ return '<div class="place-card-title"><span>'+escapeHtml(cardTitle(item))+'</span>'+placeSearchIcons(item)+'</div>';
 }
 function placeCategory(key){
  return PLACE_CATEGORIES.find(c=>c.key===key)||{key:'other',label:'추천 장소',shortLabel:'장소',icon:'📍'};
@@ -4109,6 +4157,97 @@ const dining=diningInfo({...ev,places});
       renderFoodHubTab();
     }
 
+// Additional hubs are part of the trip's existing hubPlacesData, not itinerary anchors.
+function selectFoodHub(id){
+ currentFoodHub=id;
+ if(id!=='ALL'&&id!=='WISHLIST')collapsedHubs.delete(id);
+ renderFoodHubTab();
+}
+function revealFoodHub(id){
+ const row=document.getElementById('food-hub-pills');
+ const b=[...row.children].find(el=>el.dataset.hubId===id);
+ if(!b)return;
+ const r=row.getBoundingClientRect(),c=b.getBoundingClientRect();
+ row.scrollLeft+=c.left<r.left?c.left-r.left:Math.max(0,c.right-r.right);
+}
+async function addManualHub(){
+ if(working)return;
+ const rec=getCurrentTripRecord();if(!rec)return;
+ const existing=visibleHubs(rec.data),ui=wizardProgress();
+ let recommendId=null;
+ working=true;
+ try{
+  const canRecommend=!!availableKey()&&(!trialActive()||trialQuota().count<10);
+  const choices=canRecommend?[['recommend','추가하고 주변 장소 추천받기'],['add','거점만 추가'],['cancel','취소']]:[['add','거점 추가'],['cancel','취소']];
+  const pending=ui.ask('거점 추가','숙소, 관광지, 역 등 주변을 둘러보고 싶은 장소를 등록하세요. 기존 여행 일정은 변경하지 않습니다.',choices);
+  const form=document.createElement('div');
+  form.className='spotPreview hub-add-form';
+  form.innerHTML='<label for="new-hub-name">거점 이름 또는 주소</label><input id="new-hub-name" maxlength="160" placeholder="예: 후쿠오카 오호리 공원"><small id="new-hub-warning" role="status"></small>';
+  document.querySelector('#updateProgress [role=status]').append(form);
+  const input=form.querySelector('input'),warning=form.querySelector('small');
+  const buttons=[...document.querySelectorAll('#updateProgress section button')].slice(0,-1);
+  const validate=()=>{
+   const name=placeText(input.value),key=diningName(name);
+   const duplicate=existing.some(h=>diningName(h.hubName)===key||diningName(h.basePoint)===key);
+   const valid=!!key&&/[\p{L}\p{N}]/u.test(name)&&! /^(ai추천|미정|없음|자동추천|미지정)$/i.test(key)&&!duplicate;
+   warning.textContent=duplicate?'이미 등록된 거점입니다.':input.value.trim()&&!valid?'실제 장소명이나 주소를 입력해 주세요.':'';
+   buttons.forEach(b=>b.disabled=!valid);
+   return valid?name:'';
+  };
+  input.addEventListener('input',validate);validate();input.focus();
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(validate())buttons[0].click()}});
+  const answer=await pending;
+  if(answer==='cancel')return;
+  const name=validate();if(!name)return;
+  const id='manual-'+liveRandom(9);
+  const data=editClone(rec.data);
+  data.hubPlacesData=visibleHubs(data);
+  data.hubPlacesData.push({hubId:id,hubName:name,basePoint:name,kind:'manual',manualHub:true,icon:'📍',categories:normalizeHubCategories({})});
+  ui.show('거점을 저장하고 있어요','기존 일정과 찜, 예약은 유지됩니다.');
+  await saveSpot(rec,{group:'hub'},null,data);
+  if(currentTripId===rec.id){
+   currentTripData=getCurrentTripRecord().data;
+   selectedPlaceCategories=[];
+   selectFoodHub(id);revealFoodHub(id);
+   scrollGuidePanelStart(true);
+   if(answer==='recommend')recommendId=id;
+  }
+  showToast('새 거점을 추가했어요.');
+ }catch(e){
+  await ui.ask('거점을 추가하지 못했어요',wizardError(e),[['ok','확인']],e.diagnostic);
+ }finally{working=false;ui.close()}
+ if(recommendId&&currentTripId===rec.id){
+  const i=visibleHubs(currentTripData).findIndex(h=>h.hubId===recommendId);
+  if(i>=0)await loadMoreCategoryPlaces(i,null);
+ }
+}
+async function removeManualHub(id){
+ if(working)return;
+ const rec=getCurrentTripRecord(),data=rec&&editClone(rec.data);
+ if(!data)return;
+ const h=visibleHubs(data).find(v=>v.hubId===id&&v.manualHub&&v.kind==='manual');
+ if(!h)return;
+ const ui=wizardProgress();working=true;
+ try{
+  if(await ui.ask('거점을 삭제할까요?',h.hubName+'의 주변 추천 목록만 삭제합니다. 일정과 찜, 예약은 유지됩니다.',[['cancel','취소'],['delete','거점 삭제']])!=='delete')return;
+  ui.show('거점을 삭제하고 있어요','잠시만 기다려 주세요.');
+  data.hubPlacesData=visibleHubs(data).filter(v=>v.hubId!==id);
+  await saveSpot(rec,{group:'hub'},null,data);
+  collapsedHubs.delete(id);
+  if(currentTripId===rec.id){currentTripData=getCurrentTripRecord().data;if(currentFoodHub===id)currentFoodHub='ALL';renderFoodHubTab();}
+  showToast('거점을 삭제했어요.');
+ }catch(e){await ui.ask('거점을 삭제하지 못했어요',wizardError(e),[['ok','확인']],e.diagnostic)}
+ finally{working=false;ui.close()}
+}
+function toggleHubCollapse(id,button){
+ const body=document.getElementById('hub-body-'+id);if(!body)return;
+ const closed=!collapsedHubs.has(id);
+ if(closed)collapsedHubs.add(id);else collapsedHubs.delete(id);
+ body.classList.toggle('hidden',closed);
+ button.setAttribute('aria-expanded',String(!closed));
+ button.textContent=closed?'펼치기 ▼':'접기 ▲';
+}
+
     function renderFoodHubTab() {
       const hubs = visibleHubs(currentTripData);
       if(!['ALL','WISHLIST'].includes(currentFoodHub)&&!hubs.some(h=>h.hubId===currentFoodHub))currentFoodHub='ALL';
@@ -4117,24 +4256,18 @@ const dining=diningInfo({...ev,places});
       const secEl = document.getElementById('food-hub-sections');
       const isDomestic = isCurrentTripDomestic();
 
-      if (!hubs.length) {
-        pillsEl.innerHTML = ''; catPillsEl.innerHTML = '';
-        secEl.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-gray-500 border border-gray-200">여행 수정에서 희망 장소나 숙소를 입력하고 저장하면 이곳에서 주변 장소를 추천받을 수 있어요.</div>';
-        return;
-      }
-
       const hubButtons = [
         { id: 'ALL', label: '전체 거점', icon: '🗺️' },
-        ...hubs.map(h => ({ id: h.hubId, label: h.hubName, icon: h.icon || '📍' })),
-        { id: 'WISHLIST', label: '★ 찜한 곳만', icon: '' }
+        { id: 'WISHLIST', label: '★ 찜한 곳만', icon: '' },
+        ...hubs.map(h => ({ id: h.hubId, label: h.hubName, icon: h.icon || '📍' }))
       ];
       pillsEl.innerHTML = hubButtons.map(b => `
-        <button type="button" onclick="currentFoodHub='${escapeHtml(b.id)}';renderFoodHubTab();" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold transition cursor-pointer ${
+        <button type="button" data-hub-id="${escapeHtml(b.id)}" aria-pressed="${currentFoodHub===b.id}" onclick="selectFoodHub(this.dataset.hubId)" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold transition cursor-pointer ${
           currentFoodHub === b.id ? 'bg-navy text-white shadow-2xs' : 'bg-white text-navy border border-gray-200 hover:border-navy'
         }">
           ${b.icon ? `${b.icon} ` : ''}${escapeHtml(b.label)}
         </button>
-      `).join('');
+      `).join('')+'<button type="button" class="hub-add-button" data-hub-add onclick="addManualHub()">＋ 거점 추가</button>';
 
       const isAllCat = selectedPlaceCategories.length === 0;
       catPillsEl.innerHTML = [
@@ -4156,6 +4289,7 @@ const dining=diningInfo({...ev,places});
       secEl.innerHTML = targetHubs.map(h => {
         const realHubIdx = hubs.findIndex(x => x.hubId === h.hubId);
         const catMap = normalizeHubCategories(h);
+        const hubCollapsed=collapsedHubs.has(h.hubId),emptyHub=!Object.values(catMap).some(items=>items.length);
 
         const summaryBadgesHtml = PLACE_CATEGORIES.map(c => {
           const cnt = (catMap[c.key] || []).length;
@@ -4180,7 +4314,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
                   <h4 class="font-serif text-sm sm:text-base font-extrabold">${catMeta.label}</h4>
                   <span class="px-2.5 py-0.5 rounded-full bg-white/90 text-navy text-[11px] font-extrabold shadow-2xs">${items.length}곳</span>
                 </div>
-                <button type="button" onclick="toggleCategoryBoxCollapse('${escapeHtml(boxKey)}')" class="px-2.5 py-1 rounded-xl bg-white/70 hover:bg-white text-navy text-xs font-bold transition cursor-pointer">
+                <button type="button" onclick="toggleCategoryBoxCollapse('${escapeHtml(boxKey)}')" aria-expanded="${!isCollapsed}" class="px-2.5 py-1 rounded-xl bg-white/70 hover:bg-white text-navy text-xs font-bold transition cursor-pointer">
                   ${isCollapsed ? '펼치기 ▼' : '접기 ▲'}
                 </button>
               </div>
@@ -4209,20 +4343,29 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
 
         return `
           <div class="space-y-4">
-            <div class="bg-navy text-white rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-              <div class="space-y-1">
+            <div class="bg-navy text-white rounded-3xl p-4 sm:p-5 hub-section-header shadow-sm">
+              <div class="space-y-1 min-w-0 break-words">
                 <div class="font-serif text-base sm:text-lg font-bold">${escapeHtml(h.icon || '📍')} ${escapeHtml(h.hubName || '')} 인근 가볼만한 곳</div>
                 <div class="text-xs text-amber-300 font-semibold">📌 기준점: ${escapeHtml(formatHubBasePoint(h.basePoint))}</div>
                 ${h.summary ? `<div class="text-xs text-white/75">${escapeHtml(h.summary)}</div>` : ''}
               </div>
-              <div class="flex flex-wrap gap-1.5">${summaryBadgesHtml}</div>
+              <div class="hub-header-actions">
+                <div class="flex flex-wrap gap-1.5">${summaryBadgesHtml}</div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${h.manualHub&&h.kind==='manual'?'<button class="hub-delete-button" type="button" data-hub-id="'+escapeHtml(h.hubId)+'" onclick="removeManualHub(this.dataset.hubId)">거점 삭제</button>':''}
+                  <button class="hub-collapse-button" type="button" data-hub-id="${escapeHtml(h.hubId)}" aria-expanded="${!hubCollapsed}" aria-controls="hub-body-${escapeHtml(h.hubId)}" onclick="toggleHubCollapse(this.dataset.hubId,this)">${hubCollapsed?'펼치기 ▼':'접기 ▲'}</button>
+                </div>
+              </div>
             </div>
-            <div class="space-y-4">${categoryBoxesHtml}</div>
+            <div id="hub-body-${escapeHtml(h.hubId)}" class="space-y-4 ${hubCollapsed?'hidden':''}">
+              ${emptyHub&&currentFoodHub!=='WISHLIST'?'<button type="button" class="hub-recommend-button" onclick="loadMoreCategoryPlaces('+realHubIdx+',null)">✨ 주변 장소 한 번에 추천받기</button>':''}
+              ${categoryBoxesHtml}
+            </div>
           </div>`;
       }).filter(Boolean).join('');
 
       if (!secEl.innerHTML.trim()) {
-        secEl.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-gray-500 border border-gray-200">조건에 해당하는 장소가 없습니다. 필터를 변경하거나 카드를 체크해 ★ 찜해 보세요!</div>';
+        secEl.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-gray-500 border border-gray-200">'+(!hubs.length?'오른쪽 거점 추가 버튼으로 주변 장소를 추천받을 기준점을 등록하세요.':'조건에 해당하는 장소가 없습니다. 필터를 변경하거나 카드를 체크해 ★ 찜해 보세요!')+'</div>';
       }
     }
 
