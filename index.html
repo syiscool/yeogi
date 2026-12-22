@@ -2881,7 +2881,7 @@ function placeProfile(data){
 }
 function placeRules(p){
  const domestic=p.mode==='domestic';
- return '실재하고 같은 지점으로 식별할 수 있는 곳만. 수량보다 정확성 우선. 상호를 만들거나 임의 음역하지 말 것. name과 commonKo는 한국어 통용명, areaKo는 한글 지역명, localName은 현지 공식 상호 그대로(영문·숫자 포함), localArea는 해당 지점의 현지 동네 또는 주소, 체인은 chain:true와 branch 필수. 업종·위치·한국어명이 일치하는 후보만 known:true. 확인 불가하면 생략. 영업시간·인증·결제 추측 금지. 방문 시간, 음식 제한, 알레르기, 연령, 유모차, 좌석과 이동 수단을 고려한다. 영유아는 카운터 전용·노키즈·흡연 전용 제외. 위험 요소는 flags 배열(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,steep,stairs,noParking,smallGroup,longWait), 확인 사항은 check. 적합한 후보 중 평점 우선, 동점은 리뷰 수와 동선 순. '+(domestic?'국내는 카카오맵 4점 이상 및 네이버 다수 후기 우선, rating과 reviewCount는 null.':'국외는 같은 지점의 Google 지도 수치를 아는 경우만 rating,reviewCount를 숫자로, 모르면 null. 추정 금지. [우선평점,리뷰수,완화평점,리뷰수] '+JSON.stringify(placeLimits))+' 여행 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
+ return '실재와 지점이 확실한 곳만 known:true. 한글 통용명 name, 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 chain:true와 branch. 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 영업·인증 추측 금지. '+(domestic?'국내 카카오맵 4점 이상·네이버 다수 후기 우선.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
 }
 function placeType(x,ev={}){
  const s=x.tag||x.type||ev.badge||'';
@@ -2895,9 +2895,9 @@ function placeType(x,ev={}){
  return mealPattern.test(s+' '+ev.title)?'food':'activity';
 }
 function placeScore(x){
- const m=String(x.rating??x.googleRating??'').trim().replace(/([0-5]),(\d)$/, '$1.$2').replace(/\s*\/\s*5$/, '').match(/^(?:(?:구글|카카오(?:맵)?|Google|⭐)\s*)?([0-5](?:\.\d+)?)\s*(?:\(([\d.,]+)(k?)\))?$/i);
+ const m=String(x.rating||x.googleRating||x.google_rating||x.googleMapsRating||'').trim().replace(/^(?:Google Maps|Google 지도|구글 지도|구글 평점|★)\s*[:：]?\s*/i,'').replace(/점$/,'').replace(/([0-5]),(\d)$/, '$1.$2').replace(/\s*\/\s*5$/, '').match(/^(?:(?:구글|카카오(?:맵)?|Google|⭐)\s*)?([0-5](?:\.\d+)?)\s*(?:\(([\d.,]+)(k?)\))?$/i);
  const score=m&&+m[1]<=5?+m[1]:0;
- const raw=x.reviewCount??x.userRatingCount;
+ const raw=x.reviewCount??x.userRatingCount??x.user_ratings_total??x.googleReviewCount;
  const count=typeof raw==='number'?raw:typeof raw==='string'&&/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw.trim())?Number(raw.replaceAll(',','')):raw==null&&m?.[2]?Number(m[2].replaceAll(',',''))*(m[3]?1000:1):0;
  return [score,Number.isSafeInteger(count)&&count>0?count:0];
 }
@@ -2947,7 +2947,7 @@ function diningInfo(ev){
  if(fixedMeal(ev))return {meal:false,cafe:false,food:0,coffee:0,names:new Set(),restaurants:0,cafes:0};
  const label=[ev.badge,ev.title].join(' ');
  const list=Array.isArray(ev.places)?ev.places:[];
- const meal=mealPattern.test(label)||/아침\s*(맛|식|메뉴|으로)|저녁\s*(맛|식|메뉴|으로)|🍴|🥢|조찬|만찬|아침 겸 점심|푸드코트|고깃집|함바그|야키니쿠|텐동|장어덮밥/.test(label)||/^(아침|저녁)$/.test((ev.badge||'').trim())||list.some(p=>mealPattern.test(p.tag));
+ const meal=/^(아침|저녁)$/.test((ev.title||'').trim())||mealPattern.test(label)||/아침\s*(맛|식|메뉴|으로)|저녁\s*(맛|식|메뉴|으로)|🍴|🥢|조찬|만찬|아침 겸 점심|푸드코트|고깃집|함바그|야키니쿠|텐동|장어덮밥/.test(label)||/^(아침|저녁)$/.test((ev.badge||'').trim())||list.some(p=>mealPattern.test(p.tag));
  const cafe=meal||cafePattern.test(label)||list.some(p=>cafePattern.test(p.tag));
  const names=new Set();let food=0,coffee=0;
  for(const p of list){
@@ -3014,11 +3014,12 @@ function restoreMeals(data,p,old){
   if(index>=0)e.places=editClone(prior.splice(index,1)[0].e.places||[]);
  }
 }
-const placeExample='{"name":"한국어 통용명","localName":"현지 상호","localArea":"현지 동네 또는 주소","areaKo":"한글 지역","known":true,"tag":"식당","cuisine":"요리 종류","desc":"","tip":"","distance":"","cost":"","rating":null,"reviewCount":null}';
-async function recommendDining(data,p,key,ui,mode){
+const placeExample='{"name":"한국어 통용명","localName":"현지 상호","localArea":"현지 동네 또는 주소","areaKo":"한글 지역","known":true,"tag":"식당","cuisine":"요리 종류","desc":"","tip":"","distance":"","cost":""}';
+async function recommendDining(data,p,key,ui,mode,target=null){
  const jobs=[];
  const retry=mode==='shortage';
  for(const {e,info,request} of mealSlots(data,p)){
+  if(target&&e!==target)continue;
   if(retry&&(info.meal?info.food>=2:info.coffee>0))continue;
   if(retry&&jobs.length===3)break;
   const food=info.meal?Math.max(info.restaurants,mode==='food'?2:0):0;
@@ -3029,7 +3030,7 @@ async function recommendDining(data,p,key,ui,mode){
  for(let i=0;i<jobs.length;i+=3){
   const batch=jobs.slice(i,i+3);
   ui.show(retry?'추천이 부족한 시간대를 한 번 더 확인하고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요',batch.map(j=>j.request.title).join(' · ')+' ('+(1+i/3)+' / '+Math.ceil(jobs.length/3)+')');
-  const prompt=placeRules(p)+(retry?' 해당 지역에서 지점명이 분명한 곳을 우선하고 필요하면 인근 역까지 범위를 넓힌다.':'')+' 각 id의 시간·실제 방문지·앞뒤 동선에서 가까운 식당과 카페를 직접 추천한다. food와 cafe는 각 목표 수, 0이면 빈 배열. 식당은 서로 다른 메뉴로 가능하면 4곳, 최소 2곳을 목표로 하되 불확실한 곳은 생략한다. 카페도 같은 장소 형식으로 작성. id를 그대로 사용. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
+  const prompt=placeRules(p)+(retry?' 해당 지역에서 지점명이 분명한 곳을 우선하고 필요하면 인근 역까지 범위를 넓힌다.':'')+' 각 id의 시간·동선에 가까운 식당(food)과 카페(cafe)를 요청 수만큼 같은 형식으로. 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
   try{
    const rows=await requestRecommendations(key,ui,'dining',prompt,batch.map(j=>j.request));
    for(const {e,request:q} of batch){
@@ -3085,7 +3086,7 @@ async function refreshLists(rec,food,p,key,ui){
  if(result.error)ui.partialWarning=wizardError(result.error);
  return result.added?data:null;
 }
-async function addDiningToTrip(){
+async function addDiningToTrip(dayIndex=null,eventIndex=null){
  if(working)return;
  const rec=getCurrentTripRecord(),key=availableKey();
  if(!rec)return;
@@ -3095,9 +3096,12 @@ async function addDiningToTrip(){
  const data=editClone(rec.data);
  const ui=wizardProgress();working=true;
  try{
-  if(await ui.ask('식당과 카페를 더 찾을까요?','전체 일정에서 부족한 곳만 추가합니다. 날짜, 동선, 기존 추천과 찜은 유지됩니다. '+(trial?'저장하면 체험 1회가 차감됩니다.':'추가 AI 요청이 발생할 수 있습니다.')+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 중인 가족에게도 반영됩니다.':''),[['ok','추천 장소 추가'],['no','취소']])!=='ok')return;
+  const day=data.timelineDays[dayIndex],target=day?.events?.[eventIndex];
+  if(dayIndex!==null&&(!target||!liveEqual(currentTripData?.timelineDays?.[dayIndex]?.events?.[eventIndex],target)))return showToast('일정이 바뀌었어요. 다시 열어 주세요.',true);
+  const scope=target?'Day '+(dayIndex+1)+' · '+(target.time||'')+' '+target.title+'에만 부족한 추천을 추가해요. ':'전체 일정에서 부족한 곳만 추가합니다. ';
+  if(await ui.ask(target?'이 일정에서만 더 찾을까요?':'전체 일정에서 더 찾을까요?',scope+'기존 추천과 찜은 유지됩니다. '+(trial?'저장하면 체험 1회가 차감됩니다.':'추가 AI 요청이 발생할 수 있습니다.')+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 중인 가족에게도 반영됩니다.':''),[['ok','추천 장소 추가'],['no','취소']])!=='ok')return;
   let result;
-  try{result=await recommendPools(data,placeProfile(data),key,ui,'gap')}
+  try{result=await recommendDining(data,placeProfile(data),key,ui,'gap',target)}
   catch(err){
    if(!err.guideStopped)await ui.ask('식당·카페를 더 찾지 못했어요',wizardError(err)+' 기존 일정과 추천은 그대로예요.',[['ok','확인']],err.diagnostic);
    return;
@@ -3726,7 +3730,7 @@ const href=map?.href||(isDomestic?urls.naverSearch:urls.search);
 const [score,n]=placeScore(x);
 const hasRating=!isDomestic&&score>=1;
 const label=(map?.brand||(isDomestic?'네이버':'구글'))+' 지도에서 평점 확인 ↗';
-const badge=hasRating?'<span style="display:block;font-weight:700;color:#1b2b42;font-size:15px">⭐ '+score.toFixed(1)+(n?' · 리뷰 '+n.toLocaleString('ko-KR')+'개':'')+'</span><span style="display:block;color:#685128;font-size:13px">'+(x.ratingSource==='manual'?'직접 입력 · 실시간 아님':'AI 참고 정보 · 실시간 아님')+'</span>':'';
+const badge=hasRating?'<span style="display:block;font-weight:700;color:#1b2b42;font-size:15px">⭐ '+score.toFixed(1)+(n?' · 리뷰 '+n.toLocaleString('ko-KR')+'개':'')+'</span><span style="display:block;color:#685128;font-size:13px">'+(x.ratingSource==='manual'?'직접 입력 · 실시간 아님':'Google 평점 · AI 참고값')+'</span>':'';
 if(!map&&!koreanSearch(x))return badge;
 return '<a style="display:block;flex:0 1 auto;text-align:right;font-size:13px;line-height:1.6;color:#805021;background:#fff5df;border-radius:10px;padding:5px 8px" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(href)+'">'+badge+(!hasRating&&!isDomestic&&n?'<span style="display:block">리뷰 '+n.toLocaleString('ko-KR')+'개 · AI 참고</span>':'')+label+'</a>';
 }
@@ -3754,7 +3758,7 @@ return '<a style="display:block;flex:0 1 auto;text-align:right;font-size:13px;li
 
 const gapCount=diningGaps(currentTripData).length;
 
-container.innerHTML='<p class="text-sm text-gray-600">평점은 실시간 정보가 아닙니다. 지도에서 확인한 숫자는 ‘검색 이름과 평점 수정’에서 입력할 수 있어요.</p>'+(gapCount?'<p class="text-sm text-sage font-bold p-2">일부 일정에 식당이나 카페를 충분히 추천하지 못했어요. 아래 버튼으로 더 찾아볼 수 있어요.</p><button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage font-bold" onclick="addDiningToTrip()">식당·카페 추가 추천받기 · '+gapCount+'개 일정</button>':'')+events.map((ev, evIdx) => {
+container.innerHTML='<p class="text-sm text-gray-600">평점은 실시간 정보가 아닙니다. 지도에서 확인한 숫자는 ‘검색 이름과 평점 수정’에서 입력할 수 있어요.</p>'+(gapCount?'<p class="text-sm text-sage font-bold p-2">일부 일정에 식당이나 카페를 충분히 추천하지 못했어요. 아래 버튼으로 더 찾아볼 수 있어요.</p><button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage font-bold" onclick="addDiningToTrip()">전체 일정에서 부족한 곳 채우기 · '+gapCount+'개 일정</button>':'')+events.map((ev, evIdx) => {
  const places=rankPlaces(ev.places,placeProfile(currentTripData),null,ev);
 const dining=diningInfo({...ev,places});
         const wishInEv = places.filter(p => isSpotWishlisted((p.name || '').trim())).length;
@@ -3871,7 +3875,7 @@ ${spotAction(pl,ev.places,'day',currentDayIndex,evIdx)}
               ${tipsHtml}
               ${placesHtml}
               ${poolLink(ev,dining)}
-              ${dining.restaurants||dining.cafes?'<button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage" onclick="addDiningToTrip()">부족한 식당·카페 더 찾기</button>':''}
+              ${dining.restaurants||dining.cafes?'<button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button>':''}
             </div>
           </article>`;
       }).join('');
