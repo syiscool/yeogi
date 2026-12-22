@@ -408,11 +408,14 @@
     .dom-ticket-leg .entry { background: white; }
     .dom-ticket-leg .airpair { min-width: 0; width: 100%; }
     .dom-ticket-shot { border: 1px solid var(--place-neutral-edge); border-radius: 10px; padding: 9px; min-height: 44px; background: white; color: rgb(var(--theme-navy)); font-size: 13px; font-weight: 700; }
-    .airpair { width: 100%; display: grid; gap: 3px; }
+    .flight-seg-row { display: grid; gap: 8px; }
+    .flight-seg-row + .flight-seg-row { padding-top: 10px; border-top: 1px dashed var(--place-neutral-edge); }
+    .flight-seg-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 700; color: var(--place-muted); }
+    .flight-seg-del { font-size: 12px; font-weight: 700; color: var(--place-delete-ink); background: var(--place-delete-bg); border: 1px solid var(--place-delete-edge); border-radius: 8px; padding: 3px 8px; min-height: 30px !important; cursor: pointer; }
+    .flight-seg-label { display: grid; gap: 4px; width: 100%; font-size: 13px; font-weight: 600; color: var(--place-muted); }
+    .airpair { width: 100%; display: grid; gap: 4px; }
     .airpair input { display: block; width: 100%; border: 1px solid #ddd; border-radius: 12px; background-color: white; }
-    .airOr { display: flex; align-items: center; gap: 12px; margin: 9px 0; font-size: 14px; font-weight: 700; color: #52627a; }
-    .airOr:before, .airOr:after { content: ""; flex: 1; border-top: 1px solid #dce1e9; }
-    .airLaunch { border: 1px solid #b8cfc6; border-radius: 12px; background: #eef6f2; color: #285645; padding: 9px 4px; font-size: 15px; white-space: pre-line; }
+    .airLaunch { border: 1px solid #b8cfc6; border-radius: 12px; background: #eef6f2; color: #285645; padding: 9px 6px; font-size: 15px; white-space: pre-line; }
     .airClear { font-size: 14px; color: #566276; }
     .rentalpair, .trainpair { display: grid; gap: 5px; }
     .rentalpair [hidden], .trainpair [hidden] { display: none !important; }
@@ -465,9 +468,16 @@
     #dates output { display: block; text-align: center; background: rgb(var(--theme-ivory)); border-radius: 12px; padding: 10px; font-weight: 600; }
     #dates small { display: block; font-size: 14px; color: #456356; margin-top: 4px; }
     #dates #airTimes:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    #airTimes label { min-width: 0; font-size: 14px; }
-    #airTimes input { display: block; width: 100%; border: 1px solid #bcc7cf; padding: 5px; border-radius: 10px; }
-    #airTimes p { grid-column: 1 / -1; font-size: 14px; color: #45566a; }
+    #airTimes .air-day-wrap { grid-column: 1 / -1; display: grid; gap: 5px; }
+    #airTimes .air-day-label { font-size: 13px; font-weight: 700; color: var(--place-muted); text-align: left; }
+    #airTimes .air-day-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    #airTimes .air-day-chips button { flex: 1 1 0; min-height: 38px; padding: 6px 8px; font-size: 13px; font-weight: 700; border-radius: 10px; border: 1px solid var(--place-neutral-edge); background: rgb(var(--theme-ivory)); color: rgb(var(--theme-navy)); white-space: nowrap; }
+    #airTimes .air-day-chips button[aria-pressed="true"] { background: rgb(var(--theme-sage)); border-color: rgb(var(--theme-sage)); color: white; }
+    #airTimes .air-day-chips button[hidden] { display: none !important; }
+    #airTimes label { min-width: 0; font-size: 14px; display: grid; gap: 4px; text-align: left; }
+    #airTimes .rent-time-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    #airTimes select { width: 100%; border: 1px solid var(--place-neutral-edge); min-width: 0; background: rgb(var(--theme-ivory)); }
+    #airTimes p { grid-column: 1 / -1; font-size: 13px; color: var(--place-muted); margin: 0; }
     #dates.airMode section { gap: 7px; }
     #dates.airMode .week button { min-height: 36px; }
     #dates #rentTimes:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -968,7 +978,7 @@
               <button type="button" id="wiz-flight-shot-btn" onclick="triggerScreenshotExtract('wiz-flight')" class="shrink-0 px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
 📷 항공권 예약 현황 스크린샷으로 자동입력              </button>
             </div>
-<p>편명과 여행 날짜를 입력하거나 달력에서 출발·도착 일시를 선택하세요. 편명만으로는 실제 운항 시각을 확정할 수 없으니 예약 정보에서 확인해 주세요.</p>            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<p>가는 편·오는 편의 출발·도착 일시를 선택해 주세요. 편명은 메모용 선택 사항입니다.</p>            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="bg-white p-3.5 rounded-2xl border border-gray-200 space-y-2.5">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold text-terracotta">🛫 가는 편</span>                  <button type="button" onclick="addFlightSegment('out')" class="px-2.5 py-1 rounded-lg bg-terracottaLight hover:bg-terracotta/20 text-terracotta text-[11px] font-bold transition cursor-pointer">+ 경유 추가</button>
@@ -2090,7 +2100,14 @@ function collectWizardPayload(){
  for(const dir of ['out','in']){
  const date=dir==='out'?p.startDate:p.endDate;
  p[dir]=p.air?[...W('flight-'+dir+'-list').children].map(row=>({text:row.querySelector('.flight-seg-input').value.trim(),times:[...row.querySelectorAll('[type=time]')].map(x=>x.value),dates:[...row.querySelectorAll('.range-date')].map(x=>x.value)})):[];
- p[dir==='out'?'flightsOut':'flightsIn']=p[dir].filter(x=>x.text||x.times.some(Boolean)||x.dates.some(Boolean)).map(x=>[x.times.every(Boolean)?x.text.replace(/\b\d{1,2}:\d{2}\b/g,'').trim():x.text,'출발 '+(x.dates[0]||date)+' '+x.times[0],'도착 '+(x.dates[1]||x.dates[0]||date)+' '+x.times[1]].join(' '));
+ p[dir==='out'?'flightsOut':'flightsIn']=p[dir].filter(x=>x.text||x.times.some(Boolean)||x.dates.some(Boolean)).map(x=>{
+  const hasSchedule=x.dates.some(Boolean)||x.times.some(Boolean);
+  const label=x.times.every(Boolean)?x.text.replace(/\b\d{1,2}:\d{2}\b/g,'').trim():x.text;
+  if(!hasSchedule)return label;
+  const dep=(x.dates[0]||x.times[0])?'출발 '+[x.dates[0]||date,x.times[0]||'(시각 미정)'].filter(Boolean).join(' '):'';
+  const arr=(x.dates[1]||x.times[1])?'도착 '+[x.dates[1]||x.dates[0]||date,x.times[1]||'(시각 미정)'].filter(Boolean).join(' '):'';
+  return [label,dep,arr].filter(Boolean).join(' · ');
+ });
  }
  if(p.mode!=='domestic')p.domTransportNote='';p.area='';
  p.domesticTickets=p.mode==='domestic'?readDomesticTickets(p.transports):{};
@@ -2249,10 +2266,9 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
       return Array.from(document.querySelectorAll(`#${containerId} .wiz-chip[data-selected="true"]`)).map(b => b.dataset.value);
     }
 
-// The same date/time picker is used for international flights and domestic tickets.
-function transportDatePairHtml(showOr=true){
+function transportDatePairHtml(){
  return `<div class="airpair"><div hidden><input class="range-date" type="date"><input class="range-date" type="date"><input type="time"><input type="time"></div>
-${showOr?'<div class="airOr">또는</div>':''}<button type="button" class="airLaunch" aria-haspopup="dialog">📅 출발·도착 일시 선택</button>
+<button type="button" class="airLaunch" aria-haspopup="dialog">📅 출발·도착 일시 선택</button>
 <button type="button" hidden class="airClear" onclick="this.parentElement.querySelectorAll('input').forEach(x=>x.value='');paintAir(this.parentElement)">일시 지우기</button></div>`;
 }
 const DOM_TICKET_TYPES={train:{chip:'KTX·SRT',title:'KTX·SRT 열차 이동 정보',icon:'🚄',booking:'transport'}};
@@ -2411,10 +2427,12 @@ function domesticTicketInvalid(p){
       const list = document.getElementById(dir === 'out' ? 'wiz-flight-out-list' : 'wiz-flight-in-list');
       const idx = list.children.length + 1;
       const row = document.createElement('div');
-      row.className = 'flex flex-wrap items-center gap-1.5';
+      row.className = 'flight-seg-row';
       row.innerHTML = `
-<label style="width:100%;font-size:14px">${idx===1?'편명':'경유 구간 편명'}<input type="text" class="flight-seg-input entry" value="${escapeHtml(value)}" placeholder="${dir==='out'?'예: 대한항공 KE0467':'예: 대한항공 KE0468'}" /></label>        ${idx > 1 ? '<button type="button" onclick="this.parentElement.remove()" class="text-gray-400 hover:text-red-500 text-xs font-bold px-1 cursor-pointer">✕</button>' : ''}
-${transportDatePairHtml()}      `;
+        ${idx > 1 ? `<div class="flight-seg-head"><span>경유 구간 ${idx}</span><button type="button" class="flight-seg-del" onclick="this.closest('.flight-seg-row').remove()">삭제 ✕</button></div>` : ''}
+        ${transportDatePairHtml()}
+        <label class="flight-seg-label"><span>${idx === 1 ? '편명' : '경유 구간 편명'} <span class="font-normal text-gray-400">(선택)</span></span><input type="text" class="flight-seg-input entry" value="${escapeHtml(value)}" placeholder="${dir === 'out' ? '예: 대한항공 KE0467' : '예: 대한항공 KE0468'}" /></label>
+      `;
       list.appendChild(row);
     }
 
@@ -7060,7 +7078,7 @@ if(!trialSession)await restoreTrial();
 <output aria-live="polite" id="dateInfo"></output>
 <nav><button id="prevDate" aria-label="이전 달">‹</button><select id="yrDate" aria-label="연도"></select><select id="moDate" aria-label="월"></select><button id="nextDate" aria-label="다음 달">›</button></nav>
 <div class="week" id="dateGrid"></div>
-<div id="airTimes" hidden><label>출발 시간<input type="time" id="airFrom"></label><label>도착 시간<input type="time" id="airTo"></label><p>각 공항의 현지 시각으로 입력하세요. 당일 도착은 같은 날짜를 두 번 누르세요.</p></div><div id="rentTimes" hidden><label>인수 시간<div class="rent-time-selects"><select id="rentHourFrom" aria-label="인수 시"></select><select id="rentMinFrom" aria-label="인수 분"></select></div></label><label>반납 시간<div class="rent-time-selects"><select id="rentHourTo" aria-label="반납 시"></select><select id="rentMinTo" aria-label="반납 분"></select></div></label><p>현지 24시간제. 날짜를 순서대로 고른 다음 시간을 선택하세요.</p></div><div id="trainTimes" hidden><label>출발 시각<div class="rent-time-selects"><select id="trainHour" aria-label="출발 시"></select><select id="trainMin" aria-label="출발 분"></select></div></label><p>24시간제. 달력에서 출발 날짜를 고른 다음 출발 시각을 선택하세요.</p></div><footer><button id="resetDates">다시 선택</button><button id="applyDates">적용</button></footer>
+<div id="airTimes" hidden><div class="air-day-wrap"><span class="air-day-label">도착 날짜</span><div id="airDayOffsetGroup" class="air-day-chips" role="group" aria-label="도착 날짜"><button type="button" data-offset="0" aria-pressed="true">당일 도착</button><button type="button" data-offset="1" aria-pressed="false">다음날 도착 (+1일)</button><button type="button" data-offset="-1" aria-pressed="false">전날 도착 (-1일)</button></div></div><label>출발 시각<div class="rent-time-selects"><select id="airHourFrom" aria-label="출발 시"></select><select id="airMinFrom" aria-label="출발 분"></select></div></label><label>도착 시각<div class="rent-time-selects"><select id="airHourTo" aria-label="도착 시"></select><select id="airMinTo" aria-label="도착 분"></select></div></label><p id="airTimeHint">각 공항의 현지 시각(24시간제)으로 선택하세요.</p></div><div id="rentTimes" hidden><label>인수 시간<div class="rent-time-selects"><select id="rentHourFrom" aria-label="인수 시"></select><select id="rentMinFrom" aria-label="인수 분"></select></div></label><label>반납 시간<div class="rent-time-selects"><select id="rentHourTo" aria-label="반납 시"></select><select id="rentMinTo" aria-label="반납 분"></select></div></label><p>현지 24시간제. 날짜를 순서대로 고른 다음 시간을 선택하세요.</p></div><div id="trainTimes" hidden><label>출발 시각<div class="rent-time-selects"><select id="trainHour" aria-label="출발 시"></select><select id="trainMin" aria-label="출발 분"></select></div></label><p>24시간제. 달력에서 출발 날짜를 고른 다음 출발 시각을 선택하세요.</p></div><footer><button id="resetDates">다시 선택</button><button id="applyDates">적용</button></footer>
 </section></dialog>
 
 <dialog id="shot-picker-dialog" aria-labelledby="shot-picker-title">
@@ -7085,10 +7103,25 @@ if(!trialSession)await restoreTrial();
 </dialog>
 
 <script>
+function shiftIsoDate(iso,delta){
+ if(!iso)return '';
+ const d=new Date(iso+'T12:00:00Z');
+ if(Number.isNaN(+d))return '';
+ d.setUTCDate(d.getUTCDate()+delta);
+ return d.toISOString().slice(0,10);
+}
 function paintAir(box){
+ if(!box)return;
  const [a,b,x,y]=[...box.querySelectorAll('input')].map(e=>e.value);
- const filled=a||b||x||y;
- box.querySelector('.airLaunch').textContent=filled?'출발  '+(a||'')+' '+x+'\n도착  '+(b||'')+' '+y:'📅 출발·도착 일시 선택';
+ const filled=!!(a||b||x||y);
+ const dep=[a||'날짜 미정',x||''].filter(Boolean).join(' ');
+ let arr=[b||a||'날짜 미정',y||''].filter(Boolean).join(' ');
+ if(a&&b&&b!==a){
+  const diff=Math.round((Date.parse(b)-Date.parse(a))/86400000);
+  if(diff===1)arr+=' (+1일)';
+  else if(diff===-1)arr+=' (-1일)';
+ }
+ box.querySelector('.airLaunch').textContent=filled?'출발  '+dep+'\n도착  '+arr:'📅 출발·도착 일시 선택';
  box.querySelector('.airClear').hidden=!filled;
 }
 function paintRental(){
@@ -7106,7 +7139,8 @@ function paintTrain(box){
  updateTrainSummaryBadge();
 }
 function flightWithDates(i){
- const [a,b]=i.parentElement.parentElement.querySelectorAll('.range-date');
+ const host=i.closest('.flight-seg-row')||i.parentElement.parentElement;
+ const [a,b]=host.querySelectorAll('.range-date');
  return [i.value.trim(),a?.value&&b?.value?'출발일 '+a.value+' → 도착일 '+b.value:''].filter(Boolean).join(' · ');
 }
 (()=>{
@@ -7139,11 +7173,21 @@ function flightWithDates(i){
  });
 })();
 (()=>{
- const at=[document.getElementById('airFrom'),document.getElementById('airTo')];let air,rental,train;
+ let air,rental,train,airDayOffset=0;
  document.addEventListener('click',e=>{const b=e.target.closest('.airLaunch');if(b)open(b)});
  const el=id=>document.getElementById(id),dlg=el('dates'),grid=el('dateGrid'),yr=el('yrDate'),mo=el('moDate'),pad=n=>String(n).padStart(2,'0');
+ const at=['airHourFrom','airMinFrom','airHourTo','airMinTo'].map(el);
  const rt=['rentHourFrom','rentMinFrom','rentHourTo','rentMinTo'].map(el);
  const tt=['trainHour','trainMin'].map(el);
+ const airDayGroup=el('airDayOffsetGroup');
+ function setAirTimes(values=[]){
+  at.forEach((select,i)=>{
+   const v=values[i]||'',options=Array.from({length:i%2?60:24},(_,n)=>pad(n));
+   select.replaceChildren(new Option(i%2?'분':'시',''));
+   for(const n of options)select.add(new Option(n+(i%2?'분':'시'),n));
+   if(v&&options.includes(v))select.value=v;
+  });
+ }
  function setRentTimes(values=[]){
   rt.forEach((select,i)=>{
    const v=values[i]||'',options=i%2?['00','30']:Array.from({length:24},(_,n)=>pad(n));
@@ -7162,8 +7206,30 @@ function flightWithDates(i){
    if(v&&options.includes(v))select.value=v;
   });
  }
+ function syncAirDayChips(){
+  if(!airDayGroup)return;
+  const isDom=currentWizardMode==='domestic';
+  if(isDom&&airDayOffset===-1)airDayOffset=0;
+  airDayGroup.querySelectorAll('button').forEach(btn=>{
+   const off=Number(btn.dataset.offset);
+   btn.hidden=isDom&&off===-1;
+   btn.setAttribute('aria-pressed',String(off===airDayOffset));
+  });
+  const hint=el('airTimeHint');
+  if(hint)hint.textContent=isDom?'24시간제. 달력에서 출발 날짜 1개만 고르고 출발·도착 시각을 선택하세요.':'각 공항의 현지 시각(24시간제). 달력에서 이 비행기의 출발 날짜 1개만 고르세요.';
+ }
+ if(airDayGroup){
+  airDayGroup.addEventListener('click',e=>{
+   const btn=e.target.closest('button[data-offset]');if(!btn)return;
+   airDayOffset=Number(btn.dataset.offset)||0;
+   if(start)end=shiftIsoDate(start,airDayOffset);
+   syncAirDayChips();draw();
+  });
+ }
+ const airValue=i=>at[i*2].value&&at[i*2+1].value?at[i*2].value+':'+at[i*2+1].value:'';
  const rentValue=i=>rt[i*2].value&&rt[i*2+1].value?rt[i*2].value+':'+rt[i*2+1].value:'';
  const trainValue=()=>tt[0].value&&tt[1].value?tt[0].value+':'+tt[1].value:'';
+ at.forEach(t=>t.addEventListener('change',()=>draw()));
  rt.forEach(t=>t.addEventListener('change',()=>draw()));
  tt.forEach(t=>t.addEventListener('change',()=>draw()));
  let pair,labels,start,end,month,hotel,source;
@@ -7173,12 +7239,11 @@ function flightWithDates(i){
  source=input;const host=input.closest('.wiz-hotel-row,.airpair,.rentalpair,.trainpair');hotel=!!input.closest('.wiz-hotel-row');
  air=input.closest('.airpair');rental=input.closest('.rentalpair');train=input.closest('.trainpair');
  el('airTimes').hidden=!air;el('rentTimes').hidden=!rental;el('trainTimes').hidden=!train;dlg.classList.toggle('airMode',!!(air||rental||train));
- if(air)at.forEach((t,i)=>t.value=air.querySelectorAll('[type=time]')[i].value);
  pair=train?[train.querySelector('.train-date'),train.querySelector('.train-time')]:rental?[W('rental-pickup'),W('rental-return')]:host?[...host.querySelectorAll('.range-date')]:[el('wiz-start-date'),el('wiz-end-date')];
  labels=train?['출발일','출발일']:rental?['인수일','반납일']:hotel?['체크인','체크아웃']:host?['출발일','도착일']:['시작일','종료일'];
  const domesticLeg=input.closest('.dom-ticket-leg');
  const returnLeg=domesticLeg?.dataset.domDir==='in'||!!input.closest('#wiz-flight-in-list');
- el('dateTitle').textContent=train?(returnLeg?'오는 편 열차 출발 일시':'가는 편 열차 출발 일시'):rental?'렌터카 인수·반납 일시':hotel?'숙박 기간 선택':host?'항공 일정 선택':'여행 기간 선택';
+ el('dateTitle').textContent=train?(returnLeg?'오는 편 열차 출발 일시':'가는 편 열차 출발 일시'):rental?'렌터카 인수·반납 일시':hotel?'숙박 기간 선택':air?(returnLeg?'🛬 오는 편 비행기 일시':'🛫 가는 편 비행기 일시'):'여행 기간 선택';
  start=pair[0].value;end=pair[1].value;
  if(train){
   setTrainTimes(end?end.split(':'):[]);
@@ -7186,7 +7251,15 @@ function flightWithDates(i){
   end=start;
  }
  if(rental){setRentTimes([...(start.split('T')[1]||':').split(':'),...(end.split('T')[1]||':').split(':')]);start=start.split('T')[0];end=end.split('T')[0]}
- if(air&&!start){start=end=el(returnLeg?'wiz-end-date':'wiz-start-date').value}
+ if(air){
+  const savedTimes=[...air.querySelectorAll('[type=time]')].map(t=>t.value);
+  setAirTimes([...(savedTimes[0]?savedTimes[0].split(':'):['','']),...(savedTimes[1]?savedTimes[1].split(':'):['',''])]);
+  const diff=(start&&end)?Math.round((Date.parse(end)-Date.parse(start))/86400000):0;
+  airDayOffset=diff===1?1:(diff===-1&&currentWizardMode!=='domestic'?-1:0);
+  start=start||el(returnLeg?'wiz-end-date':'wiz-start-date').value||'';
+  end=start?shiftIsoDate(start,airDayOffset):'';
+  syncAirDayChips();
+ }
  const seed=input.value||start||end||el(returnLeg?'wiz-end-date':'wiz-start-date').value;
  const d=(seed||start)?new Date((seed||start)+'T12:00:00'):new Date();
  month=Math.max(24240,Math.min(25199,d.getFullYear()*12+d.getMonth()));draw();dlg.showModal()
@@ -7197,23 +7270,30 @@ function flightWithDates(i){
  const n=(Date.parse(end)-Date.parse(start))/86400000;let ok=n>0||(!hotel&&n===0);
  if(rental)ok=ok&&!!rentValue(0)&&!!rentValue(1)&&(end+'T'+rentValue(1)>start+'T'+rentValue(0));
  if(train)ok=!!start&&!!trainValue();
+ const airDep=air?airValue(0):'',airArr=air?airValue(1):'';
+ const airDomOrderErr=!!(air&&currentWizardMode==='domestic'&&airDayOffset===0&&airDep&&airArr&&airArr<=airDep);
+ if(air)ok=!!start&&!!airDep&&!!airArr&&!airDomOrderErr;
  el('applyDates').disabled=!ok;
  el('dateInfo').innerHTML=(start||labels[0])+' ~ '+(end||labels[1])+'<small>'+(ok?(hotel?n+'박':n===0?'당일':n+'박 '+(n+1)+'일')+' · 새 날짜를 누르면 다시 시작합니다':(start?labels[1]:labels[0])+'을 선택해 주세요'+(hotel?' (1박 이상)':''))+'</small>';
  if(rental)el('dateInfo').innerHTML='인수 '+(start||'선택')+' '+rentValue(0)+' → 반납 '+(end||'선택')+' '+rentValue(1)+'<small>'+(ok?'선택한 날짜와 시간을 적용하세요':!start?'인수일을 선택하세요':!end?'반납일을 선택하세요':!rentValue(0)||!rentValue(1)?'인수·반납 시간을 선택하세요':'반납은 인수보다 늦어야 합니다.')+'</small>';
  if(train)el('dateInfo').innerHTML='출발 '+(start||'날짜 선택')+' '+(trainValue()||'시각 선택')+'<small>'+(ok?'선택한 출발 날짜와 시각을 적용하세요':!start?'달력에서 출발 날짜를 선택하세요':'출발 시·분을 선택하세요')+'</small>';
- if(air)el('dateInfo').innerHTML='출발 '+(start||'선택')+' → 도착 '+(end||'선택')+'<small>'+(ok?'날짜를 바꾸려면 출발일과 도착일을 차례로 선택하세요':start?'도착일을 선택하세요':'출발일을 선택하세요')+'</small>';
+ if(air){
+  const offTag=airDayOffset===1?' (+1일)':airDayOffset===-1?' (-1일)':'';
+  const msg=ok?'이 비행기 1편의 일정입니다 · 적용을 눌러 저장하세요':!start?'달력에서 이 비행기의 출발 날짜 1개만 선택하세요':airDomOrderErr?'도착 시각이 출발 시각보다 빨라요. 자정 이후 도착이면 다음날 도착(+1일)을 선택하세요.':!airDep?'출발 시각(시·분)을 선택하세요':'도착 시각(시·분)을 선택하세요';
+  el('dateInfo').innerHTML='출발 '+(start||'날짜 선택')+' '+(airDep||'--:--')+' → 도착 '+(end||'날짜 선택')+' '+(airArr||'--:--')+offTag+'<small>'+msg+'</small>';
+ }
  grid.innerHTML=[...'일월화수목금토'].map(x=>'<span>'+x+'</span>').join('')+'<i></i>'.repeat(new Date(y,m,1).getDay());
  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
  const v=y+'-'+pad(m+1)+'-'+pad(i),b=document.createElement('button');b.textContent=i;b.dataset.date=v;b.setAttribute('aria-label',v);
- b.className=v===start||v===end?'edge':v>start&&v<end?'between':'';
+ b.className=(air||train)?(v===start?'edge':''):(v===start||v===end?'edge':v>start&&v<end?'between':'');
  if(now.toDateString()===new Date(y,m,i).toDateString()){b.classList.add('today');b.setAttribute('aria-current','date')}
- b.onclick=()=>{if(train){start=v;end=v}else if(!start||end||v<start){start=v;end=''}else if(!hotel||v!==start)end=v;draw();grid.querySelector('[data-date="'+v+'"]').focus({preventScroll:true})};grid.append(b)
+ b.onclick=()=>{if(train){start=v;end=v}else if(air){start=v;end=shiftIsoDate(v,airDayOffset)}else if(!start||end||v<start){start=v;end=''}else if(!hotel||v!==start)end=v;draw();grid.querySelector('[data-date="'+v+'"]').focus({preventScroll:true})};grid.append(b)
  }}
  yr.onchange=mo.onchange=()=>{month=+yr.value*12+Number(mo.value)-1;draw()};
  el('prevDate').onclick=()=>{month--;draw()};el('nextDate').onclick=()=>{month++;draw()};
- el('resetDates').onclick=()=>{if(air)at.forEach(t=>t.value='');if(rental)setRentTimes();if(train)setTrainTimes();start=end='';draw()};
+ el('resetDates').onclick=()=>{if(air){airDayOffset=0;setAirTimes();syncAirDayChips()}if(rental)setRentTimes();if(train)setTrainTimes();start=end='';draw()};
  el('dateClose').onclick=()=>dlg.close();
- el('applyDates').onclick=()=>{if(train){pair[0].value=start;pair[1].value=trainValue();paintTrain(train);dlg.close();return}if(rental){pair[0].value=start+'T'+rentValue(0);pair[1].value=end+'T'+rentValue(1);paintRental();dlg.close();return}pair[0].value=start;pair[1].value=end;if(air){air.querySelectorAll('[type=time]').forEach((t,i)=>t.value=at[i].value);paintAir(air)}if(pair[0].id==='wiz-start-date'){pair[1].min=start;onTripDateChanged()}dlg.close()};
+ el('applyDates').onclick=()=>{if(train){pair[0].value=start;pair[1].value=trainValue();paintTrain(train);dlg.close();return}if(rental){pair[0].value=start+'T'+rentValue(0);pair[1].value=end+'T'+rentValue(1);paintRental();dlg.close();return}if(air){pair[0].value=start;pair[1].value=end;const times=[airValue(0),airValue(1)];air.querySelectorAll('[type=time]').forEach((t,i)=>t.value=times[i]);paintAir(air);dlg.close();return}pair[0].value=start;pair[1].value=end;if(pair[0].id==='wiz-start-date'){pair[1].min=start;onTripDateChanged()}dlg.close()};
  dlg.onclose=()=>source?.focus({preventScroll:true});
  document.addEventListener('click',e=>{if(e.target.matches('input.range-date'))open(e.target)});
  document.addEventListener('keydown',e=>{if(e.target.matches('input.range-date')&&['Enter',' '].includes(e.key)){e.preventDefault();open(e.target)}});
