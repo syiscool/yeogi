@@ -619,11 +619,8 @@
     .px-loader-wrap[hidden] { display: none !important; }
     .px-canvas-shell { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #E2E8F0; background: #0F172A; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
     .px-canvas { display: block; width: 100%; height: auto; aspect-ratio: 320 / 120; image-rendering: pixelated; image-rendering: crisp-edges; }
-    .px-chips-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
-    .px-scene-chip { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 9999px; background: rgba(15, 23, 42, .56); backdrop-filter: blur(6px); color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: -.01em; }
-    .px-sound-btn { pointer-events: auto; width: 30px; height: 30px; min-height: 30px !important; padding: 0; border-radius: 9999px; border: 1px solid rgba(255,255,255,.25); background: rgba(15, 23, 42, .56); backdrop-filter: blur(6px); color: #ffffff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .15s; }
-    .px-sound-btn:hover { background: rgba(15, 23, 42, .8); }
-    .px-sound-btn[aria-pressed="true"] { background: rgb(var(--theme-terracotta)); border-color: rgb(var(--theme-terracotta)); }
+    .px-chips-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+    .px-scene-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 9999px; background: rgba(15, 23, 42, .56); backdrop-filter: blur(6px); color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: -.01em; user-select: none; -webkit-user-select: none; }
     .px-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .px-step { text-align: center; padding: 5px 4px; border-radius: 9px; background: #F2F4F6; color: #8B95A1; font-size: 11.5px; font-weight: 700; transition: all .2s; white-space: nowrap; }
     .px-step.is-active { background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); }
@@ -696,10 +693,13 @@
     .memo-preset-btn .memo-emoji-glyph { font-size: 18px; }
     .memo-preset-btn .memo-dingbat-glyph { font-size: 19px; }
     .memo-custom-wrap { padding-top: 10px; border-top: 1px solid #E5E8EB; display: grid; gap: 8px; }
-    .memo-custom-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .memo-custom-head-actions { display: inline-flex; align-items: center; gap: 6px; }
-    .memo-custom-add-btn { padding: 6px 12px; min-height: 34px !important; border-radius: 10px; background: #FFFFFF; border: 1px solid #D6E7FF; color: rgb(var(--theme-terracotta)); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
+    .memo-custom-head { display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
+    .memo-custom-add-btn { padding: 5px 11px; min-height: 32px !important; border-radius: 10px; background: #FFFFFF; border: 1px solid #D6E7FF; color: rgb(var(--theme-terracotta)); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
     .memo-custom-add-btn:hover { background: rgb(var(--theme-terracottaLight)); border-color: rgb(var(--theme-terracotta)); }
+    .memo-custom-del-btn { padding: 5px 10px; min-height: 32px !important; border-radius: 10px; background: #FFFFFF; border: 1px solid #E5E8EB; color: #6B7684; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+    .memo-custom-del-btn:hover { background: #FFF5F5; border-color: #FECACA; color: #D92D20; }
+    .memo-custom-del-btn.is-active { background: #D92D20; border-color: #D92D20; color: #FFFFFF; }
+    .memo-custom-del-btn[hidden], .memo-preset-grid[hidden] { display: none !important; }
     .memo-custom-del-x { position: absolute; top: -5px; right: -5px; width: 17px; height: 17px; border-radius: 9999px; background: #D92D20; color: #FFFFFF; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #FFFFFF; }
     .memo-tag-preview { width: 44px; height: 44px; min-height: 44px !important; flex: none; border-radius: 12px; border: 1.5px solid #D6E7FF; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     .memo-tag-preview .memo-icon-svg { width: 20px; height: 20px; }
@@ -1010,19 +1010,15 @@
           </div>
 
           <div id="memo-add-tag-panel" class="hidden bg-ivory rounded-2xl p-4 border border-gray-200 space-y-3.5">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="text-xs font-bold text-navy">새 태그 만들기 <span class="font-normal text-gray-500">(아이콘만 골라도 등록 가능 · PC/iOS/안드로이드 공통)</span></div>
-            </div>
+            <div class="text-xs font-bold text-navy">새 태그 만들기</div>
             <div id="memo-emoji-presets" class="memo-preset-groups"></div>
             <div class="memo-custom-wrap">
               <div class="memo-custom-head">
-                <span class="memo-preset-glabel">✨ 내 이모티콘 (잘난체 여행 딩뱃 · 색상 지정)</span>
-                <div class="memo-custom-head-actions">
-                  <button type="button" id="memo-custom-del-toggle" hidden onclick="toggleCustomEmojiDeleteMode()" class="text-[11px] font-bold text-gray-500 hover:text-red-600 cursor-pointer" style="min-height:28px;padding:2px 6px;">삭제</button>
-                  <button type="button" onclick="openDingbatPicker()" class="memo-custom-add-btn">+ 이모티콘 추가</button>
-                </div>
+                <span class="memo-preset-glabel">✨ 내 이모티콘</span>
+                <button type="button" onclick="openDingbatPicker()" class="memo-custom-add-btn">+ 이모티콘 추가</button>
+                <button type="button" id="memo-custom-del-toggle" hidden onclick="toggleCustomEmojiDeleteMode()" class="memo-custom-del-btn">삭제</button>
               </div>
-              <div id="memo-custom-emoji-list" class="memo-preset-grid"></div>
+              <div id="memo-custom-emoji-list" class="memo-preset-grid" hidden></div>
             </div>
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1 border-t border-gray-200/80">
               <input id="memo-new-tag-emoji" type="hidden" value="" />
@@ -1698,8 +1694,8 @@
     const MEMO_ICON_GROUPS = [
       { label: '동행 · 가족', keys: ['dad', 'mom', 'baby', 'senior', 'family'] },
       { label: '식사 · 카페', keys: ['meal', 'cafe', 'snack', 'drink', 'local'] },
-      { label: '이동 · 숙소 · 관광', keys: ['flight', 'train', 'car', 'hotel', 'spot', 'camera', 'sea', 'mountain', 'ticket'] },
-      { label: '쇼핑 · 준비 · 체크', keys: ['shop', 'gift', 'pack', 'med', 'money', 'star', 'heart', 'idea', 'warn'] }
+      { label: '이동 · 숙소', keys: ['flight', 'train', 'car', 'hotel', 'spot', 'camera', 'sea', 'mountain', 'ticket'] },
+      { label: '쇼핑 · 체크', keys: ['shop', 'gift', 'pack', 'med', 'money', 'star', 'heart', 'idea', 'warn'] }
     ];
     const LEGACY_DEFAULT_TAG_ICONS = {
       tag_dad: 'icon:dad',
@@ -1710,13 +1706,12 @@
       tag_shop: 'icon:shop'
     };
     const DEFAULT_MEMO_TAGS = [
-      { id: 'tag_dad', emoji: 'icon:dad', label: '아빠' },
-      { id: 'tag_mom', emoji: 'icon:mom', label: '엄마' },
       { id: 'tag_meal', emoji: 'icon:meal', label: '식사' },
-      { id: 'tag_cafe', emoji: 'icon:cafe', label: '카페·간식' },
-      { id: 'tag_spot', emoji: 'icon:spot', label: '일정·예약' },
+      { id: 'tag_cafe', emoji: 'icon:cafe', label: '카페' },
+      { id: 'tag_bar', emoji: 'icon:drink', label: '바' },
+      { id: 'tag_snack', emoji: 'icon:snack', label: '간식' },
       { id: 'tag_shop', emoji: 'icon:shop', label: '쇼핑' },
-      { id: 'tag_pack', emoji: 'icon:pack', label: '준비물' }
+      { id: 'tag_gift', emoji: 'icon:gift', label: '기념품' }
     ];
     let selectedMemoTagIds = [];
     let memoFilterTagId = 'ALL';
@@ -5233,26 +5228,6 @@ async function wizardQuestion(title,message,choices){
       return {scene,sceneLabel,party,partyLabel,vehicle,chipText:[shortDest||sceneLabel,partyLabel].filter(Boolean).join(' · ')};
     }
 
-    function playPixelChime(stage){
-      try{
-        const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-        if(!window.__pxAudioCtx)window.__pxAudioCtx=new AC();
-        const ctx=window.__pxAudioCtx;
-        if(ctx.state==='suspended')ctx.resume();
-        const seq=stage>=4?[523.25,659.25,783.99,1046.5]:stage===3?[440,554.37,659.25]:stage===2?[392,493.88]:[329.63,392];
-        seq.forEach((freq,i)=>{
-          const osc=ctx.createOscillator(),gain=ctx.createGain();
-          osc.type='triangle';osc.frequency.value=freq;
-          const t=ctx.currentTime+i*0.075;
-          gain.gain.setValueAtTime(0.0001,t);
-          gain.gain.exponentialRampToValueAtTime(0.07,t+0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001,t+(stage>=4&&i===seq.length-1?0.34:0.13));
-          osc.connect(gain);gain.connect(ctx.destination);
-          osc.start(t);osc.stop(t+0.36);
-        });
-      }catch{}
-    }
-
     function createPixelTravelStage(canvas, profile){
       const ctx=canvas.getContext('2d');
       const W=320, H=120, P=2;
@@ -5521,7 +5496,7 @@ async function wizardQuestion(title,message,choices){
       const box=document.createElement('dialog');
       box.id='updateProgress';
       box.style.cssText='margin:auto;width:min(92vw,420px);max-height:90dvh;overflow:auto;border-radius:24px;padding:24px;color:rgb(var(--theme-navy));text-align:center';
-      box.innerHTML='<h2 id="updateTitle"></h2><div class="px-loader-wrap" hidden><div class="px-canvas-shell"><canvas class="px-canvas" width="320" height="120" aria-hidden="true"></canvas><div class="px-chips-top"><span class="px-scene-chip"></span><button type="button" class="px-sound-btn" aria-pressed="false" aria-label="8비트 효과음 켜기" title="8비트 효과음 켜기/끄기">🔇</button></div></div><div class="px-steps" aria-hidden="true"><span class="px-step" data-s="1">1 일정</span><span class="px-step" data-s="2">2 맛집</span><span class="px-step" data-s="3">3 거점</span><span class="px-step" data-s="4">4 완성</span></div><div class="px-bar-track"><div class="px-bar-fill"></div></div></div><p role="status" class="up-desc" style="margin:12px 0;overflow-wrap:anywhere"></p><div class="up-clock"></div><section class="up-actions" style="display:grid;gap:10px"></section>';
+      box.innerHTML='<h2 id="updateTitle"></h2><div class="px-loader-wrap" hidden><div class="px-canvas-shell"><canvas class="px-canvas" width="320" height="120" aria-hidden="true"></canvas><div class="px-chips-top"><span class="px-scene-chip"></span></div></div><div class="px-steps" aria-hidden="true"><span class="px-step" data-s="1">1 일정</span><span class="px-step" data-s="2">2 맛집</span><span class="px-step" data-s="3">3 거점</span><span class="px-step" data-s="4">4 완성</span></div><div class="px-bar-track"><div class="px-bar-fill"></div></div></div><p role="status" class="up-desc" style="margin:12px 0;overflow-wrap:anywhere"></p><div class="up-clock"></div><section class="up-actions" style="display:grid;gap:10px"></section>';
       box.setAttribute('aria-labelledby','updateTitle');
       document.body.append(box);box.showModal();
 
@@ -5529,7 +5504,6 @@ async function wizardQuestion(title,message,choices){
       const pxWrap=box.querySelector('.px-loader-wrap');
       const pxCanvas=box.querySelector('.px-canvas');
       const pxChip=box.querySelector('.px-scene-chip');
-      const pxSoundBtn=box.querySelector('.px-sound-btn');
       const pxSteps=[...box.querySelectorAll('.px-step')];
       const pxBarFill=box.querySelector('.px-bar-fill');
       const desc=box.querySelector('[role=status]');
@@ -5538,30 +5512,11 @@ async function wizardQuestion(title,message,choices){
 
       const profile=detectPixelProfile(pixelPlan);
       let stageCtrl=profile?createPixelTravelStage(pxCanvas,profile):null;
-      let curStage=0;
-      let soundOn=localStorage.getItem('yeogi.pxSound')==='1';
-
-      function syncSoundBtn(){
-        pxSoundBtn.setAttribute('aria-pressed',String(soundOn));
-        pxSoundBtn.textContent=soundOn?'🔊':'🔇';
-        pxSoundBtn.setAttribute('aria-label',soundOn?'8비트 효과음 끄기':'8비트 효과음 켜기');
-      }
-      if(profile){
-        pxChip.textContent=profile.chipText;
-        syncSoundBtn();
-        pxSoundBtn.onclick=()=>{
-          soundOn=!soundOn;
-          try{localStorage.setItem('yeogi.pxSound',soundOn?'1':'0')}catch{}
-          syncSoundBtn();
-          if(soundOn)playPixelChime(curStage||1);
-        };
-      }
+      if(profile)pxChip.textContent=profile.chipText;
 
       function setStage(n){
         if(!stageCtrl)return;
         const clamped=Math.max(1,Math.min(4,n));
-        const changed=clamped!==curStage;
-        curStage=clamped;
         stageCtrl.setStage(clamped);
         pxSteps.forEach((el,i)=>{
           const s=i+1;
@@ -5570,7 +5525,6 @@ async function wizardQuestion(title,message,choices){
         });
         const widths={1:'25%',2:'55%',3:'82%',4:'100%'};
         pxBarFill.style.width=widths[clamped]||'25%';
-        if(changed&&soundOn)playPixelChime(clamped);
       }
 
       const start=Date.now();
@@ -7880,12 +7834,15 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if (delToggle) {
         delToggle.hidden = !list.length;
         delToggle.textContent = isCustomEmojiDeleteMode ? '삭제 완료 ✓' : '삭제';
+        delToggle.classList.toggle('is-active', isCustomEmojiDeleteMode);
       }
       if (!list.length) {
         isCustomEmojiDeleteMode = false;
-        box.innerHTML = '<span class="text-xs text-gray-400">우측 [+ 이모티콘 추가]를 눌러 잘난체 여행 딩뱃을 원하는 색으로 추가해 보세요.</span>';
+        box.hidden = true;
+        box.innerHTML = '';
         return;
       }
+      box.hidden = false;
       box.innerHTML = list.map((em, idx) => {
         const db = parseDingbatValue(em);
         const titleText = db ? db.token.slice(1) : em;
