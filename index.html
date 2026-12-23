@@ -6716,9 +6716,17 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       }
 
       if (!rec.settlement || !Array.isArray(rec.settlement.members)) {
-        rec.settlement = buildDefaultSettlement(rec.mode, rec.data?.tripMeta?.currency, { adult: 2 });
+        rec.settlement = buildDefaultSettlement(rec.mode, rec.data?.tripMeta?.currency, { adult: 0 });
         changed = true;
       } else {
+        if (!rec.settlement.legacyMembersCleared && Array.isArray(rec.settlement.expenses) && rec.settlement.expenses.length === 0) {
+          const allDummy = rec.settlement.members.length > 0 && rec.settlement.members.every(m => /^멤버\s*\d+$/.test(String(m?.name || '').trim()));
+          if (allDummy) {
+            rec.settlement.members = [];
+            changed = true;
+          }
+        }
+        rec.settlement.legacyMembersCleared = true;
         if (typeof rec.settlement.usdRate !== 'number' || !(rec.settlement.usdRate > 0)) {
           rec.settlement.usdRate = 1400;
           changed = true;
