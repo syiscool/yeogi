@@ -398,7 +398,15 @@
     .policyCard small { display: block; margin-top: 3px; }
     #wiz-prov-openai, #wiz-prov-claude, #api-tab-claude, #api-tab-openai { display: none !important; }
     #api-tab-gemini, #wiz-prov-gemini { grid-column: 1 / -1; }
-    #wizard-modal .anchor-time { max-width: 100%; width: auto; min-width: 145px; }
+    .anchor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .anchor-dt-row { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 6px; }
+    .anchor-dt-row select { width: 100%; min-width: 0; }
+    .anchor-foot { display: flex; justify-content: flex-end; padding-top: 2px; }
+    .anchor-del-btn { font-size: 13px; font-weight: 700; color: var(--place-delete-ink); background: var(--place-delete-bg); border: 1px solid var(--place-delete-edge); border-radius: 10px; padding: 5px 12px; min-height: 36px !important; cursor: pointer; }
+    .anchor-del-btn:hover { background: #fee2e2; }
+    .wiz-ai-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .wiz-ai-guide-btn { flex: none; white-space: nowrap; padding: 6px 11px; min-height: 36px !important; border-radius: 10px; background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .wiz-ai-guide-btn:hover { background: rgb(var(--theme-terracotta)); color: white; }
     .booking-link-note { font-size: 13px; line-height: 1.55; color: var(--place-muted); }
     .ticket { background: #fff6ef; border: 1px solid #f1d8c8; border-radius: 16px; padding: 14px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
     .ticket button { white-space: normal; }
@@ -446,7 +454,6 @@
       padding: 10px 36px 10px 10px; color: rgb(var(--theme-navy)); appearance: none;
     }
     .range-date::-webkit-calendar-picker-indicator { display: none; }
-    @media (max-width: 639px) { .wiz-anchor-row > div:first-child > div:first-child { flex-wrap: wrap; } }
     @media (max-width: 520px) {
       #wizard-modal div:has(> #wiz-prev-btn) { padding: 8px; gap: 3px; }
       #wizard-modal div:has(> #wiz-prev-btn) button { padding: 8px; font-size: 14px; }
@@ -988,11 +995,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-navy mb-1.5">여행 시작일 <span class="text-terracotta">(필수)</span></label>
-              <input id="wiz-start-date" type="date" readonly role="button" aria-haspopup="dialog" aria-label="여행 시작일" min="2020-01-01" max="2099-12-31" onchange="onTripDateChanged()" onpaste="handleDatePaste(event, this)" class="range-date w-full rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
+              <input id="wiz-start-date" type="text" inputmode="none" autocomplete="off" readonly role="button" aria-haspopup="dialog" aria-label="여행 시작일" placeholder="연도-월-일" onchange="onTripDateChanged()" onpaste="handleDatePaste(event, this)" class="range-date w-full rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
             </div>
             <div>
               <label class="block text-xs font-bold text-navy mb-1.5">여행 종료일 <span class="text-terracotta">(필수)</span></label>
-              <input id="wiz-end-date" type="date" readonly role="button" aria-haspopup="dialog" aria-label="여행 종료일" min="2020-01-01" max="2099-12-31" onchange="onTripDateChanged()" onpaste="handleDatePaste(event, this)" class="range-date w-full rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
+              <input id="wiz-end-date" type="text" inputmode="none" autocomplete="off" readonly role="button" aria-haspopup="dialog" aria-label="여행 종료일" placeholder="연도-월-일" onchange="onTripDateChanged()" onpaste="handleDatePaste(event, this)" class="range-date w-full rounded-2xl bg-white border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
             </div>
           </div>
 
@@ -1256,9 +1263,12 @@
           </aside>
 
           <div class="bg-white rounded-2xl p-4 border border-gray-200 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-bold text-navy">🤖 AI 연결 · 가이드북 생성에 필요</div>
-              <button type="button" onclick="openApiModal()" class="text-xs font-bold text-terracotta hover:underline cursor-pointer">API 키 발급 가이드 보기 →</button>
+            <div class="wiz-ai-card-head">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-navy leading-tight">🤖 AI 연결</div>
+                <div class="text-xs text-gray-500 mt-0.5">가이드북 생성에 필요</div>
+              </div>
+              <button type="button" onclick="openApiModal()" class="wiz-ai-guide-btn">발급 가이드 →</button>
             </div>
 
             <div class="grid grid-cols-3 gap-2">
@@ -3425,11 +3435,11 @@ function domesticTicketInvalid(p){
 <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" class="confirmed accent-terracotta" ${areaOnly?'':'checked'}>이 숙소는 예약했어요</label>        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[10px] font-bold text-gray-500 mb-1">체크인 날짜</label>
-            <input type="date" readonly role="button" aria-haspopup="dialog" aria-label="체크인" min="2020-01-01" max="2099-12-31" value="${escapeHtml(defIn)}" onpaste="handleDatePaste(event, this)" class="range-date hotel-checkin w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
+            <input type="text" inputmode="none" autocomplete="off" readonly role="button" aria-haspopup="dialog" aria-label="체크인" placeholder="연도-월-일" value="${escapeHtml(defIn)}" onpaste="handleDatePaste(event, this)" class="range-date hotel-checkin w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
           </div>
           <div>
             <label class="block text-[10px] font-bold text-gray-500 mb-1">체크아웃 날짜</label>
-            <input type="date" readonly role="button" aria-haspopup="dialog" aria-label="체크아웃" min="2020-01-01" max="2099-12-31" value="${escapeHtml(defOut)}" onpaste="handleDatePaste(event, this)" class="range-date hotel-checkout w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
+            <input type="text" inputmode="none" autocomplete="off" readonly role="button" aria-haspopup="dialog" aria-label="체크아웃" placeholder="연도-월-일" value="${escapeHtml(defOut)}" onpaste="handleDatePaste(event, this)" class="range-date hotel-checkout w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
           </div>
         </div>
 <details><summary>예약번호 (선택)</summary>        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -3490,23 +3500,21 @@ function domesticTicketInvalid(p){
       const groups=[['세부 시간대',['새벽','아침','점심','늦은 오후','저녁','심야']],['넓은 시간대',['오전','오후']],['그 외',['종일','시간 무관']]];
       const timeOpts=groups.map(([label,slots])=>'<optgroup label="'+label+'">'+slots.map(t=>'<option value="'+t+'" '+(t===slot?'selected':'')+'>'+anchorTimeDescription(t)+'</option>').join('')+'</optgroup>').join('');
       const div = document.createElement('div');
-      div.className = 'wiz-anchor-row bg-white p-3 rounded-2xl border border-gray-200 space-y-2';
+      div.className = 'wiz-anchor-row bg-white p-3.5 rounded-2xl border border-gray-200 space-y-2.5';
       div.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <select class="anchor-date rounded-xl bg-ivory border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
-              ${buildAnchorDateOptionsHtml(dateVal)}
-            </select>
-            <select aria-label="희망 시간대" class="anchor-time rounded-xl bg-ivory border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
-              ${timeOpts}
-            </select>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" data-ai="${isAiRec ? 'true' : 'false'}" onclick="toggleAnchorRowAi(this)" class="anchor-ai-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer ${
-              isAiRec ? 'bg-terracotta text-white' : 'bg-terracottaLight text-terracotta hover:bg-terracotta hover:text-white'
-            }">✨ AI추천</button>
-            <button type="button" onclick="this.closest('.wiz-anchor-row').remove()" class="w-7 h-7 rounded-lg text-gray-400 hover:text-red-500 text-xs font-bold cursor-pointer">✕</button>
-          </div>
+        <div class="anchor-head">
+          <span class="text-xs font-bold text-navy">📍 방문 일정</span>
+          <button type="button" data-ai="${isAiRec ? 'true' : 'false'}" onclick="toggleAnchorRowAi(this)" class="anchor-ai-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+            isAiRec ? 'bg-terracotta text-white' : 'bg-terracottaLight text-terracotta hover:bg-terracotta hover:text-white'
+          }">✨ AI추천</button>
+        </div>
+        <div class="anchor-dt-row">
+          <select aria-label="방문 날짜" class="anchor-date rounded-xl bg-ivory border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
+            ${buildAnchorDateOptionsHtml(dateVal)}
+          </select>
+          <select aria-label="희망 시간대" class="anchor-time rounded-xl bg-ivory border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
+            ${timeOpts}
+          </select>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input type="text" value="${isAiRec ? '' : escapeHtml(place)}" ${isAiRec ? 'disabled' : ''} placeholder="${isAiRec ? '✨ AI가 동선·테마에 맞춰 자동 추천합니다' : '장소명 (예: 인터라켄 / 경포해변)'}" class="anchor-place rounded-xl border px-3 py-2 text-xs focus:outline-none focus:border-terracotta ${
@@ -3515,6 +3523,9 @@ function domesticTicketInvalid(p){
           <input type="text" value="${isAiRec ? '' : escapeHtml(activity)}" ${isAiRec ? 'disabled' : ''} placeholder="${isAiRec ? '✨ 활동도 AI가 함께 제안합니다' : '활동명 (예: 식사, 산책, 놀이공원, 패러글라이딩)'}" class="anchor-activity rounded-xl border px-3 py-2 text-xs focus:outline-none focus:border-terracotta ${
             isAiRec ? 'bg-terracottaLight/50 border-terracotta/40 text-terracotta font-semibold' : 'bg-ivory border-gray-200 text-navy'
           }" />
+        </div>
+        <div class="anchor-foot">
+          <button type="button" onclick="this.closest('.wiz-anchor-row').remove()" class="anchor-del-btn">삭제</button>
         </div>
       `;
       list.appendChild(div);
@@ -3528,8 +3539,8 @@ function domesticTicketInvalid(p){
       const nextAi = btn.dataset.ai !== 'true';
       btn.dataset.ai = nextAi ? 'true' : 'false';
       btn.className = nextAi
-        ? 'anchor-ai-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer bg-terracotta text-white'
-        : 'anchor-ai-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition cursor-pointer bg-terracottaLight text-terracotta hover:bg-terracotta hover:text-white';
+        ? 'anchor-ai-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer bg-terracotta text-white'
+        : 'anchor-ai-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer bg-terracottaLight text-terracotta hover:bg-terracotta hover:text-white';
       if (nextAi) {
         placeEl.value = ''; actEl.value = '';
         placeEl.disabled = true; actEl.disabled = true;
@@ -8942,8 +8953,8 @@ bindSafeBackdropClose(document.getElementById('rental-editor-dialog'), closeRent
   dlg.close();
  };
  bindSafeBackdropClose(dlg, ()=>dlg.close());
- dlg.onclose=()=>{toggleJumpPop(false);source?.focus({preventScroll:true})};
- document.addEventListener('click',e=>{if(e.target.matches('input.range-date'))open(e.target)});
+ dlg.onclose=()=>{toggleJumpPop(false);if(!window.matchMedia('(pointer: coarse)').matches)source?.focus({preventScroll:true})};
+ document.addEventListener('click',e=>{if(e.target.matches('input.range-date')){e.preventDefault();e.target.blur();open(e.target)}});
  document.addEventListener('keydown',e=>{if(e.target.matches('input.range-date')&&['Enter',' '].includes(e.key)){e.preventDefault();open(e.target)}});
 })();
 </script>
