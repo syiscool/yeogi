@@ -736,6 +736,28 @@
     .db-item-btn .jalnan-dingbat { font-size: 22px; }
     .db-item-lbl { font-size: 11px; font-weight: 600; color: #4E5968; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .db-empty-state { padding: 32px 14px; text-align: center; font-size: 13.5px; color: #6B7684; line-height: 1.6; }
+    /* === 10. 여행 경비 정산 UX 개선 (4열 균등 멤버 카드 · 환율 바 · 사진/문자 추출 모달) === */
+    .st-member-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 900px) { .st-member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .st-member-grid { grid-template-columns: 1fr; } }
+    .st-member-card { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 11px; min-height: 44px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E8EB; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+    .st-member-card.is-editing { border-color: #F59E0B; box-shadow: 0 0 0 2px rgba(245, 158, 11, .2); }
+    .st-member-info { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; }
+    .st-member-name { font-size: 13.5px; font-weight: 700; color: rgb(var(--theme-navy)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .st-member-badge { flex: none; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
+    .st-member-acts { display: inline-flex; align-items: center; gap: 2px; flex: none; padding-left: 6px; border-left: 1px solid #EEF0F4; }
+    .st-member-acts button { min-height: 28px !important; padding: 2px 5px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; background: transparent; white-space: nowrap; }
+    .st-member-acts .st-act-edit { color: #4E5968; }
+    .st-member-acts .st-act-edit:hover { background: #F2F4F6; color: rgb(var(--theme-navy)); }
+    .st-member-acts .st-act-del { color: #DC2626; }
+    .st-member-acts .st-act-del:hover { background: #FFF5F5; }
+    .st-extract-dialog { margin: auto; width: min(480px, 94vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #FFFFFF; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .2); border: 1px solid #E5E8EB; }
+    .st-extract-dialog[open] { display: flex; flex-direction: column; }
+    .st-extract-dialog::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
+    .st-drop-zone { border: 2px dashed #CBD5E1; border-radius: 18px; background: #F8FAFC; padding: 24px 16px; text-align: center; cursor: pointer; transition: all .15s; outline: none; }
+    .st-drop-zone:hover, .st-drop-zone.is-dragover { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); }
+    .st-flash-ring { animation: stFlash 1.2s ease-out; }
+    @keyframes stFlash { 0% { box-shadow: 0 0 0 3px rgba(49, 130, 246, .45); } 100% { box-shadow: 0 0 0 0 rgba(49, 130, 246, 0); } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1176,13 +1198,9 @@
         <!-- STEP 2 -->
         <div id="wiz-step-2" class="wiz-step hidden space-y-4">
           <div id="wiz-transport-international" class="space-y-4">
-<div id="wiz-intl-air-slot"><div id="wiz-air-wrap"><div class="ticket"><b>예약 정보 가져오기</b>
-<p>사이트 보안 정책에 따라 예약 링크만으로 내용을 추출하지 못할 수 있습니다. 링크는 예약 확인용으로 저장하며, 자동 입력은 스크린샷을 이용해 주세요.</p>              <div>
-                <label class="block text-[11px] font-bold text-gray-500 mb-1">🔗 항공 예약 확인 링크 <span class="font-normal">(선택)</span></label>
-                <input id="wiz-flight-url" type="url" placeholder="https://..." class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
-              </div>
+<div id="wiz-intl-air-slot"><div id="wiz-air-wrap"><div class="ticket">
               <input id="wiz-flight-shot-input" type="file" accept="image/*" class="hidden" onchange="handleScreenshotFileSelected(event, 'wiz-flight')" />
-              <button type="button" id="wiz-flight-shot-btn" onclick="triggerScreenshotExtract('wiz-flight')" class="shrink-0 px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+              <button type="button" id="wiz-flight-shot-btn" onclick="triggerScreenshotExtract('wiz-flight')" class="w-full px-3.5 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
 📷 항공권 예약 현황 스크린샷으로 자동입력              </button>
             </div>
 <p>가는 편·오는 편 버튼을 눌러 출발·도착 장소와 일시를 입력해 주세요. (국제선은 팝업 안에서 경유지를 추가할 수 있어요)</p>            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1214,14 +1232,9 @@
             </div>
 
 <div id="wiz-rent-wrap"><div class="space-y-3">
-  <div class="ticket"><b>예약 정보 가져오기</b>
-    <p>사이트 보안 정책에 따라 예약 링크만으로 내용을 추출하지 못할 수 있습니다. 링크는 예약 확인용으로 저장하며, 자동 입력은 스크린샷을 이용해 주세요.</p>
-    <div>
-      <label class="block text-[11px] font-bold text-gray-500 mb-1">🔗 렌터카 예약 확인 링크 <span class="font-normal">(선택)</span></label>
-      <input id="wiz-rental-url" type="url" placeholder="https://..." class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
-    </div>
+  <div class="ticket">
     <input id="wiz-rental-shot-input" type="file" accept="image/*" class="hidden" onchange="handleScreenshotFileSelected(event, 'wiz-rental')" />
-    <button type="button" id="wiz-rental-shot-btn" onclick="triggerScreenshotExtract('wiz-rental')" class="w-full px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+    <button type="button" id="wiz-rental-shot-btn" onclick="triggerScreenshotExtract('wiz-rental')" class="w-full px-3.5 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
       📷 렌터카 예약 현황 스크린샷으로 자동입력
     </button>
   </div>
@@ -1281,7 +1294,6 @@
         <div id="wiz-step-4" class="wiz-step hidden space-y-4">
           <div class="flex items-center justify-between gap-2">
             <label class="text-xs font-bold text-navy">날짜별 여행 장소 · 활동 <span class="text-gray-400 font-normal">(선택)</span></label>
-            <button type="button" onclick="addAnchorRow()" class="shrink-0 px-3.5 py-2 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs font-bold transition cursor-pointer">+ 일정 추가</button>
           </div>
 
           <div class="bg-terracottaLight/60 border border-terracotta/30 rounded-2xl p-3.5 space-y-3">
@@ -1309,6 +1321,9 @@
           </div>
 
           <div id="wiz-anchors-list" class="space-y-2.5"></div>
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="addAnchorRow()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs font-bold transition cursor-pointer">+ 일정 추가</button>
+          </div>
         </div>
 
         <!-- STEP 5 -->
@@ -2294,7 +2309,7 @@ function openWizard(mode='international',step=1,r=null){
  if(r)hydrate(r);
  tripStep()
 }
-const inputsMap={destination:'destination',origin:'origin',startDate:'start-date',endDate:'end-date',flightUrl:'flight-url',rentalPickup:'rental-pickup',rentalReturn:'rental-return',rentalPickupPlace:'rental-pickup-place',rentalReturnPlace:'rental-return-place',rentalNote:'rental-note',rentalCode:'rental-code',rentalUrl:'rental-url',domTransportNote:'dom-transport-note',foodLike:'food-like',foodAvoid:'food-avoid',specialNotes:'special-notes'};
+const inputsMap={destination:'destination',origin:'origin',startDate:'start-date',endDate:'end-date',rentalPickup:'rental-pickup',rentalReturn:'rental-return',rentalPickupPlace:'rental-pickup-place',rentalReturnPlace:'rental-return-place',rentalNote:'rental-note',rentalCode:'rental-code',domTransportNote:'dom-transport-note',foodLike:'food-like',foodAvoid:'food-avoid',specialNotes:'special-notes'};
 function hydrate(r){
  const m=r.data.tripMeta||{},p=r.data.planInput?editClone(r.data.planInput):{},bs=r.bookings||[];
  W('name').value=m.title||'';
@@ -2374,7 +2389,6 @@ function collectWizardPayload(){
  if(!p.transports.includes('렌터카'))p.rent=0;
  
  if(!p.rent)for(const k of Object.keys(p))if(k.startsWith('rental'))p[k]='';
- if(!p.air)p.flightUrl='';
  for(const dir of ['out','in']){
  const date=dir==='out'?p.startDate:p.endDate;
  let rawLegs=p.air?(flightState[dir]||[]).map(normalizeFlightLeg).filter(hasFlightLegContent):[];
@@ -2588,7 +2602,7 @@ function initDomesticTickets(){
  const host=W('dom-ticket-sections');if(!host)return;
  host.className='space-y-3';
  host.innerHTML=Object.entries(DOM_TICKET_TYPES).map(([kind,meta])=>{
-  const inner=`<div class="ticket"><b>예약 정보 가져오기</b>
+  const inner=`<div class="ticket">
    <p>${escapeHtml(meta.shotHint)}</p>
    <input id="wiz-${kind}-shot-input" type="file" accept="image/*" class="hidden" onchange="handleScreenshotFileSelected(event,'${meta.shotType}')" />
    <button type="button" id="wiz-${kind}-shot-btn" onclick="triggerScreenshotExtract('${meta.shotType}')" class="w-full px-3.5 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
@@ -3584,9 +3598,8 @@ function domesticTicketInvalid(p){
       div.className = 'wiz-hotel-row bg-white p-3.5 rounded-2xl border border-gray-200 space-y-2.5';
       div.innerHTML = `
 <div class="hotelTools text-sm font-bold">
-<button type="button" class="hotelShot rounded-xl bg-terracottaLight text-terracotta px-3" onclick="W('hotel-shot-input').hotelTarget=this.closest('.wiz-hotel-row');triggerScreenshotExtract('wiz-hotel')">📷 스크린샷 읽기</button>
-<label>숙소 예약 확인 링크 (선택)          <input type="url" oninput="if(this.value.trim())this.closest('.wiz-hotel-row').querySelector('.confirmed').checked=true"  value="${escapeHtml(bookingUrl)}" placeholder="https://…" class="hotel-url w-full rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
-</label></div><p class="booking-link-note">사이트 보안 정책에 따라 링크만으로 내용을 추출하지 못할 수 있어요. 자동 입력은 예약 스크린샷을 이용하세요.</p>
+<button type="button" class="hotelShot rounded-xl bg-terracottaLight text-terracotta px-3 w-full" onclick="W('hotel-shot-input').hotelTarget=this.closest('.wiz-hotel-row');triggerScreenshotExtract('wiz-hotel')">📷 스크린샷 읽기</button>
+</div>
         <div class="flex items-center gap-2">
           <input type="text" value="${escapeHtml(name)}" placeholder="숙소명 또는 지역 (예: 하카타역 근처)" class="hotel-name flex-1 rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-terracotta" />
           <button type="button" onclick="this.closest('.wiz-hotel-row').remove()" class="w-8 h-8 rounded-xl text-gray-400 hover:text-red-500 text-xs font-bold cursor-pointer">✕</button>
@@ -3651,21 +3664,24 @@ function domesticTicketInvalid(p){
       });
     }
 
-    const anchorTimeRanges={'새벽':'00:00~06:00','아침':'06:00~10:00','점심':'10:00~14:00','늦은 오후':'14:00~17:00','저녁':'17:00~21:00','심야':'21:00~24:00','야간':'21:00~24:00','오전':'00:00~12:00','오후':'12:00~24:00'};
-    function anchorTimeDescription(t){return t+(anchorTimeRanges[t]?' ('+anchorTimeRanges[t]+')':'')}
+    const anchorTimeRanges={'새벽':'04~07','아침':'07~10','오전':'10~12','점심':'12~15','오후':'15~17','저녁':'17~21','심야':'21~04','야간':'21~04'};
+    function anchorTimeDescription(t){return t+(anchorTimeRanges[t]?' '+anchorTimeRanges[t]:'')}
     function addAnchorRow(dateVal = '', timeSlot = '시간 무관', place = '', activity = '', isAiRec = false) {
       const list = document.getElementById('wiz-anchors-list');
-      const slot=timeSlot==='야간'?'심야':timeSlot;
-      const groups=[['세부 시간대',['새벽','아침','점심','늦은 오후','저녁','심야']],['넓은 시간대',['오전','오후']],['그 외',['종일','시간 무관']]];
-      const timeOpts=groups.map(([label,slots])=>'<optgroup label="'+label+'">'+slots.map(t=>'<option value="'+t+'" '+(t===slot?'selected':'')+'>'+anchorTimeDescription(t)+'</option>').join('')+'</optgroup>').join('');
+      const slot = timeSlot === '야간' ? '심야' : (timeSlot === '늦은 오후' ? '오후' : timeSlot);
+      const slots = ['새벽', '아침', '오전', '점심', '오후', '저녁', '심야', '종일', '시간 무관'];
+      const timeOpts = slots.map(t => '<option value="'+t+'" '+(t===slot?'selected':'')+'>'+anchorTimeDescription(t)+'</option>').join('');
       const div = document.createElement('div');
       div.className = 'wiz-anchor-row bg-white p-3.5 rounded-2xl border border-gray-200 space-y-2.5';
       div.innerHTML = `
         <div class="anchor-head">
           <span class="text-xs font-bold text-navy">📍 방문 일정</span>
-          <button type="button" data-ai="${isAiRec ? 'true' : 'false'}" onclick="toggleAnchorRowAi(this)" class="anchor-ai-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-            isAiRec ? 'bg-terracotta text-white' : 'bg-terracottaLight text-terracotta hover:bg-terracotta hover:text-white'
-          }">✨ AI추천</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-ai="${isAiRec ? 'true' : 'false'}" onclick="toggleAnchorRowAi(this)" class="anchor-ai-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              isAiRec ? 'bg-terracotta text-white' : 'bg-terracottaLight text-terracotta hover:bg-terracotta hover:text-white'
+            }">✨ AI추천</button>
+            <button type="button" onclick="this.closest('.wiz-anchor-row').remove()" class="anchor-del-btn">일정 삭제</button>
+          </div>
         </div>
         <div class="anchor-dt-row">
           <select aria-label="방문 날짜" class="anchor-date rounded-xl bg-ivory border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
@@ -3682,9 +3698,6 @@ function domesticTicketInvalid(p){
           <input type="text" value="${isAiRec ? '' : escapeHtml(activity)}" ${isAiRec ? 'disabled' : ''} placeholder="${isAiRec ? '✨ 활동도 AI가 함께 제안합니다' : '활동명 (예: 식사, 산책, 놀이공원, 패러글라이딩)'}" class="anchor-activity rounded-xl border px-3 py-2 text-xs focus:outline-none focus:border-terracotta ${
             isAiRec ? 'bg-terracottaLight/50 border-terracotta/40 text-terracotta font-semibold' : 'bg-ivory border-gray-200 text-navy'
           }" />
-        </div>
-        <div class="anchor-foot">
-          <button type="button" onclick="this.closest('.wiz-anchor-row').remove()" class="anchor-del-btn">삭제</button>
         </div>
       `;
       list.appendChild(div);
@@ -4010,6 +4023,7 @@ function guideSchema(kind){
  if(kind==='wiz-dom-train'||kind==='wiz-dom-bus'){const leg=obj(fields('trainName from to departureDate departureTime arrivalDate arrivalTime'));return obj({out:leg,in:leg})}
  if(kind==='wiz-rental')return obj(fields('pickup returnTime pickupPlace returnPlace note bookingCode'));
  if(kind==='wiz-hotel')return obj({...fields('name checkIn checkOut bookingCode'),breakfast:B,dinner:B});
+ if(kind==='st-receipt')return obj({title:S,amount:{type:'number'},currency:S});
  return obj(fields('category title datetime bookingCode detail'));
 }
 // Only repair separators outside strings. Never synthesize missing text or close a truncated document.
@@ -4065,7 +4079,7 @@ async function resolveAvailableGeminiModels(){return ['gemini-3.5-flash-lite']}
 // Large schemas are for local checks only. Avoid expanding place fields in every nested list.
 function geminiConfig(kind,limit){
  const config={responseMimeType:'application/json',maxOutputTokens:limit};
- if(['translation','wiz-flight','wiz-dom-train','wiz-dom-bus','wiz-rental','wiz-hotel','booking'].includes(kind))config.responseJsonSchema=guideSchema(kind);
+ if(['translation','wiz-flight','wiz-dom-train','wiz-dom-bus','wiz-rental','wiz-hotel','booking','st-receipt'].includes(kind))config.responseJsonSchema=guideSchema(kind);
  return config;
 }
 function geminiRequestError(code,body,kind,model){
@@ -4507,7 +4521,6 @@ async function callSelectedAiVisionApi(provider,apiKey,prompt,base64Data,mimeTyp
 
       const flightsOut = (flightState.out || []).map(x => formatFlightLegString(x, startDate)).filter(Boolean);
       const flightsIn = (flightState.in || []).map(x => formatFlightLegString(x, endDate)).filter(Boolean);
-      const flightUrl = document.getElementById('wiz-flight-url')?.value.trim() || '';
       const transports = getSelectedChipValues(isDom ? 'wiz-dom-transport-chips' : 'wiz-intl-transport-chips');
       const rentalPickup = document.getElementById('wiz-rental-pickup')?.value || '';
       const rentalReturn = document.getElementById('wiz-rental-return')?.value || '';
@@ -4515,7 +4528,6 @@ async function callSelectedAiVisionApi(provider,apiKey,prompt,base64Data,mimeTyp
       const rentalReturnPlace = document.getElementById('wiz-rental-return-place')?.value.trim() || '';
       const rentalNote = document.getElementById('wiz-rental-note')?.value.trim() || '';
       const rentalCode = document.getElementById('wiz-rental-code')?.value.trim() || '';
-      const rentalUrl = document.getElementById('wiz-rental-url')?.value.trim() || '';
       const domTransportNote = document.getElementById('wiz-dom-transport-note')?.value.trim() || '';
 
       const hotels = Array.from(document.querySelectorAll('.wiz-hotel-row')).map(row => ({
@@ -4526,7 +4538,6 @@ areaOnly: !row.querySelector('.confirmed').checked,
         breakfast: !!row.querySelector('.hotel-bf')?.checked,
         dinner: !!row.querySelector('.hotel-dn')?.checked,
         bookingCode: row.querySelector('.hotel-code')?.value.trim() || '',
-        bookingUrl: row.querySelector('.hotel-url')?.value.trim() || ''
       })).filter(h => h.name || h.bookingUrl || h.bookingCode);
 
       const autoAiAll = !!document.getElementById('wiz-anchors-auto-ai')?.checked;
@@ -4549,8 +4560,8 @@ areaOnly: !row.querySelector('.confirmed').checked,
       return {
         mode: currentWizardMode, destination, origin, startDate, endDate,
         guests: { ...guestCounts }, guestText: document.getElementById('wiz-guest-summary').textContent,
-        themes, flightsOut, flightsIn, flightUrl, transports,
-        rentalPickup, rentalReturn, rentalPickupPlace, rentalReturnPlace, rentalNote, rentalCode, rentalUrl, domTransportNote,
+        themes, flightsOut, flightsIn, transports,
+        rentalPickup, rentalReturn, rentalPickupPlace, rentalReturnPlace, rentalNote, rentalCode, domTransportNote,
         hotels, autoAiAll, pace, anchors, rhythm, foodLike, foodAvoid, specialNotes
       };
     }
@@ -6622,14 +6633,13 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       return { code: codeMatch ? codeMatch[1] : 'USD', rate: 1400 };
     }
 
+    function getCurrencyRateUnit(code) {
+      return ['JPY', 'VND', 'IDR', 'KHR', 'LAK', 'UZS'].includes(String(code || '').toUpperCase()) ? 100 : 1;
+    }
+
     function buildDefaultSettlement(mode, currencyStr, guests) {
       const cur = detectLocalCurrencyAndRate(mode, currencyStr);
-      const adultCnt = Math.max(2, Math.min(6, Number(guests?.adult) || 2));
-      const members = [];
-      for (let i = 1; i <= adultCnt; i++) {
-        members.push({ id: `mem_${Date.now()}_${i}`, name: `멤버 ${i}`, kakaoLink: '', bankAccount: '' });
-      }
-      return { localCurrency: cur.code, exchangeRate: cur.rate, members, expenses: [] };
+      return { localCurrency: cur.code, exchangeRate: cur.rate, usdRate: 1400, members: [], expenses: [], rateFetchedDate: '' };
     }
 
     function ensureRecordBookingsAndSettlement(rec) {
@@ -6686,6 +6696,11 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if (!rec.settlement || !Array.isArray(rec.settlement.members)) {
         rec.settlement = buildDefaultSettlement(rec.mode, rec.data?.tripMeta?.currency, { adult: 2 });
         changed = true;
+      } else {
+        if (typeof rec.settlement.usdRate !== 'number' || !(rec.settlement.usdRate > 0)) {
+          rec.settlement.usdRate = 1400;
+          changed = true;
+        }
       }
       if (changed) upsertTrip(rec);
     }
@@ -6890,10 +6905,72 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       return Math.round(Number(num) || 0).toLocaleString('ko-KR') + '원';
     }
 
+    function getMemberAccountRaw(m) {
+      return String(m?.account || m?.kakaoLink || m?.bankAccount || '').trim();
+    }
+
+    function classifyMemberAccount(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return { type: 'none', label: '', badgeCls: '', href: '' };
+      const low = s.toLowerCase();
+      const isUrl = /^https?:\/\//i.test(s) || /^(qr\.kakaopay\.com|kakaopay\.com|kko\.to|toss\.me|supertoss:\/\/|toss\.im)/i.test(low);
+      const href = /^https?:\/\/|^supertoss:\/\//i.test(s) ? s : `https://${s}`;
+      if (low.includes('kakaopay.com') || low.includes('kko.to')) {
+        return { type: 'kakao', label: '💛 카카오', badgeCls: 'bg-[#FEE500] text-[#191F28]', href };
+      }
+      if (low.includes('toss.me') || low.includes('supertoss://') || low.includes('toss.im')) {
+        return { type: 'toss', label: '💙 토스', badgeCls: 'bg-[#E8F3FF] text-[#3182F6]', href };
+      }
+      if (isUrl) {
+        return { type: 'link', label: '🔗 링크', badgeCls: 'bg-gray-100 text-gray-700', href };
+      }
+      return { type: 'bank', label: '🏦 계좌', badgeCls: 'bg-gray-100 text-gray-600', href: '' };
+    }
+
+    let stRateFetchingTripId = null;
+    async function fetchSettlementDailyRatesIfNeeded(rec) {
+      if (!rec?.settlement) return;
+      const today = new Date().toISOString().slice(0, 10);
+      if (rec.settlement.rateFetchedDate === today || rec.settlement.rateUserEdited || stRateFetchingTripId === rec.id) return;
+      stRateFetchingTripId = rec.id;
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (!res.ok) return;
+        const data = await res.json();
+        const krwPerUsd = Number(data?.rates?.KRW);
+        if (!(krwPerUsd > 0)) return;
+        const latest = getCurrentTripRecord();
+        if (!latest || latest.id !== rec.id || !latest.settlement) return;
+        latest.settlement.usdRate = Math.round(krwPerUsd * 10) / 10;
+        const code = String(latest.settlement.localCurrency || 'KRW').toUpperCase();
+        if (code === 'KRW') {
+          latest.settlement.exchangeRate = 1;
+        } else if (code === 'USD') {
+          latest.settlement.exchangeRate = latest.settlement.usdRate;
+        } else if (data?.rates?.[code] > 0) {
+          latest.settlement.exchangeRate = Number((krwPerUsd / data.rates[code]).toFixed(4));
+        }
+        latest.settlement.rateFetchedDate = today;
+        upsertTrip(latest);
+        if (currentTripId === latest.id) renderSettlementSection();
+      } catch (e) {
+      } finally {
+        if (stRateFetchingTripId === rec.id) stRateFetchingTripId = null;
+      }
+    }
+
+    function calcExpenseKrw(ex, settlement) {
+      const amt = Number(ex?.amount) || 0;
+      const localRate = Number(settlement?.exchangeRate) || 1;
+      const usdRate = Number(settlement?.usdRate) || 1400;
+      if (ex?.currency === 'LOCAL') return Math.round(amt * localRate);
+      if (ex?.currency === 'USD') return Math.round(amt * usdRate);
+      return Math.round(amt);
+    }
+
     function calcSettlementSummary(settlement) {
       const members = settlement.members || [];
       const expenses = settlement.expenses || [];
-      const rate = Number(settlement.exchangeRate) || 1;
 
       const paidMap = {};
       const owedMap = {};
@@ -6901,12 +6978,14 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
 
       let totalKrw = 0;
       let totalLocal = 0;
+      let totalUsd = 0;
 
       expenses.forEach(ex => {
         const amt = Number(ex.amount) || 0;
-        const krw = ex.currency === 'LOCAL' ? Math.round(amt * rate) : Math.round(amt);
+        const krw = calcExpenseKrw(ex, settlement);
         totalKrw += krw;
         if (ex.currency === 'LOCAL') totalLocal += amt;
+        if (ex.currency === 'USD') totalUsd += amt;
 
         if (paidMap[ex.payerId] !== undefined) paidMap[ex.payerId] += krw;
         const validParticipants = (ex.participantIds || []).filter(id => owedMap[id] !== undefined);
@@ -6939,7 +7018,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
         if (creditors[j].amt < 10) j++;
       }
 
-      return { totalKrw, totalLocal, balances, transfers };
+      return { totalKrw, totalLocal, totalUsd, balances, transfers };
     }
 
     function renderSettlementSection() {
@@ -6947,11 +7026,17 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const rec = getCurrentTripRecord();
       if (!box || !rec) return;
       ensureRecordBookingsAndSettlement(rec);
+      fetchSettlementDailyRatesIfNeeded(rec);
 
       const st = rec.settlement;
       const members = st.members || [];
       const expenses = st.expenses || [];
-      const isLocalSameAsKrw = !st.localCurrency || st.localCurrency === 'KRW';
+      const localCode = String(st.localCurrency || 'KRW').toUpperCase();
+      const isLocalSameAsKrw = !localCode || localCode === 'KRW';
+      const isLocalUsd = localCode === 'USD';
+      const localUnit = getCurrencyRateUnit(localCode);
+      const localDisplayRate = Math.round(((Number(st.exchangeRate) || 1) * localUnit) * 10) / 10;
+      const usdDisplayRate = Math.round((Number(st.usdRate) || 1400) * 10) / 10;
       const editEx = editingExpenseId ? expenses.find(e => e.id === editingExpenseId) : null;
       const editMem = editingMemberId ? members.find(m => m.id === editingMemberId) : null;
 
@@ -6962,95 +7047,127 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
         if (!selectedExpenseParticipants.length && members.length) selectedExpenseParticipants = members.map(m => m.id);
       }
 
+      const defaultCurrency = editEx?.currency || (isLocalSameAsKrw ? 'KRW' : 'LOCAL');
       const summary = calcSettlementSummary(st);
       const memberMap = new Map(members.map(m => [m.id, m]));
 
+      const subTotals = [];
+      if (summary.totalLocal > 0 && !isLocalSameAsKrw) subTotals.push(`${summary.totalLocal.toLocaleString()} ${localCode}`);
+      if (summary.totalUsd > 0) subTotals.push(`${summary.totalUsd.toLocaleString()} USD`);
+
       box.innerHTML = `
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200 shadow-2xs space-y-6">
-          <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-gray-200 shadow-2xs space-y-5">
+          <!-- 상단 제목 & 전체 너비 기준 환율 바 -->
+          <div class="space-y-3">
             <div>
               <h3 class="font-serif text-lg font-bold text-navy flex items-center gap-2">
-                <span>💸</span> 여행 경비 기록 & 1/N 정산
+                <span>💸</span> 여행 경비 정산
               </h3>
               <p class="text-xs text-gray-500 mt-0.5">지출을 원화·현지통화로 기록하면 원화로 자동 합산해 최소 송금 정산 결과를 계산합니다.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 bg-ivory px-3 py-2 rounded-2xl border border-gray-200 text-xs">
-              <span class="font-bold text-navy">💱 기준 환율:</span>
-              <span>1</span>
-              <input id="st-local-code" type="text" value="${escapeHtml(st.localCurrency || 'KRW')}" onchange="updateSettlementRate()" class="w-14 rounded-lg bg-white border border-gray-200 px-1.5 py-0.5 text-center font-bold uppercase text-navy" />
-              <span>=</span>
-              <input id="st-exchange-rate" type="number" step="any" min="0" value="${escapeHtml(st.exchangeRate || 1)}" onchange="updateSettlementRate()" class="w-20 rounded-lg bg-white border border-gray-200 px-2 py-0.5 text-right font-bold text-terracotta" />
-              <span>원</span>
+
+            <div class="w-full rounded-2xl bg-ivory border border-gray-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-navy">💱 기준 환율</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-gray-200 text-[11px] font-semibold text-gray-500">${st.rateFetchedDate ? '당일 기준' : '기본 환율'}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-xl px-2.5 py-1">
+                  <span class="font-bold text-navy whitespace-nowrap">1 USD =</span>
+                  <input id="st-usd-rate" type="number" step="any" min="0" value="${escapeHtml(usdDisplayRate)}" onchange="updateSettlementRate()" class="w-20 text-right font-bold text-terracotta bg-transparent focus:outline-none" style="min-height:28px;" />
+                  <span class="text-gray-500 font-semibold">원</span>
+                </label>
+                ${!isLocalSameAsKrw && !isLocalUsd ? `
+                  <label class="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-xl px-2.5 py-1">
+                    <span class="font-bold text-navy whitespace-nowrap">${localUnit} ${escapeHtml(localCode)} =</span>
+                    <input id="st-local-rate" type="number" step="any" min="0" value="${escapeHtml(localDisplayRate)}" onchange="updateSettlementRate()" class="w-20 text-right font-bold text-terracotta bg-transparent focus:outline-none" style="min-height:28px;" />
+                    <span class="text-gray-500 font-semibold">원</span>
+                  </label>` : ''}
+              </div>
             </div>
           </div>
 
-          <!-- 1. 참여자 & 카카오페이 송금 링크 관리 -->
+          <!-- 1. 멤버 관리 (4열 균등 그리드) -->
           <div class="rounded-2xl bg-ivory/70 border ${editMem ? 'border-amber-400' : 'border-gray-200'} p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-navy">👥 정산 참여자 관리</div>
-              ${editMem ? '<button type="button" onclick="cancelEditSettlementMember()" class="text-xs text-amber-700 font-bold underline cursor-pointer">참여자 수정 취소</button>' : ''}
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${members.map(m => `
-                <div class="px-3 py-1.5 rounded-xl bg-white border ${editingMemberId === m.id ? 'border-amber-400 ring-2 ring-amber-200' : 'border-gray-200'} flex items-center gap-2 text-xs">
-                  <span class="font-bold text-navy">${escapeHtml(m.name)}</span>
-                  ${m.kakaoLink ? '<span class="px-1.5 py-0.5 rounded bg-yellow-300 text-navy text-[10px] font-extrabold">💛카페이</span>' : ''}
-                  ${m.bankAccount ? '<span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 text-[10px] font-bold">🏦계좌</span>' : ''}
-                  <button type="button" onclick="startEditSettlementMember('${escapeHtml(m.id)}')" class="px-1.5 py-0.5 rounded bg-ivory hover:bg-gray-200 text-navy text-[10px] font-bold cursor-pointer" title="송금 링크·계좌·이름 수정">✏️</button>
-                  ${members.length > 1 ? `<button type="button" onclick="removeSettlementMember('${escapeHtml(m.id)}')" class="text-gray-400 hover:text-red-500 font-bold cursor-pointer">✕</button>` : ''}
-                </div>`).join('')}
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-navy">👥 멤버</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-gray-200 text-[11px] font-bold text-gray-500">${members.length}명</span>
+              </div>
+              ${editMem ? '<button type="button" onclick="cancelEditSettlementMember()" class="text-xs text-amber-700 font-bold underline cursor-pointer" style="min-height:28px;">수정 취소</button>' : ''}
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1">
-              <input id="st-new-member-name" type="text" value="${escapeHtml(editMem?.name || '')}" placeholder="이름 (예: 철수)" class="rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
-              <input id="st-new-member-kakao" type="url" value="${escapeHtml(editMem?.kakaoLink || '')}" placeholder="카카오페이 송금링크 (선택, qr.kakaopay.com/...)" class="rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
-              <input id="st-new-member-bank" type="text" value="${escapeHtml(editMem?.bankAccount || '')}" placeholder="계좌번호 (선택, 국민 123-...)" class="rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
-              <button type="button" onclick="saveSettlementMember()" class="rounded-xl ${editMem ? 'bg-amber-600 hover:bg-amber-700' : 'bg-navy hover:bg-navy/90'} text-white text-xs font-bold py-2 cursor-pointer">
-                ${editMem ? '💾 참여자 수정 저장' : '+ 참여자 추가'}
+            ${members.length ? `
+              <div class="st-member-grid">
+                ${members.map(m => {
+                  const acc = classifyMemberAccount(getMemberAccountRaw(m));
+                  return `
+                    <div class="st-member-card${editingMemberId === m.id ? ' is-editing' : ''}">
+                      <div class="st-member-info">
+                        <span class="st-member-name" title="${escapeHtml(m.name)}">${escapeHtml(m.name)}</span>
+                        ${acc.type !== 'none' ? `<span class="st-member-badge ${acc.badgeCls}">${acc.label}</span>` : ''}
+                      </div>
+                      <div class="st-member-acts">
+                        <button type="button" onclick="startEditSettlementMember('${escapeHtml(m.id)}')" class="st-act-edit">수정</button>
+                        <button type="button" onclick="removeSettlementMember('${escapeHtml(m.id)}')" class="st-act-del">삭제</button>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>` : '<div class="text-xs text-gray-400 py-1">정산에 참여할 멤버를 추가해 주세요.</div>'}
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+              <input id="st-new-member-name" type="text" value="${escapeHtml(editMem?.name || '')}" placeholder="이름 (예: 철수)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSettlementMember();}" class="sm:col-span-3 rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
+              <div class="sm:col-span-6 relative">
+                <input id="st-new-member-account" type="text" value="${escapeHtml(editMem ? getMemberAccountRaw(editMem) : '')}" placeholder="계좌번호 또는 송금링크 (카카오, 토스)" oninput="updateMemberAccountDetectBadge(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSettlementMember();}" class="w-full rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
+                <span id="st-member-account-detect" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md text-[10px] font-bold pointer-events-none"></span>
+              </div>
+              <button type="button" onclick="saveSettlementMember()" class="sm:col-span-3 rounded-xl ${editMem ? 'bg-amber-600 hover:bg-amber-700' : 'bg-navy hover:bg-navy/90'} text-white text-xs font-bold py-2 cursor-pointer">
+                ${editMem ? '수정 저장' : '+ 참여자 추가'}
               </button>
             </div>
           </div>
 
           <!-- 2. 지출 등록 / 수정 폼 -->
           <div class="rounded-2xl bg-white border-2 ${editEx ? 'border-amber-400' : 'border-terracotta/30'} p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold ${editEx ? 'text-amber-700' : 'text-terracotta'}">${editEx ? '✏️ 지출 내역 수정 중' : '🧾 새 지출 기록하기'}</span>
-              ${editEx ? '<button type="button" onclick="cancelEditExpense()" class="text-xs text-gray-500 underline cursor-pointer">수정 취소</button>' : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold ${editEx ? 'text-amber-700' : 'text-terracotta'}">${editEx ? '✏️ 지출 수정 중' : '🧾 지출'}</span>
+                ${editEx ? '<button type="button" onclick="cancelEditExpense()" class="text-xs text-gray-500 underline cursor-pointer" style="min-height:28px;">수정 취소</button>' : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openStPhotoModal()" class="px-3 py-1.5 rounded-xl bg-terracottaLight hover:bg-terracotta hover:text-white text-terracotta text-xs font-bold transition cursor-pointer" style="min-height:34px;">📷 사진에서 추출</button>
+                <button type="button" onclick="openStSmsModal()" class="px-3 py-1.5 rounded-xl bg-ivory hover:bg-gray-200 text-navy text-xs font-bold transition cursor-pointer" style="min-height:34px;">💬 문자에서 추출</button>
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-              <input id="st-exp-title" type="text" value="${escapeHtml(editEx?.title || '')}" placeholder="지출 내용 (예: 융프라우 열차표, 저녁 퐁듀)" class="sm:col-span-2 rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-terracotta" />
-              <input id="st-exp-amount" type="number" step="any" min="0" value="${editEx ? escapeHtml(editEx.amount) : ''}" placeholder="금액 입력" class="rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs font-bold focus:outline-none focus:border-terracotta" />
-              <select id="st-exp-currency" class="rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
-                <option value="KRW" ${(editEx?.currency || (isLocalSameAsKrw ? 'KRW' : 'LOCAL')) === 'KRW' ? 'selected' : ''}>🇰🇷 원화 (KRW)</option>
-                ${!isLocalSameAsKrw ? `<option value="LOCAL" ${(editEx?.currency || 'LOCAL') === 'LOCAL' ? 'selected' : ''}>💱 현지통화 (${escapeHtml(st.localCurrency)})</option>` : ''}
+            <!-- 1줄: [지출 내용] [금액] [통화] [결제자] -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="st-exp-title" type="text" value="${escapeHtml(editEx?.title || '')}" placeholder="지출 내용 (예: 라멘, 편의점)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSettlementExpense();}" class="sm:col-span-5 rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-terracotta" />
+              <input id="st-exp-amount" type="number" step="any" min="0" value="${editEx ? escapeHtml(editEx.amount) : ''}" placeholder="금액" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSettlementExpense();}" class="sm:col-span-2 rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs font-bold text-right focus:outline-none focus:border-terracotta" />
+              <select id="st-exp-currency" class="sm:col-span-3 rounded-xl bg-ivory border border-gray-200 px-2.5 py-2 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
+                <option value="KRW" ${defaultCurrency === 'KRW' ? 'selected' : ''}>🇰🇷 원화 (KRW)</option>
+                ${!isLocalSameAsKrw ? `<option value="LOCAL" ${defaultCurrency === 'LOCAL' ? 'selected' : ''}>💱 현지통화 (${escapeHtml(localCode)})</option>` : ''}
+                ${!isLocalUsd ? `<option value="USD" ${defaultCurrency === 'USD' ? 'selected' : ''}>🇺🇸 달러 (USD)</option>` : ''}
+              </select>
+              <select id="st-exp-payer" class="sm:col-span-2 rounded-xl bg-ivory border border-gray-200 px-2.5 py-2 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
+                ${members.length ? members.map(m => `<option value="${escapeHtml(m.id)}" ${(editEx?.payerId || members[0]?.id) === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('') : '<option value="">멤버 없음</option>'}
               </select>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div>
-                <label class="block text-[11px] font-bold text-gray-500 mb-1">결제자 (돈 낸 사람)</label>
-                <select id="st-exp-payer" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
-                  ${members.map(m => `<option value="${escapeHtml(m.id)}" ${(editEx?.payerId || members[0]?.id) === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
-                </select>
+            <!-- 2줄: 왼쪽 [정산 대상], 오른쪽 [+ 지출 추가] -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                <span class="text-xs font-bold text-gray-500 mr-1">정산 대상</span>
+                ${members.length ? members.map(m => {
+                  const checked = selectedExpenseParticipants.includes(m.id);
+                  return `
+                    <button type="button" onclick="toggleExpenseParticipant('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-full border text-xs font-bold transition cursor-pointer ${
+                      checked ? 'bg-navy text-white border-navy' : 'bg-ivory text-gray-500 border-gray-200'
+                    }" style="min-height:34px;">${checked ? '✓ ' : ''}${escapeHtml(m.name)}</button>`;
+                }).join('') : '<span class="text-xs text-gray-400">멤버를 먼저 추가해 주세요</span>'}
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-gray-500 mb-1">정산 대상 (1/N 나눌 사람)</label>
-                <div class="flex flex-wrap gap-1.5">
-                  ${members.map(m => {
-                    const checked = selectedExpenseParticipants.includes(m.id);
-                    return `
-                      <button type="button" onclick="toggleExpenseParticipant('${escapeHtml(m.id)}')" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
-                        checked ? 'bg-navy text-white border-navy' : 'bg-ivory text-gray-500 border-gray-200'
-                      }">${checked ? '✓ ' : ''}${escapeHtml(m.name)}</button>`;
-                  }).join('')}
-                </div>
-              </div>
-            </div>
-
-            <div class="flex justify-end pt-1">
-              <button type="button" onclick="saveSettlementExpense()" class="px-5 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
-                ${editEx ? '💾 지출 수정 저장' : '+ 지출 추가하기'}
+              <button type="button" onclick="saveSettlementExpense()" class="px-5 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer shrink-0">
+                ${editEx ? '💾 수정 저장' : '+ 지출 추가'}
               </button>
             </div>
           </div>
@@ -7066,7 +7183,10 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
                 ${expenses.map(ex => {
                   const payer = memberMap.get(ex.payerId)?.name || '미지정';
                   const partNames = (ex.participantIds || []).map(id => memberMap.get(id)?.name).filter(Boolean);
-                  const krwAmt = ex.currency === 'LOCAL' ? Math.round((Number(ex.amount) || 0) * (Number(st.exchangeRate) || 1)) : Math.round(Number(ex.amount) || 0);
+                  const krwAmt = calcExpenseKrw(ex, st);
+                  const subAmt = ex.currency === 'LOCAL'
+                    ? `${Number(ex.amount).toLocaleString()} ${escapeHtml(localCode)}`
+                    : (ex.currency === 'USD' ? `${Number(ex.amount).toLocaleString()} USD` : '');
                   return `
                     <div class="p-3.5 rounded-2xl bg-ivory/70 border border-gray-200 flex flex-wrap items-center justify-between gap-2">
                       <div class="space-y-0.5">
@@ -7078,7 +7198,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
                       <div class="flex items-center gap-2.5">
                         <div class="text-right">
                           <div class="text-xs sm:text-sm font-extrabold text-terracotta">${formatKrw(krwAmt)}</div>
-                          ${ex.currency === 'LOCAL' ? `<div class="text-[10px] text-gray-500 font-semibold">${Number(ex.amount).toLocaleString()} ${escapeHtml(st.localCurrency)}</div>` : ''}
+                          ${subAmt ? `<div class="text-[10px] text-gray-500 font-semibold">${subAmt}</div>` : ''}
                         </div>
                         <button type="button" onclick="editSettlementExpense('${escapeHtml(ex.id)}')" class="px-2.5 py-1 rounded-lg bg-white border border-gray-200 hover:border-navy text-[11px] font-bold text-navy cursor-pointer">수정</button>
                         <button type="button" onclick="deleteSettlementExpense('${escapeHtml(ex.id)}')" class="px-2.5 py-1 rounded-lg bg-white border border-gray-200 hover:border-red-300 text-[11px] font-bold text-gray-400 hover:text-red-600 cursor-pointer">삭제</button>
@@ -7088,35 +7208,41 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
               </div>` : '<div class="rounded-2xl bg-ivory/50 border border-dashed border-gray-300 p-5 text-center text-xs text-gray-400">아직 기록된 지출이 없습니다. 여행 중 지출이 생길 때마다 추가해 보세요!</div>'}
           </div>
 
-          <!-- 4. 최종 1/N 정산 결과 & 카카오톡 송금 -->
+          <!-- 4. 정산 & 정산하기 -->
           <div class="rounded-3xl bg-navy text-white p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="text-[11px] text-amber-300 font-bold">원화 환산 최종 합계</div>
-                <div class="text-xl sm:text-2xl font-extrabold">${formatKrw(summary.totalKrw)}</div>
-                ${summary.totalLocal > 0 && !isLocalSameAsKrw ? `<div class="text-[11px] text-white/70">현지통화 지출 포함: ${summary.totalLocal.toLocaleString()} ${escapeHtml(st.localCurrency)} (1 ${escapeHtml(st.localCurrency)} = ${Number(st.exchangeRate).toLocaleString()}원)</div>` : ''}
-              </div>
-              <button type="button" onclick="copySettlementForKakao()" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-navy text-xs font-extrabold shadow-sm transition cursor-pointer">
-                💬 카톡 단톡방용 정산 복사
-              </button>
+            <div>
+              <div class="text-xs text-amber-300 font-bold">정산</div>
+              <div class="text-xl sm:text-2xl font-extrabold mt-0.5">${formatKrw(summary.totalKrw)}</div>
+              ${subTotals.length ? `<div class="text-[11px] text-white/70 mt-0.5">외화 지출 포함: ${escapeHtml(subTotals.join(' · '))}</div>` : ''}
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              ${summary.balances.map(b => `
-                <div class="rounded-2xl bg-white/10 p-3 space-y-0.5 text-xs">
-                  <div class="font-bold text-white">${escapeHtml(b.member.name)}</div>
-                  <div class="text-[11px] text-white/70">낸 돈: ${formatKrw(b.paid)}</div>
-                  <div class="text-[11px] text-white/70">부담액: ${formatKrw(b.owed)}</div>
-                  <div class="text-[11px] font-extrabold ${b.net >= 0 ? 'text-emerald-300' : 'text-amber-300'}">
-                    ${b.net >= 0 ? `+${formatKrw(b.net)} 받기` : `${formatKrw(b.net)} 보내기`}
-                  </div>
-                </div>`).join('')}
-            </div>
+            ${summary.balances.length ? `
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${summary.balances.map(b => `
+                  <div class="rounded-2xl bg-white/10 p-3 space-y-0.5 text-xs">
+                    <div class="font-bold text-white truncate">${escapeHtml(b.member.name)}</div>
+                    <div class="text-[11px] text-white/70">낸 돈: ${formatKrw(b.paid)}</div>
+                    <div class="text-[11px] text-white/70">부담액: ${formatKrw(b.owed)}</div>
+                    <div class="text-[11px] font-extrabold ${b.net >= 0 ? 'text-emerald-300' : 'text-amber-300'}">
+                      ${b.net >= 0 ? `+${formatKrw(b.net)} 받기` : `${formatKrw(b.net)} 보내기`}
+                    </div>
+                  </div>`).join('')}
+              </div>` : ''}
 
             <div class="space-y-2 pt-1">
-              <div class="text-xs font-bold text-white/80">💸 최종 송금 안내 (최소 송금 자동 계산)</div>
+              <div class="text-xs font-bold text-white/80">💸 정산하기</div>
               ${summary.transfers.length ? summary.transfers.map(tr => {
-                const kakaoHref = tr.to.kakaoLink ? (tr.to.kakaoLink.startsWith('http') ? tr.to.kakaoLink : `https://${tr.to.kakaoLink}`) : '';
+                const rawAcc = getMemberAccountRaw(tr.to);
+                const acc = classifyMemberAccount(rawAcc);
+                let actionHtml = '';
+                if (acc.type === 'kakao' || acc.type === 'toss' || acc.type === 'link') {
+                  const linkCls = acc.type === 'kakao'
+                    ? 'bg-[#FEE500] hover:brightness-95 text-[#191F28]'
+                    : 'bg-terracotta hover:bg-terracotta/90 text-white';
+                  actionHtml = `<a href="${escapeHtml(acc.href)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl ${linkCls} text-xs font-extrabold transition inline-flex items-center gap-1">송금 링크 ↗</a>`;
+                } else if (acc.type === 'bank') {
+                  actionHtml = `<button type="button" onclick="copyTextValue(${jsStringAttr(rawAcc)}, ${jsStringAttr(tr.to.name + '님 계좌번호가 복사되었습니다!')})" class="px-3.5 py-2 rounded-xl bg-ivory hover:bg-gray-200 text-navy text-xs font-bold cursor-pointer">계좌번호 복사</button>`;
+                }
                 return `
                   <div class="rounded-2xl bg-white text-navy p-3.5 flex flex-wrap items-center justify-between gap-2.5">
                     <div class="text-xs sm:text-sm font-bold">
@@ -7125,43 +7251,56 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
                       <span class="text-sage">${escapeHtml(tr.to.name)}</span>에게
                       <span class="ml-1 text-base font-extrabold text-navy">${formatKrw(tr.amount)}</span>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      ${kakaoHref ? `
-                        <a href="${escapeHtml(kakaoHref)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-navy text-xs font-extrabold transition">
-                          💛 카카오페이 송금 ↗
-                        </a>` : ''}
-                      ${tr.to.bankAccount ? `
-                        <button type="button" onclick="copyTextValue(${jsStringAttr(tr.to.bankAccount)}, ${jsStringAttr(tr.to.name+'님 계좌번호가 복사되었습니다!')})" class="px-3 py-1.5 rounded-xl bg-ivory hover:bg-gray-200 text-navy text-xs font-bold cursor-pointer">
-                          🏦 계좌 복사
-                        </button>` : ''}
-                      <button type="button" onclick="copyTextValue('${tr.amount}', '송금 금액(${formatKrw(tr.amount)})이 복사되었습니다!')" class="px-3 py-1.5 rounded-xl bg-ivory hover:bg-gray-200 text-navy text-xs font-bold cursor-pointer">
-                        📋 금액 복사
-                      </button>
-                    </div>
+                    ${actionHtml ? `<div class="flex items-center gap-1.5">${actionHtml}</div>` : ''}
                   </div>`;
               }).join('') : '<div class="rounded-2xl bg-white/10 p-3.5 text-center text-xs text-white/75">정산할 송금 내역이 없습니다. (지출을 기록하면 자동 계산됩니다)</div>'}
             </div>
           </div>
         </div>
       `;
+
+      const accInp = document.getElementById('st-new-member-account');
+      if (accInp && accInp.value) updateMemberAccountDetectBadge(accInp.value);
+    }
+
+    function updateMemberAccountDetectBadge(val) {
+      const badge = document.getElementById('st-member-account-detect');
+      if (!badge) return;
+      const info = classifyMemberAccount(val);
+      if (info.type === 'none') {
+        badge.className = 'hidden';
+        badge.textContent = '';
+        return;
+      }
+      badge.className = `absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md text-[10px] font-bold pointer-events-none ${info.badgeCls}`;
+      badge.textContent = info.label;
     }
 
     function updateSettlementRate() {
       const rec = getCurrentTripRecord();
       if (!rec) return;
       ensureRecordBookingsAndSettlement(rec);
-      const code = (document.getElementById('st-local-code')?.value || 'KRW').trim().toUpperCase();
-      const rate = parseFloat(document.getElementById('st-exchange-rate')?.value) || 1;
-      rec.settlement.localCurrency = code || 'KRW';
-      rec.settlement.exchangeRate = rate > 0 ? rate : 1;
+      const usdVal = parseFloat(document.getElementById('st-usd-rate')?.value);
+      if (usdVal > 0) rec.settlement.usdRate = usdVal;
+      const localCode = String(rec.settlement.localCurrency || 'KRW').toUpperCase();
+      if (localCode === 'USD') {
+        rec.settlement.exchangeRate = rec.settlement.usdRate;
+      } else if (localCode !== 'KRW') {
+        const localEl = document.getElementById('st-local-rate');
+        const unit = getCurrencyRateUnit(localCode);
+        const localDisplayVal = parseFloat(localEl?.value);
+        if (localDisplayVal > 0) rec.settlement.exchangeRate = localDisplayVal / unit;
+      }
+      rec.settlement.rateUserEdited = true;
       upsertTrip(rec);
       renderSettlementSection();
-      showToast(`💱 기준 환율이 1 ${rec.settlement.localCurrency} = ${rec.settlement.exchangeRate}원으로 적용되었습니다.`);
+      showToast('💱 기준 환율이 반영되었습니다.');
     }
 
     function startEditSettlementMember(memberId) {
       editingMemberId = memberId;
       renderSettlementSection();
+      document.getElementById('st-new-member-name')?.focus();
     }
 
     function cancelEditSettlementMember() {
@@ -7175,12 +7314,19 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const rec = getCurrentTripRecord();
       if (!rec) return;
       ensureRecordBookingsAndSettlement(rec);
-      const kakaoLink = (document.getElementById('st-new-member-kakao')?.value || '').trim();
-      const bankAccount = (document.getElementById('st-new-member-bank')?.value || '').trim();
+      const rawAccount = (document.getElementById('st-new-member-account')?.value || '').trim();
+      const acc = classifyMemberAccount(rawAccount);
+      const kakaoLink = (acc.type === 'kakao' || acc.type === 'toss' || acc.type === 'link') ? rawAccount : '';
+      const bankAccount = acc.type === 'bank' ? rawAccount : '';
 
       if (editingMemberId) {
         const target = rec.settlement.members.find(m => m.id === editingMemberId);
-        if (target) { target.name = name; target.kakaoLink = kakaoLink; target.bankAccount = bankAccount; }
+        if (target) {
+          target.name = name;
+          target.account = rawAccount;
+          target.kakaoLink = kakaoLink;
+          target.bankAccount = bankAccount;
+        }
         editingMemberId = null;
         upsertTrip(rec);
         renderSettlementSection();
@@ -7188,7 +7334,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
         return;
       }
 
-      const newMem = { id: 'mem_' + Date.now(), name, kakaoLink, bankAccount };
+      const newMem = { id: 'mem_' + Date.now(), name, account: rawAccount, kakaoLink, bankAccount };
       rec.settlement.members.push(newMem);
       (rec.settlement.expenses || []).forEach(ex => {
         ex.participantIds = Array.isArray(ex.participantIds) ? ex.participantIds : [];
@@ -7197,14 +7343,13 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       selectedExpenseParticipants = rec.settlement.members.map(m => m.id);
       upsertTrip(rec);
       renderSettlementSection();
-      showToast(`👥 '${name}'님이 추가되어 모든 지출 1/N 정산에 자동 반영되었습니다!`);
+      showToast(`👥 '${name}'님이 멤버에 추가되었습니다!`);
     }
 
     function removeSettlementMember(memberId) {
       const rec = getCurrentTripRecord();
       if (!rec) return;
       ensureRecordBookingsAndSettlement(rec);
-      if (rec.settlement.members.length <= 1) return;
       rec.settlement.members = rec.settlement.members.filter(m => m.id !== memberId);
       if (editingMemberId === memberId) editingMemberId = null;
       selectedExpenseParticipants = selectedExpenseParticipants.filter(id => id !== memberId);
@@ -7230,6 +7375,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const rec = getCurrentTripRecord();
       if (!rec) return;
       ensureRecordBookingsAndSettlement(rec);
+      if (!rec.settlement.members.length) { showToast('먼저 정산에 참여할 멤버를 1명 이상 추가해 주세요!', true); return; }
 
       const currency = document.getElementById('st-exp-currency')?.value || 'KRW';
       const payerId = document.getElementById('st-exp-payer')?.value || rec.settlement.members[0]?.id;
@@ -7287,33 +7433,255 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       showToast('지출 내역을 삭제했습니다.');
     }
 
-    function copySettlementForKakao() {
-      const rec = getCurrentTripRecord();
-      if (!rec) return;
-      ensureRecordBookingsAndSettlement(rec);
-      const st = rec.settlement;
-      const summary = calcSettlementSummary(st);
-      const title = rec.data?.tripMeta?.title || '여행 경비';
-      const lines = [
-        `💸 [${title}] 1/N 정산 안내`,
-        `• 총 지출 합계: ${formatKrw(summary.totalKrw)}`,
-        st.localCurrency && st.localCurrency !== 'KRW' ? `• 적용 환율: 1 ${st.localCurrency} = ${Number(st.exchangeRate).toLocaleString()}원` : '',
-        '',
-        '[최종 송금 안내]'
-      ].filter(v => v !== null && v !== undefined);
+    // === 지출 추출 (사진 영수증 / 결제 문자) ===
+    let stPhotoState = { bound: false, result: null };
+    let stSmsState = { bound: false, result: null };
 
-      if (summary.transfers.length) {
-        summary.transfers.forEach(tr => {
-          let line = `• ${tr.from.name} → ${tr.to.name}: ${formatKrw(tr.amount)}`;
-          if (tr.to.kakaoLink) line += `\n  💛 카카오페이: ${tr.to.kakaoLink}`;
-          if (tr.to.bankAccount) line += `\n  🏦 계좌: ${tr.to.bankAccount}`;
-          lines.push(line);
-        });
-      } else {
-        lines.push('• 정산할 송금 내역이 없습니다.');
+    function applyExtractedExpenseToForm(title, amount, currency) {
+      const titleEl = document.getElementById('st-exp-title');
+      const amtEl = document.getElementById('st-exp-amount');
+      const curEl = document.getElementById('st-exp-currency');
+      if (titleEl && title) titleEl.value = title;
+      if (amtEl && amount > 0) amtEl.value = amount;
+      if (curEl && currency) {
+        const hasOpt = Array.from(curEl.options).some(o => o.value === currency);
+        if (hasOpt) curEl.value = currency;
+      }
+      [titleEl, amtEl, curEl].forEach(el => {
+        if (!el) return;
+        el.classList.remove('st-flash-ring');
+        void el.offsetWidth;
+        el.classList.add('st-flash-ring');
+      });
+      showToast('✅ 지출 내용과 금액이 입력되었습니다!');
+    }
+
+    function openStPhotoModal() {
+      const dlg = document.getElementById('st-photo-dialog');
+      if (!dlg) return;
+      if (!stPhotoState.bound && typeof bindSafeBackdropClose === 'function') {
+        bindSafeBackdropClose(dlg, closeStPhotoModal);
+        const dropZone = document.getElementById('st-photo-drop');
+        if (dropZone) {
+          dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('is-dragover'); });
+          dropZone.addEventListener('dragleave', () => dropZone.classList.remove('is-dragover'));
+          dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('is-dragover');
+            const f = e.dataTransfer?.files?.[0];
+            if (f) handleStReceiptFile(f);
+          });
+          dropZone.addEventListener('paste', e => {
+            const item = Array.from(e.clipboardData?.items || []).find(it => it.type.startsWith('image/'));
+            if (item) { e.preventDefault(); handleStReceiptFile(item.getAsFile()); }
+          });
+        }
+        stPhotoState.bound = true;
+      }
+      const isDesktop = isDesktopScreenshotEnv();
+      document.getElementById('st-photo-mobile-box').hidden = isDesktop;
+      document.getElementById('st-photo-pc-box').hidden = !isDesktop;
+      document.getElementById('st-photo-status').textContent = '';
+      document.getElementById('st-photo-result-box').hidden = true;
+      document.getElementById('st-photo-apply-btn').disabled = true;
+      stPhotoState.result = null;
+      if (!dlg.open) dlg.showModal();
+    }
+
+    function closeStPhotoModal() {
+      const dlg = document.getElementById('st-photo-dialog');
+      if (dlg?.open) dlg.close();
+    }
+
+    async function handleStReceiptFile(file) {
+      if (!file) return;
+      const apiKey = availableKey();
+      const statusEl = document.getElementById('st-photo-status');
+      const resBox = document.getElementById('st-photo-result-box');
+      const applyBtn = document.getElementById('st-photo-apply-btn');
+      if (!apiKey) {
+        closeStPhotoModal();
+        showToast('영수증 자동 추출을 사용하려면 먼저 AI API 키를 등록해 주세요!', true);
+        openApiModal();
+        return;
+      }
+      if (statusEl) statusEl.textContent = '✨ 영수증에서 내용과 금액을 추출하는 중...';
+      if (resBox) resBox.hidden = true;
+      if (applyBtn) applyBtn.disabled = true;
+
+      try {
+        const { base64Data, mimeType } = await readImageFileCompressed(file);
+        const rec = getCurrentTripRecord();
+        const localCode = String(rec?.settlement?.localCurrency || 'KRW').toUpperCase();
+        const prompt = `이 영수증 또는 결제 화면 사진에서 대표 지출 내용(title: 가맹점명 또는 대표 품목, 한국어 요약), 총 결제 금액(amount: 숫자), 통화(currency: KRW, USD, 또는 현지통화 ${localCode} 중 하나)를 추출해 순수 JSON만 응답하세요: {"title":"","amount":0,"currency":"${localCode}"}`;
+        const raw = await callSelectedAiVisionApi(selectedProvider, apiKey, prompt, base64Data, mimeType, 'st-receipt');
+        const parsed = extractJsonFromText(raw);
+        const title = String(parsed.title || '').trim();
+        const amount = Number(parsed.amount) || 0;
+        let curCode = String(parsed.currency || localCode).toUpperCase();
+        let currency = 'KRW';
+        if (curCode === 'USD') currency = 'USD';
+        else if (curCode === 'KRW') currency = 'KRW';
+        else currency = localCode === 'KRW' ? 'KRW' : 'LOCAL';
+
+        if (!title && !(amount > 0)) {
+          if (statusEl) statusEl.textContent = '영수증에서 내용이나 금액을 찾지 못했어요. 다른 사진으로 다시 시도해 주세요.';
+          return;
+        }
+        stPhotoState.result = { title, amount, currency };
+        document.getElementById('st-photo-res-title').value = title;
+        document.getElementById('st-photo-res-amount').value = amount > 0 ? amount : '';
+        if (statusEl) statusEl.textContent = '✅ 추출 완료! 확인 후 적용해 주세요. (사진은 즉시 폐기됨)';
+        if (resBox) resBox.hidden = false;
+        if (applyBtn) applyBtn.disabled = false;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `추출 오류: ${err.message || err}`;
+      }
+    }
+
+    function applyStPhotoResult() {
+      const title = (document.getElementById('st-photo-res-title')?.value || '').trim();
+      const amount = parseFloat(document.getElementById('st-photo-res-amount')?.value) || 0;
+      const currency = stPhotoState.result?.currency || 'LOCAL';
+      closeStPhotoModal();
+      applyExtractedExpenseToForm(title, amount, currency);
+    }
+
+    function parsePaymentSmsText(rawText, localCode) {
+      const txt = String(rawText || '').trim();
+      if (!txt) return { ok: false, reason: 'empty' };
+      const cleaned = txt.replace(/\r/g, '\n');
+
+      // 1. Foreign currency match (JPY, USD, EUR, VND, THB, CHF, etc. or ¥ / $)
+      let amount = 0, currency = 'KRW';
+      const fxMatch = cleaned.match(/\b(USD|JPY|EUR|VND|THB|CHF|TWD|CNY|GBP|PHP|AUD|SGD|HKD)\s*([\d,]+(?:\.\d{1,2})?)/i)
+        || cleaned.match(/([\d,]+(?:\.\d{1,2})?)\s*(엔|달러|유로|바트|동|페소|위안|프랑)/)
+        || cleaned.match(/(¥|\$|€)\s*([\d,]+(?:\.\d{1,2})?)/);
+      const krwMatch = cleaned.match(/([\d,]+)\s*원/);
+
+      if (fxMatch) {
+        if (/^[\d,]/.test(fxMatch[1])) {
+          amount = parseFloat(fxMatch[1].replace(/,/g, ''));
+          const unit = fxMatch[2];
+          currency = unit === '달러' ? 'USD' : (localCode === 'KRW' ? 'KRW' : 'LOCAL');
+        } else {
+          const sym = fxMatch[1].toUpperCase();
+          amount = parseFloat(fxMatch[2].replace(/,/g, ''));
+          currency = (sym === 'USD' || sym === '$') ? 'USD' : (localCode === 'KRW' ? 'KRW' : 'LOCAL');
+        }
+      } else if (krwMatch) {
+        amount = parseFloat(krwMatch[1].replace(/,/g, ''));
+        currency = 'KRW';
       }
 
-      copyTextValue(lines.filter(Boolean).join('\n'), '💬 카카오톡 단톡방용 정산 내역이 복사되었습니다!');
+      if (!(amount > 0)) return { ok: false, reason: 'no_amount' };
+
+      // Extract merchant / title
+      const lines = cleaned.split('\n').map(l => l.trim()).filter(Boolean);
+      let merchant = '';
+      const skipRe = /^(\[?Web발신\]?|승인|체크승인|해외승인|일시불|할부|잔액|누적|\d{2}\/\d{2}|\d{2}:\d{2}|.*카드|.*은행|.*뱅크|.*님|약\s*[\d,]+원)$/i;
+      for (let i = lines.length - 1; i >= 0; i--) {
+        let cand = lines[i]
+          .replace(/\[?Web발신\]?/gi, '')
+          .replace(/(?:현대|삼성|신한|국민|KB|우리|하나|롯데|농협|NH|비씨|BC|토스|카카오|기업|IBK)(?:카드|뱅크|은행)?/g, '')
+          .replace(/(?:해외)?(?:체크)?승인|일시불|할부|\d{1,2}\/\d{1,2}|\d{1,2}:\d{2}/g, '')
+          .replace(/\(?약?\s*[\d,]+(?:\.\d+)?\s*(?:원|엔|달러)\)?/g, '')
+          .replace(/\b(?:USD|JPY|EUR|VND|THB|CHF|KRW)\s*[\d,.]+/gi, '')
+          .replace(/[가-힣]{1,2}\*+/g, '')
+          .replace(/[^\p{L}\p{N}\s.&'-]/gu, ' ')
+          .replace(/\s+/g, ' ').trim();
+        if (cand && cand.length >= 2 && !skipRe.test(cand) && !/^[\d\s]+$/.test(cand)) {
+          merchant = cand.slice(0, 32);
+          break;
+        }
+      }
+      return { ok: true, title: merchant || '카드 결제', amount, currency };
+    }
+
+    async function openStSmsModal() {
+      const dlg = document.getElementById('st-sms-dialog');
+      if (!dlg) return;
+      if (!stSmsState.bound && typeof bindSafeBackdropClose === 'function') {
+        bindSafeBackdropClose(dlg, closeStSmsModal);
+        stSmsState.bound = true;
+      }
+      const ta = document.getElementById('st-sms-textarea');
+      if (ta) ta.value = '';
+      updateStSmsParsePreview();
+      if (!dlg.open) dlg.showModal();
+
+      // Auto-read clipboard so already-copied SMS appears immediately (or shows mismatch warning)
+      if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+        try {
+          const clip = await navigator.clipboard.readText();
+          if (clip && clip.trim() && ta) {
+            ta.value = clip.trim();
+            updateStSmsParsePreview();
+          }
+        } catch (e) {}
+      }
+    }
+
+    function closeStSmsModal() {
+      const dlg = document.getElementById('st-sms-dialog');
+      if (dlg?.open) dlg.close();
+    }
+
+    async function pasteStSmsFromClipboard() {
+      const ta = document.getElementById('st-sms-textarea');
+      if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+        showToast('입력칸을 길게 눌러 직접 붙여넣어 주세요.', true);
+        ta?.focus();
+        return;
+      }
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (ta) ta.value = (clip || '').trim();
+        updateStSmsParsePreview();
+      } catch (e) {
+        showToast('클립보드 권한이 필요해요. 입력칸에 직접 붙여넣어 주세요.', true);
+        ta?.focus();
+      }
+    }
+
+    function updateStSmsParsePreview() {
+      const ta = document.getElementById('st-sms-textarea');
+      const okBox = document.getElementById('st-sms-ok-box');
+      const warnBox = document.getElementById('st-sms-warn-box');
+      const applyBtn = document.getElementById('st-sms-apply-btn');
+      const raw = (ta?.value || '').trim();
+      const rec = getCurrentTripRecord();
+      const localCode = String(rec?.settlement?.localCurrency || 'KRW').toUpperCase();
+
+      if (!raw) {
+        stSmsState.result = null;
+        if (okBox) okBox.hidden = true;
+        if (warnBox) warnBox.hidden = true;
+        if (applyBtn) applyBtn.disabled = true;
+        return;
+      }
+      const parsed = parsePaymentSmsText(raw, localCode);
+      if (parsed.ok) {
+        stSmsState.result = parsed;
+        document.getElementById('st-sms-res-title').textContent = parsed.title;
+        const unitLbl = parsed.currency === 'USD' ? 'USD' : (parsed.currency === 'LOCAL' ? localCode : '원');
+        document.getElementById('st-sms-res-amount').textContent = `${parsed.amount.toLocaleString()} ${unitLbl}`;
+        if (okBox) okBox.hidden = false;
+        if (warnBox) warnBox.hidden = true;
+        if (applyBtn) applyBtn.disabled = false;
+      } else {
+        stSmsState.result = null;
+        if (okBox) okBox.hidden = true;
+        if (warnBox) warnBox.hidden = false;
+        if (applyBtn) applyBtn.disabled = true;
+      }
+    }
+
+    function applyStSmsResult() {
+      if (!stSmsState.result) return;
+      const { title, amount, currency } = stSmsState.result;
+      closeStSmsModal();
+      applyExtractedExpenseToForm(title, amount, currency);
     }
 
     // =========================================================================
@@ -9269,6 +9637,70 @@ if(!trialSession)await restoreTrial();
   <div class="fe-foot">
     <button type="button" class="dialog-choice fe-reset-btn" onclick="closeDingbatPicker()">닫기</button>
     <button type="button" id="db-apply-btn" class="dialog-choice dialog-choice-primary fe-apply-btn" onclick="applyPickedDingbat()">내 이모티콘에 추가 & 선택</button>
+  </div>
+</dialog>
+
+<dialog id="st-photo-dialog" class="st-extract-dialog" aria-labelledby="st-photo-title">
+  <div class="fe-head">
+    <h2 id="st-photo-title">📷 사진에서 지출 추출</h2>
+    <button type="button" class="shot-picker-close" aria-label="닫기" onclick="closeStPhotoModal()">✕</button>
+  </div>
+  <div class="fe-body">
+    <div id="st-photo-mobile-box" class="grid grid-cols-2 gap-2.5" hidden>
+      <label class="dialog-choice dialog-choice-primary text-center cursor-pointer flex items-center justify-center gap-1.5">
+        <span>📷 카메라</span>
+        <input type="file" accept="image/*" capture="environment" hidden onchange="handleStReceiptFile(this.files?.[0]);this.value='';" />
+      </label>
+      <label class="dialog-choice text-center cursor-pointer flex items-center justify-center gap-1.5">
+        <span>🖼️ 갤러리</span>
+        <input type="file" accept="image/*" hidden onchange="handleStReceiptFile(this.files?.[0]);this.value='';" />
+      </label>
+    </div>
+    <div id="st-photo-pc-box">
+      <div id="st-photo-drop" tabindex="0" class="st-drop-zone" onclick="document.getElementById('st-photo-pc-input').click()">
+        <div class="text-2xl mb-1" aria-hidden="true">🧾</div>
+        <div class="text-sm font-bold text-navy">영수증 사진을 드래그해서 놓거나 클릭해 업로드</div>
+        <div class="text-xs text-gray-500 mt-1">또는 <span class="shot-kbd">Ctrl + V</span>로 복사한 영수증 붙여넣기</div>
+      </div>
+      <input id="st-photo-pc-input" type="file" accept="image/*" hidden onchange="handleStReceiptFile(this.files?.[0]);this.value='';" />
+    </div>
+    <div id="st-photo-status" class="text-xs font-semibold text-terracotta text-center min-h-[18px]"></div>
+    <div id="st-photo-result-box" class="rounded-2xl bg-ivory border border-gray-200 p-3.5 space-y-2" hidden>
+      <div class="text-xs font-bold text-sage">✅ 추출된 지출 정보</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <input id="st-photo-res-title" type="text" placeholder="지출 내용" class="rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs font-semibold" />
+        <input id="st-photo-res-amount" type="number" step="any" min="0" placeholder="금액" class="rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs font-bold text-right" />
+      </div>
+    </div>
+  </div>
+  <div class="fe-foot">
+    <button type="button" class="dialog-choice fe-reset-btn" onclick="closeStPhotoModal()">닫기</button>
+    <button type="button" id="st-photo-apply-btn" class="dialog-choice dialog-choice-primary fe-apply-btn" onclick="applyStPhotoResult()" disabled>지출 칸에 적용</button>
+  </div>
+</dialog>
+
+<dialog id="st-sms-dialog" class="st-extract-dialog" aria-labelledby="st-sms-title">
+  <div class="fe-head">
+    <h2 id="st-sms-title">💬 문자에서 지출 추출</h2>
+    <button type="button" class="shot-picker-close" aria-label="닫기" onclick="closeStSmsModal()">✕</button>
+  </div>
+  <div class="fe-body">
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-xs text-gray-600 m-0">결제 문자를 복사해서 붙여넣어 주세요.</p>
+      <button type="button" onclick="pasteStSmsFromClipboard()" class="px-2.5 py-1 rounded-lg bg-ivory hover:bg-gray-200 text-navy text-xs font-bold cursor-pointer shrink-0" style="min-height:32px;">📋 클립보드 불러오기</button>
+    </div>
+    <textarea id="st-sms-textarea" rows="4" oninput="updateStSmsParsePreview()" placeholder="카드 승인·결제 문자 내용을 붙여넣으세요..." class="w-full rounded-2xl bg-ivory border border-gray-200 p-3.5 text-sm focus:outline-none focus:border-terracotta"></textarea>
+    <div id="st-sms-ok-box" class="rounded-2xl bg-sageLight border border-sage/30 p-3.5 space-y-1 text-xs" hidden>
+      <div class="font-bold text-sage">✅ 결제 내역이 인식되었어요</div>
+      <div class="text-navy font-semibold">내용: <span id="st-sms-res-title"></span> · 금액: <span id="st-sms-res-amount" class="text-terracotta font-extrabold"></span></div>
+    </div>
+    <div id="st-sms-warn-box" class="rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs font-semibold text-amber-900" hidden>
+      ⚠️ 클립보드에 다른 내용이 복사되어 있어요. 결제 문자를 다시 복사해서 붙여넣어 주세요.
+    </div>
+  </div>
+  <div class="fe-foot">
+    <button type="button" class="dialog-choice fe-reset-btn" onclick="closeStSmsModal()">닫기</button>
+    <button type="button" id="st-sms-apply-btn" class="dialog-choice dialog-choice-primary fe-apply-btn" onclick="applyStSmsResult()" disabled>지출 칸에 적용</button>
   </div>
 </dialog>
 
