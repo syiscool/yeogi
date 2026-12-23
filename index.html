@@ -117,10 +117,16 @@
       letter-spacing: -0.025em;
     }
     .jalnan-dingbat {
-      font-family: var(--read);
-      font-size: 1.05em;
+      font-family: 'JalnanGothic', '여기어때 잘난체 고딕', sans-serif;
+      font-variant-ligatures: common-ligatures contextual;
+      font-feature-settings: "liga" 1, "clig" 1, "calt" 1;
+      font-weight: 400;
+      font-style: normal;
       line-height: 1;
       vertical-align: middle;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     body :is(.text-xs, [class~="text-[10px]"], [class~="text-[11px]"], [class~="text-[12px]"]) { font-size: 13.5px; line-height: 1.5; }
     body .text-sm { font-size: 15px; line-height: 1.6; }
@@ -673,9 +679,12 @@
     .memo-tag-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; min-height: 38px !important; border-radius: 9999px; border: 1px solid #E5E8EB; background: #F8FAFC; color: rgb(var(--theme-navy)); font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s; white-space: nowrap; }
     .memo-tag-chip:hover { border-color: rgb(var(--theme-terracotta)); background: #FFFFFF; }
     .memo-tag-chip.is-active { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracotta)); color: #FFFFFF; box-shadow: 0 3px 10px rgb(var(--theme-terracotta) / .24); }
-    .memo-tag-chip.is-active .memo-icon-svg { color: #FFFFFF !important; }
+    .memo-dingbat-glyph { font-size: 16px; }
+    .memo-tag-chip.is-active .memo-icon-svg,
+    .memo-tag-chip.is-active .memo-dingbat-glyph { color: #FFFFFF !important; }
     .memo-tag-chip.is-filter-all { border-color: rgb(var(--theme-navy)); background: rgb(var(--theme-navy)); color: #FFFFFF; }
     .memo-tag-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); font-size: 12px; font-weight: 700; }
+    .memo-tag-badge .memo-dingbat-glyph { font-size: 15px; }
     .memo-preset-groups { display: grid; gap: 10px; }
     .memo-preset-group { display: grid; gap: 5px; }
     .memo-preset-glabel { font-size: 11.5px; font-weight: 700; color: #6B7684; letter-spacing: -.01em; }
@@ -685,18 +694,48 @@
     .memo-preset-btn.is-picked { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); box-shadow: 0 0 0 2px rgb(var(--theme-terracotta) / .22); }
     .memo-preset-btn .memo-icon-svg { width: 19px; height: 19px; }
     .memo-preset-btn .memo-emoji-glyph { font-size: 18px; }
+    .memo-preset-btn .memo-dingbat-glyph { font-size: 19px; }
     .memo-custom-wrap { padding-top: 10px; border-top: 1px solid #E5E8EB; display: grid; gap: 8px; }
     .memo-custom-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .memo-custom-add-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .memo-custom-input { flex: 1 1 160px; min-width: 0; border: 1px solid #D1D6DB; border-radius: 11px; background: #FFFFFF; padding: 7px 11px; font-size: 14px; min-height: 40px !important; }
-    .memo-custom-input:focus { outline: none; border-color: rgb(var(--theme-terracotta)); }
-    .memo-custom-add-btn { padding: 7px 12px; min-height: 40px !important; border-radius: 11px; background: #FFFFFF; border: 1px solid #D6E7FF; color: rgb(var(--theme-terracotta)); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .memo-custom-add-btn:hover { background: rgb(var(--theme-terracottaLight)); }
+    .memo-custom-head-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .memo-custom-add-btn { padding: 6px 12px; min-height: 34px !important; border-radius: 10px; background: #FFFFFF; border: 1px solid #D6E7FF; color: rgb(var(--theme-terracotta)); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
+    .memo-custom-add-btn:hover { background: rgb(var(--theme-terracottaLight)); border-color: rgb(var(--theme-terracotta)); }
     .memo-custom-del-x { position: absolute; top: -5px; right: -5px; width: 17px; height: 17px; border-radius: 9999px; background: #D92D20; color: #FFFFFF; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #FFFFFF; }
     .memo-tag-preview { width: 44px; height: 44px; min-height: 44px !important; flex: none; border-radius: 12px; border: 1.5px solid #D6E7FF; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     .memo-tag-preview .memo-icon-svg { width: 20px; height: 20px; }
     .memo-tag-preview .memo-emoji-glyph { font-size: 20px; }
+    .memo-tag-preview .memo-dingbat-glyph { font-size: 21px; }
     .memo-tag-preview.is-empty { border-style: dashed; border-color: #CBD5E1; color: #94A3B8; font-size: 12px; }
+    /* 여기어때 잘난체 고딕 딩뱃 선택 모달 */
+    #dingbat-picker-dialog { margin: auto; width: min(520px, 95vw); max-height: 90dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .2); border: 1px solid #E5E8EB; }
+    #dingbat-picker-dialog[open] { display: flex; flex-direction: column; }
+    #dingbat-picker-dialog::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
+    .db-preview-bar { background: #F7F9FC; border-bottom: 1px solid #EEF0F4; padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; flex: none; }
+    .db-preview-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .db-preview-tile { width: 46px; height: 46px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #D6E7FF; display: inline-flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 2px 8px rgba(25, 31, 40, .05); }
+    .db-preview-tile .jalnan-dingbat { font-size: 25px; }
+    .db-preview-name { font-size: 14px; font-weight: 800; color: rgb(var(--theme-navy)); line-height: 1.3; }
+    .db-preview-sub { font-size: 12px; color: #6B7684; }
+    .db-color-bar { padding: 11px 18px; border-bottom: 1px solid #EEF0F4; background: #FFFFFF; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: none; }
+    .db-color-label { font-size: 12px; font-weight: 700; color: #4E5968; margin-right: 2px; }
+    .db-swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .db-swatch { width: 26px; height: 26px; min-height: 26px !important; padding: 0; border-radius: 9999px; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px #D1D6DB; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+    .db-swatch:hover { transform: scale(1.1); }
+    .db-swatch.is-active { box-shadow: 0 0 0 2.5px rgb(var(--theme-navy)); transform: scale(1.08); }
+    .db-color-custom { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; min-height: 28px; border-radius: 9999px; border: 1px solid #D1D6DB; background: #F8FAFC; font-size: 11.5px; font-weight: 700; color: #4E5968; cursor: pointer; }
+    .db-color-custom input[type="color"] { width: 16px; height: 16px; min-height: 16px !important; border: 0; padding: 0; background: transparent; cursor: pointer; }
+    .db-cat-bar { padding: 10px 18px 8px; background: #FFFFFF; display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: none; }
+    .db-cat-btn { flex: none; padding: 6px 13px; min-height: 36px !important; border-radius: 9999px; border: 1px solid #E5E8EB; background: #F8FAFC; color: #4E5968; font-size: 13px; font-weight: 700; cursor: pointer; transition: all .14s; white-space: nowrap; }
+    .db-cat-btn:hover { border-color: rgb(var(--theme-terracotta)); color: rgb(var(--theme-navy)); }
+    .db-cat-btn.is-active { background: rgb(var(--theme-navy)); border-color: rgb(var(--theme-navy)); color: #FFFFFF; }
+    .db-grid-wrap { padding: 8px 18px 16px; overflow-y: auto; flex: 1 1 auto; min-height: 220px; max-height: 46dvh; }
+    .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 7px; }
+    .db-item-btn { min-height: 62px !important; padding: 8px 4px 6px; border-radius: 13px; border: 1px solid #E5E8EB; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: all .14s; }
+    .db-item-btn:hover { border-color: rgb(var(--theme-terracotta)); background: #F5F9FF; transform: translateY(-1px); }
+    .db-item-btn.is-selected { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); box-shadow: 0 0 0 2px rgb(var(--theme-terracotta) / .22); }
+    .db-item-btn .jalnan-dingbat { font-size: 22px; }
+    .db-item-lbl { font-size: 11px; font-weight: 600; color: #4E5968; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .db-empty-state { padding: 32px 14px; text-align: center; font-size: 13.5px; color: #6B7684; line-height: 1.6; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -977,14 +1016,13 @@
             <div id="memo-emoji-presets" class="memo-preset-groups"></div>
             <div class="memo-custom-wrap">
               <div class="memo-custom-head">
-                <span class="memo-preset-glabel">✨ 내 이모티콘 (직접 추가해 계속 사용)</span>
-                <button type="button" id="memo-custom-del-toggle" hidden onclick="toggleCustomEmojiDeleteMode()" class="text-[11px] font-bold text-gray-500 hover:text-red-600 cursor-pointer" style="min-height:28px;padding:2px 6px;">편집</button>
+                <span class="memo-preset-glabel">✨ 내 이모티콘 (잘난체 여행 딩뱃 · 색상 지정)</span>
+                <div class="memo-custom-head-actions">
+                  <button type="button" id="memo-custom-del-toggle" hidden onclick="toggleCustomEmojiDeleteMode()" class="text-[11px] font-bold text-gray-500 hover:text-red-600 cursor-pointer" style="min-height:28px;padding:2px 6px;">삭제</button>
+                  <button type="button" onclick="openDingbatPicker()" class="memo-custom-add-btn">+ 이모티콘 추가</button>
+                </div>
               </div>
               <div id="memo-custom-emoji-list" class="memo-preset-grid"></div>
-              <div class="memo-custom-add-row">
-                <input id="memo-custom-emoji-input" type="text" maxlength="8" placeholder="원하는 이모티콘 입력 (예: 🍜 🧸 ⛩️ · PC는 Win+.)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomMemoEmoji();}" class="memo-custom-input" />
-                <button type="button" onclick="addCustomMemoEmoji()" class="memo-custom-add-btn">+ 이모티콘 추가</button>
-              </div>
             </div>
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1 border-t border-gray-200/80">
               <input id="memo-new-tag-emoji" type="hidden" value="" />
@@ -1537,7 +1575,7 @@
   <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-navy text-white text-xs font-bold shadow-xl border border-white/15 max-w-[90vw] text-center"></div>
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[#E5E8EB]">
-    이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>와 <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 글꼴이 적용되어 있습니다.
+    이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
   </footer>
 
   <script>
@@ -7625,6 +7663,134 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       return `${y}.${m}.${d} ${hh}:${mm}`;
     }
 
+    // 여기어때 잘난체 고딕 여행 딩뱃 선택기 (교통 / 숙소 / 음식 / 여행 통합)
+    const DINGBAT_COLOR_PRESETS = [
+      { name: '코발트 블루', hex: '#3182F6' },
+      { name: '딥 차콜', hex: '#191F28' },
+      { name: '에메랄드', hex: '#118A64' },
+      { name: '코랄 레드', hex: '#E11D48' },
+      { name: '선셋 오렌지', hex: '#EA580C' },
+      { name: '앰버 골드', hex: '#D97706' },
+      { name: '로열 퍼플', hex: '#7C3AED' },
+      { name: '스카이 시안', hex: '#0284C7' },
+      { name: '포레스트 그린', hex: '#16A34A' },
+      { name: '핑크 로즈', hex: '#DB2777' }
+    ];
+    const DINGBAT_CAT_TABS = [
+      { key: 'all', label: '전체' },
+      { key: 'transport', label: '교통' },
+      { key: 'stay', label: '숙소' },
+      { key: 'food', label: '음식' },
+      { key: 'travel', label: '여행' }
+    ];
+    const DINGBAT_CANDIDATE_MAP = {
+      transport: [
+        '#항공', '#비행기', '#기차', '#열차', '#KTX', '#지하철', '#버스', '#자동차', '#렌터카', '#렌트카',
+        '#택시', '#배', '#크루즈', '#요트', '#자전거', '#오토바이', '#킥보드', '#케이블카', '#열기구',
+        '#드라이브', '#주차', '#주유소', '#도보', '#이동'
+      ],
+      stay: [
+        '#호텔', '#숙소', '#모텔', '#펜션', '#리조트', '#풀빌라', '#게스트하우스', '#캠핑', '#글램핑',
+        '#카라반', '#한옥', '#료칸', '#홈', '#집', '#침대', '#룸서비스', '#수영장', '#온천', '#스파',
+        '#사우나', '#바베큐', '#BBQ', '#조식', '#체크인', '#열쇠', '#욕조', '#와이파이'
+      ],
+      food: [
+        '#맛집', '#음식', '#식사', '#식당', '#레스토랑', '#카페', '#커피', '#디저트', '#케이크', '#빵',
+        '#베이커리', '#아이스크림', '#빙수', '#맥주', '#술', '#와인', '#칵테일', '#소주', '#치킨', '#피자',
+        '#버거', '#햄버거', '#초밥', '#스시', '#라멘', '#라면', '#우동', '#국수', '#쌀국수', '#똠얌꿍',
+        '#파스타', '#스테이크', '#고기', '#삼겹살', '#해산물', '#회', '#과일', '#간식', '#음료', '#차',
+        '#와플', '#도넛', '#타코', '#카레'
+      ],
+      // 관광 명소 + 여행지 + 표시·날씨 통합 ('여행' 카테고리)
+      travel: [
+        '#여행', '#관광', '#명소', '#지도', '#나침반', '#캐리어', '#배낭', '#여권', '#티켓', '#카메라',
+        '#사진', '#쇼핑', '#선물', '#기념품', '#놀이공원', '#테마파크', '#관람차', '#박물관', '#미술관',
+        '#공연', '#축제', '#불꽃놀이', '#서핑', '#스키', '#스노보드', '#골프', '#등산', '#낚시', '#다이빙',
+        '#스노클링', '#산책', '#피크닉', '#야경', '#일출', '#일몰', '#전망대', '#성', '#타워', '#에펠탑',
+        '#자유의여신상', '#피라미드', '#콜로세움', '#도리이', '#남산타워', '#경복궁', '#한라산',
+        '#서울', '#부산', '#제주', '#제주도', '#강릉', '#강원', '#경주', '#여수', '#전주', '#인천',
+        '#대구', '#대전', '#광주', '#속초', '#양양', '#가평', '#춘천', '#통영', '#거제', '#남해',
+        '#포항', '#울산', '#수원', '#한국', '#일본', '#도쿄', '#오사카', '#후쿠오카', '#교토', '#삿포로',
+        '#오키나와', '#유후인', '#베트남', '#다낭', '#나트랑', '#푸꾸옥', '#태국', '#방콕', '#치앙마이',
+        '#싱가포르', '#대만', '#타이베이', '#홍콩', '#중국', '#미국', '#뉴욕', '#하와이', '#괌', '#사이판',
+        '#유럽', '#파리', '#프랑스', '#런던', '#영국', '#스위스', '#이탈리아', '#로마', '#스페인', '#독일',
+        '#호주', '#시드니', '#발리',
+        '#날씨', '#해', '#태양', '#맑음', '#구름', '#흐림', '#비', '#우산', '#눈', '#눈사람',
+        '#번개', '#무지개', '#바람', '#달', '#별', '#바다', '#해변', '#야자수', '#섬', '#산',
+        '#숲', '#나무', '#꽃', '#벚꽃', '#단풍', '#하트', '#좋아요', '#추천', '#인기', '#최고',
+        '#할인', '#쿠폰', '#이벤트', '#무료', '#체크', '#주의', '#위치', '#핀', '#시간', '#시계',
+        '#달력', '#돈', '#카드', '#환전', '#반려동물', '#강아지', '#고양이', '#아이', '#가족',
+        '#커플', '#친구', '#부모님', '#힐링', '#휴가', '#휴식', '#여기어때', '#잘난체'
+      ]
+    };
+
+    let dingbatVerifiedCache = null;
+    let dingbatPickerState = { cat: 'all', token: '', color: '#3182F6', backdropBound: false };
+
+    function sanitizeHexColor(c, fallback = '#3182F6') {
+      return typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.trim()) ? c.trim().toUpperCase() : fallback;
+    }
+
+    function parseDingbatValue(rawVal) {
+      const s = String(rawVal || '').trim();
+      if (!s.startsWith('dingbat:')) return null;
+      const body = s.slice(8);
+      const sep = body.lastIndexOf('|');
+      const token = (sep >= 0 ? body.slice(0, sep) : body).trim();
+      const color = sanitizeHexColor(sep >= 0 ? body.slice(sep + 1) : '#3182F6');
+      if (!token || !/^#[\p{L}\p{N}_-]{1,16}$/u.test(token)) return null;
+      return { token, color };
+    }
+
+    function encodeDingbatValue(token, color) {
+      return `dingbat:${token}|${sanitizeHexColor(color)}`;
+    }
+
+    async function detectAvailableJalnanDingbats() {
+      if (dingbatVerifiedCache) return dingbatVerifiedCache;
+      try {
+        if (document.fonts && typeof document.fonts.load === 'function') {
+          await Promise.race([
+            document.fonts.load('40px JalnanGothic'),
+            new Promise(r => setTimeout(r, 3500))
+          ]);
+        }
+      } catch (e) {}
+
+      const host = document.createElement('div');
+      host.setAttribute('aria-hidden', 'true');
+      host.style.cssText = 'position:fixed;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none;white-space:nowrap;font-family:"JalnanGothic","여기어때 잘난체 고딕",sans-serif;font-size:40px;font-weight:400;line-height:1;';
+      const spOn = document.createElement('span');
+      spOn.style.cssText = 'font-variant-ligatures:common-ligatures contextual;font-feature-settings:"liga" 1,"clig" 1,"calt" 1;';
+      const spOff = document.createElement('span');
+      spOff.style.cssText = 'font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0,"calt" 0;';
+      host.append(spOn, spOff);
+      document.body.append(host);
+
+      const out = { transport: [], stay: [], food: [], travel: [] };
+      const seen = new Set();
+      try {
+        for (const [cat, list] of Object.entries(DINGBAT_CANDIDATE_MAP)) {
+          for (const token of list) {
+            if (seen.has(token)) continue;
+            spOn.textContent = token;
+            spOff.textContent = token;
+            const wOn = spOn.getBoundingClientRect().width;
+            const wOff = spOff.getBoundingClientRect().width;
+            if (wOff > 0 && wOn > 0 && wOn < wOff * 0.78) {
+              seen.add(token);
+              out[cat].push({ token, label: token.slice(1), cat });
+            }
+          }
+        }
+      } finally {
+        host.remove();
+      }
+      const totalFound = Object.values(out).reduce((sum, arr) => sum + arr.length, 0);
+      if (totalFound > 0) dingbatVerifiedCache = out;
+      return out;
+    }
+
     function getCustomMemoEmojis() {
       try {
         const raw = JSON.parse(localStorage.getItem(CUSTOM_EMOJI_STORAGE_KEY) || '[]');
@@ -7638,7 +7804,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
 
     function resolveTagIconValue(tag) {
       const val = String(tag?.emoji || '').trim();
-      if (val.startsWith('icon:')) return val;
+      if (val.startsWith('icon:') || val.startsWith('dingbat:')) return val;
       if (tag?.id && LEGACY_DEFAULT_TAG_ICONS[tag.id] && ['👨', '👩', '🍪', '🍽️', '🎒', '🛍️'].includes(val)) {
         return LEGACY_DEFAULT_TAG_ICONS[tag.id];
       }
@@ -7656,6 +7822,10 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
         }
         return '';
       }
+      const db = parseDingbatValue(val);
+      if (db) {
+        return `<span class="jalnan-dingbat memo-dingbat-glyph" style="color:${db.color}" aria-hidden="true">${escapeHtml(db.token)}</span>`;
+      }
       return `<span class="memo-emoji-glyph" aria-hidden="true">${escapeHtml(val)}</span>`;
     }
 
@@ -7664,6 +7834,8 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const label = (tag?.label || '').trim();
       if (label) return label;
       if (val.startsWith('icon:')) return MEMO_SVG_ICONS[val.slice(5)]?.name || '태그';
+      const db = parseDingbatValue(val);
+      if (db) return db.token.slice(1);
       return val || '태그';
     }
 
@@ -7707,18 +7879,20 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const list = getCustomMemoEmojis();
       if (delToggle) {
         delToggle.hidden = !list.length;
-        delToggle.textContent = isCustomEmojiDeleteMode ? '편집 완료 ✓' : '삭제';
+        delToggle.textContent = isCustomEmojiDeleteMode ? '삭제 완료 ✓' : '삭제';
       }
       if (!list.length) {
         isCustomEmojiDeleteMode = false;
-        box.innerHTML = '<span class="text-xs text-gray-400">자주 쓰는 이모티콘을 아래에서 추가해 두면 언제든 바로 쓸 수 있어요.</span>';
+        box.innerHTML = '<span class="text-xs text-gray-400">우측 [+ 이모티콘 추가]를 눌러 잘난체 여행 딩뱃을 원하는 색으로 추가해 보세요.</span>';
         return;
       }
       box.innerHTML = list.map((em, idx) => {
+        const db = parseDingbatValue(em);
+        const titleText = db ? db.token.slice(1) : em;
         if (isCustomEmojiDeleteMode) {
-          return `<button type="button" onclick="removeCustomMemoEmoji(${idx})" class="memo-preset-btn" title="삭제: ${escapeHtml(em)}" aria-label="${escapeHtml(em)} 삭제">${renderMemoIconHtml(em)}<span class="memo-custom-del-x" aria-hidden="true">✕</span></button>`;
+          return `<button type="button" onclick="removeCustomMemoEmoji(${idx})" class="memo-preset-btn" title="삭제: ${escapeHtml(titleText)}" aria-label="${escapeHtml(titleText)} 삭제">${renderMemoIconHtml(em)}<span class="memo-custom-del-x" aria-hidden="true">✕</span></button>`;
         }
-        return `<button type="button" data-icon-val="${escapeHtml(em)}" onclick="pickMemoIcon(this.dataset.iconVal)" class="memo-preset-btn" title="${escapeHtml(em)}" aria-label="${escapeHtml(em)} 선택">${renderMemoIconHtml(em)}</button>`;
+        return `<button type="button" data-icon-val="${escapeHtml(em)}" onclick="pickMemoIcon(this.dataset.iconVal)" class="memo-preset-btn" title="${escapeHtml(titleText)}" aria-label="${escapeHtml(titleText)} 선택">${renderMemoIconHtml(em)}</button>`;
       }).join('');
       syncPickedMemoEmojiPreview();
     }
@@ -7726,24 +7900,6 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     function toggleCustomEmojiDeleteMode() {
       isCustomEmojiDeleteMode = !isCustomEmojiDeleteMode;
       renderCustomMemoEmojiList();
-    }
-
-    function addCustomMemoEmoji() {
-      const inp = document.getElementById('memo-custom-emoji-input');
-      const raw = (inp?.value || '').trim();
-      if (!raw) { showToast('추가할 이모티콘을 입력해 주세요!', true); inp?.focus(); return; }
-      if (raw.startsWith('icon:') || /[<>]/.test(raw)) { showToast('이모티콘이나 짧은 기호를 입력해 주세요.', true); return; }
-      const val = raw.slice(0, 8);
-      const list = getCustomMemoEmojis();
-      if (!list.includes(val)) {
-        list.push(val);
-        saveCustomMemoEmojis(list);
-      }
-      if (inp) inp.value = '';
-      isCustomEmojiDeleteMode = false;
-      renderCustomMemoEmojiList();
-      pickMemoIcon(val);
-      showToast(`'${val}' 이모티콘을 추가하고 선택했어요!`);
     }
 
     function removeCustomMemoEmoji(idx) {
@@ -7754,6 +7910,160 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
         clearPickedMemoEmoji();
       }
       renderCustomMemoEmojiList();
+    }
+
+    async function openDingbatPicker() {
+      const dlg = document.getElementById('dingbat-picker-dialog');
+      if (!dlg) return;
+      if (!dingbatPickerState.backdropBound && typeof bindSafeBackdropClose === 'function') {
+        bindSafeBackdropClose(dlg, closeDingbatPicker);
+        dingbatPickerState.backdropBound = true;
+      }
+      const cur = parseDingbatValue(document.getElementById('memo-new-tag-emoji')?.value || '');
+      if (cur) {
+        dingbatPickerState.token = cur.token;
+        dingbatPickerState.color = cur.color;
+      }
+      renderDingbatColorSwatches();
+      renderDingbatCatTabs(null);
+      const grid = document.getElementById('db-grid');
+      if (grid && !dingbatVerifiedCache) {
+        grid.innerHTML = '<div class="db-empty-state" style="grid-column:1/-1;">잘난체 여행 딩뱃을 불러오는 중입니다...</div>';
+      }
+      syncDingbatPreview();
+      if (!dlg.open) dlg.showModal();
+
+      const map = await detectAvailableJalnanDingbats();
+      const allItems = [...map.transport, ...map.stay, ...map.food, ...map.travel];
+      if (allItems.length && !allItems.some(x => x.token === dingbatPickerState.token)) {
+        dingbatPickerState.token = allItems[0].token;
+      }
+      renderDingbatCatTabs(map);
+      renderDingbatGrid(map);
+      syncDingbatPreview();
+    }
+
+    function closeDingbatPicker() {
+      const dlg = document.getElementById('dingbat-picker-dialog');
+      if (dlg?.open) dlg.close();
+    }
+
+    function renderDingbatColorSwatches() {
+      const box = document.getElementById('db-color-swatches');
+      const nativeInp = document.getElementById('db-color-native');
+      const activeHex = sanitizeHexColor(dingbatPickerState.color);
+      if (nativeInp) nativeInp.value = activeHex;
+      if (!box) return;
+      box.innerHTML = DINGBAT_COLOR_PRESETS.map(p => `
+        <button type="button" onclick="setDingbatPickerColor('${p.hex}')" class="db-swatch${p.hex === activeHex ? ' is-active' : ''}" style="background:${p.hex}" title="${escapeHtml(p.name)}" aria-label="${escapeHtml(p.name)} 색상"></button>
+      `).join('');
+    }
+
+    function setDingbatPickerColor(hex) {
+      dingbatPickerState.color = sanitizeHexColor(hex);
+      renderDingbatColorSwatches();
+      document.querySelectorAll('#db-grid .db-item-btn .jalnan-dingbat').forEach(el => {
+        el.style.color = dingbatPickerState.color;
+      });
+      syncDingbatPreview();
+    }
+
+    function renderDingbatCatTabs(map) {
+      const bar = document.getElementById('db-cat-bar');
+      if (!bar) return;
+      const counts = map ? {
+        all: map.transport.length + map.stay.length + map.food.length + map.travel.length,
+        transport: map.transport.length,
+        stay: map.stay.length,
+        food: map.food.length,
+        travel: map.travel.length
+      } : null;
+      bar.innerHTML = DINGBAT_CAT_TABS.map(tab => {
+        const cnt = counts ? counts[tab.key] : null;
+        if (counts && tab.key !== 'all' && cnt === 0) return '';
+        const active = dingbatPickerState.cat === tab.key;
+        return `<button type="button" role="tab" aria-selected="${active}" onclick="selectDingbatCat('${tab.key}')" class="db-cat-btn${active ? ' is-active' : ''}">${escapeHtml(tab.label)}${cnt !== null ? ` (${cnt})` : ''}</button>`;
+      }).join('');
+    }
+
+    function selectDingbatCat(catKey) {
+      dingbatPickerState.cat = catKey;
+      if (dingbatVerifiedCache) {
+        renderDingbatCatTabs(dingbatVerifiedCache);
+        renderDingbatGrid(dingbatVerifiedCache);
+      }
+    }
+
+    function renderDingbatGrid(map) {
+      const grid = document.getElementById('db-grid');
+      if (!grid) return;
+      const items = dingbatPickerState.cat === 'all'
+        ? [...map.transport, ...map.stay, ...map.food, ...map.travel]
+        : (map[dingbatPickerState.cat] || []);
+
+      if (!items.length) {
+        grid.innerHTML = '<div class="db-empty-state" style="grid-column:1/-1;">현재 환경에서 잘난체 고딕 딩뱃 폰트를 불러오지 못했어요.<br/>네트워크 연결을 확인하거나 기본 아이콘 28종을 이용해 주세요.</div>';
+        return;
+      }
+      const color = sanitizeHexColor(dingbatPickerState.color);
+      grid.innerHTML = items.map(it => {
+        const sel = it.token === dingbatPickerState.token;
+        return `<button type="button" data-token="${escapeHtml(it.token)}" onclick="selectDingbatItem(this.dataset.token)" class="db-item-btn${sel ? ' is-selected' : ''}" title="${escapeHtml(it.label)}">
+          <span class="jalnan-dingbat" style="color:${color}" aria-hidden="true">${escapeHtml(it.token)}</span>
+          <span class="db-item-lbl">${escapeHtml(it.label)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function selectDingbatItem(token) {
+      dingbatPickerState.token = token;
+      document.querySelectorAll('#db-grid .db-item-btn').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.dataset.token === token);
+      });
+      syncDingbatPreview();
+    }
+
+    function syncDingbatPreview() {
+      const tile = document.getElementById('db-preview-tile');
+      const nameEl = document.getElementById('db-preview-name');
+      const subEl = document.getElementById('db-preview-sub');
+      const chipEl = document.getElementById('db-preview-chip');
+      const applyBtn = document.getElementById('db-apply-btn');
+      const tok = dingbatPickerState.token;
+      const color = sanitizeHexColor(dingbatPickerState.color);
+
+      if (!tok) {
+        if (tile) tile.innerHTML = '<span style="font-size:12px;color:#94A3B8;">없음</span>';
+        if (nameEl) nameEl.textContent = '딩뱃을 골라주세요';
+        if (subEl) subEl.textContent = '아래에서 원하는 여행 딩뱃을 선택하세요';
+        if (chipEl) chipEl.hidden = true;
+        if (applyBtn) applyBtn.disabled = true;
+        return;
+      }
+      const label = tok.slice(1);
+      if (tile) tile.innerHTML = `<span class="jalnan-dingbat" style="color:${color}">${escapeHtml(tok)}</span>`;
+      if (nameEl) nameEl.textContent = label;
+      if (subEl) subEl.textContent = `${tok} · ${color}`;
+      if (chipEl) {
+        chipEl.hidden = false;
+        chipEl.innerHTML = `<span class="jalnan-dingbat memo-dingbat-glyph" style="color:${color}" aria-hidden="true">${escapeHtml(tok)}</span><span>${escapeHtml(label)}</span>`;
+      }
+      if (applyBtn) applyBtn.disabled = false;
+    }
+
+    function applyPickedDingbat() {
+      if (!dingbatPickerState.token) return;
+      const val = encodeDingbatValue(dingbatPickerState.token, dingbatPickerState.color);
+      const list = getCustomMemoEmojis();
+      if (!list.includes(val)) {
+        list.push(val);
+        saveCustomMemoEmojis(list);
+      }
+      isCustomEmojiDeleteMode = false;
+      renderCustomMemoEmojiList();
+      pickMemoIcon(val);
+      closeDingbatPicker();
+      showToast(`'${dingbatPickerState.token.slice(1)}' 딩뱃을 내 이모티콘에 추가하고 선택했어요!`);
     }
 
     function linkifyMemoText(rawText) {
@@ -7885,8 +8195,6 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
         isCustomEmojiDeleteMode = false;
         document.getElementById('memo-new-tag-emoji').value = '';
         document.getElementById('memo-new-tag-label').value = '';
-        const customInp = document.getElementById('memo-custom-emoji-input');
-        if (customInp) customInp.value = '';
         renderCustomMemoEmojiList();
         syncPickedMemoEmojiPreview();
         document.getElementById('memo-new-tag-label').focus();
@@ -8969,6 +9277,42 @@ if(!trialSession)await restoreTrial();
     </div>
     <input id="shot-picker-file-input" type="file" accept="image/*" hidden />
     <p class="shot-picker-note">텍스트만 자동 추출한 뒤 사진은 서버에 저장하지 않고 즉시 폐기됩니다.</p>
+  </div>
+</dialog>
+
+<dialog id="dingbat-picker-dialog" aria-labelledby="dingbat-picker-title">
+  <div class="fe-head">
+    <div>
+      <div class="fe-head-sub">여기어때 잘난체 고딕 · 여행 딩뱃</div>
+      <h2 id="dingbat-picker-title">✨ 이모티콘 추가 & 색상 선택</h2>
+    </div>
+    <button type="button" class="shot-picker-close" aria-label="닫기" onclick="closeDingbatPicker()">✕</button>
+  </div>
+  <div class="db-preview-bar">
+    <div class="db-preview-left">
+      <div id="db-preview-tile" class="db-preview-tile" aria-hidden="true"></div>
+      <div class="min-w-0">
+        <div id="db-preview-name" class="db-preview-name">딩뱃을 골라주세요</div>
+        <div id="db-preview-sub" class="db-preview-sub">색상을 바꾼 뒤 내 이모티콘에 추가할 수 있어요</div>
+      </div>
+    </div>
+    <span id="db-preview-chip" class="memo-tag-chip" style="pointer-events:none;"></span>
+  </div>
+  <div class="db-color-bar">
+    <span class="db-color-label">색상</span>
+    <div id="db-color-swatches" class="db-swatches"></div>
+    <label class="db-color-custom" title="원하는 색상을 직접 선택">
+      <input id="db-color-native" type="color" value="#3182F6" oninput="setDingbatPickerColor(this.value)" />
+      <span>직접</span>
+    </label>
+  </div>
+  <div id="db-cat-bar" class="db-cat-bar no-scrollbar" role="tablist" aria-label="딩뱃 분류"></div>
+  <div class="db-grid-wrap">
+    <div id="db-grid" class="db-grid"></div>
+  </div>
+  <div class="fe-foot">
+    <button type="button" class="dialog-choice fe-reset-btn" onclick="closeDingbatPicker()">닫기</button>
+    <button type="button" id="db-apply-btn" class="dialog-choice dialog-choice-primary fe-apply-btn" onclick="applyPickedDingbat()">내 이모티콘에 추가 & 선택</button>
   </div>
 </dialog>
 
