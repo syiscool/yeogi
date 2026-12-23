@@ -785,7 +785,7 @@
           내 여행에 맞는 장소를<br />추천받아 보세요
         </h1>
         <p class="text-sm sm:text-base text-[#4E5968] leading-relaxed">
-          교통편·숙소·대략적인 일정과 여행 목적, 취향을 입력하면 AI가 동선에 맞춰 평가가 좋은 음식점, 카페, 쇼핑 장소, 명소, 체험, 박물관 등을 추천합니다. 마음에 드는 곳을 골라 나만의 여행 가이드북을 완성하세요.
+          일정과 취향을 입력하면 AI가 동선에 맞는 맛집·명소를 추천해 나만의 여행 가이드북을 완성해 드립니다.
         </p>
 
         <div class="pt-2 flex flex-wrap gap-2.5">
@@ -838,7 +838,7 @@
         <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-2">
           <div>
             <div class="text-xs font-bold text-navy flex items-center gap-1.5">🗺️ 오늘의 루트 지도</div>
-            <div id="map-route-subtitle" class="text-[11px] text-gray-500">주요 거점을 순서대로 표시합니다.</div>
+            <div id="map-route-subtitle" class="text-[11px] text-gray-500" hidden></div>
           </div>
           <div id="map-header-actions" class="flex items-center gap-1.5">
             <button type="button" onclick="resetMapBounds()" class="px-2.5 py-1 rounded-lg bg-ivory hover:bg-terracottaLight text-[11px] font-bold text-navy transition cursor-pointer">
@@ -869,7 +869,6 @@
 
       </div>
 
-<p class="text-sm text-gray-600">카테고리는 여러 개 선택할 수 있어요. 전체를 누르면 선택이 해제됩니다.</p>
 
       <div id="food-hub-sections" class="space-y-6"></div>
     </section>
@@ -902,7 +901,6 @@
             <h3 class="font-serif text-base sm:text-lg font-bold text-navy flex items-center gap-2">
               <span>🌐</span> 실시간 현지어 번역기 & 말로 듣기
             </h3>
-            <p class="text-xs text-gray-500 mt-0.5">한글로 입력하면 여행지 현지어로 번역하고 한글 발음과 음성으로 읽어드립니다.</p>
           </div>
           <select id="translator-target-lang" class="rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
             <option value="AUTO">✨ 여행지 현지어 (자동)</option>
@@ -994,11 +992,11 @@
           <button type="button" onclick="cancelEditFamilyMemo()" class="text-amber-700 underline cursor-pointer">수정 취소</button>
         </div>
 
-        <textarea id="family-memo-input" rows="4" placeholder="메모를 입력하세요... (예: 돈키호테에서 동전파스, 휴족시간 사기 / URL을 입력하면 자동으로 클릭 가능한 하이퍼링크가 됩니다)" class="w-full rounded-2xl bg-ivory border border-gray-200 p-4 text-sm focus:outline-none focus:border-terracotta"></textarea>
+        <textarea id="family-memo-input" rows="4" placeholder="메모를 입력하세요... (예: 돈키호테에서 동전파스, 휴족시간 사기)" class="w-full rounded-2xl bg-ivory border border-gray-200 p-4 text-sm focus:outline-none focus:border-terracotta"></textarea>
 
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold text-navy">🏷️ 태그 선택 <span class="font-normal text-gray-400">(복수 선택 가능)</span></div>
+            <div class="text-xs font-bold text-navy">🏷️ 태그 선택</div>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="toggleAddTagPanel()" class="px-3 py-1 rounded-xl bg-terracottaLight hover:bg-terracotta/20 text-terracotta text-xs font-bold transition cursor-pointer">
                 + 태그 추가
@@ -1111,10 +1109,8 @@
             </div>
           </div>
 
-          <div>
-            <span id="wiz-nights-badge" class="inline-block px-3 py-1 rounded-full bg-terracottaLight text-terracotta text-xs font-bold">
-              날짜를 선택하면 박수가 자동 계산됩니다
-            </span>
+          <div id="wiz-nights-wrap" hidden>
+            <span id="wiz-nights-badge" class="inline-block px-3 py-1 rounded-full bg-terracottaLight text-terracotta text-xs font-bold"></span>
           </div>
 
           <div class="relative">
@@ -1165,7 +1161,7 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-navy mb-1">여행 테마 <span class="text-gray-400 font-normal">(선택 · 복수 선택 가능)</span></label>
+            <label class="block text-xs font-bold text-navy mb-1">여행 테마 <span class="text-gray-400 font-normal">(복수 선택 가능)</span></label>
             <div id="wiz-theme-chips" class="flex flex-wrap gap-2 mt-1.5">
               <button type="button" onclick="toggleChip(this)" data-value="아이와 함께하는 여행" class="wiz-chip px-3.5 py-2 rounded-full border border-gray-200 bg-white text-xs font-semibold text-navy hover:border-terracotta transition cursor-pointer">👶 아이와 함께</button>
               <button type="button" onclick="toggleChip(this)" data-value="효도 여행" class="wiz-chip px-3.5 py-2 rounded-full border border-gray-200 bg-white text-xs font-semibold text-navy hover:border-terracotta transition cursor-pointer">👴 효도 여행</button>
@@ -1750,8 +1746,9 @@
       const isDomestic = isCurrentTripDomestic();
       const stops = (dayObj?.mapStops || []).filter(s => typeof s.lat === 'number' && typeof s.lng === 'number');
       subEl.textContent = isDomestic
-        ? `${dayObj?.themeTitle || '오늘의 핵심 루트'} · 아래 거점을 누르면 네이버 지도로 바로 이동합니다`
-        : (dayObj?.themeTitle || '주요 거점을 순서대로 표시합니다.');
+        ? (dayObj?.themeTitle ? `${dayObj.themeTitle} · 아래 거점을 누르면 네이버 지도로 바로 이동합니다` : '아래 거점을 누르면 네이버 지도로 바로 이동합니다')
+        : (dayObj?.themeTitle || '');
+      subEl.hidden = !subEl.textContent.trim();
 
       if (actionsEl) {
         const firstStop = stops[0];
@@ -2492,6 +2489,7 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
     function onTripDateChanged() {
       const sEl = document.getElementById('wiz-start-date');
       const eEl = document.getElementById('wiz-end-date');
+      const wrap = document.getElementById('wiz-nights-wrap');
       const badge = document.getElementById('wiz-nights-badge');
       if (sEl.value && !eEl.value) eEl.min = sEl.value;
       if (sEl.value && eEl.value) {
@@ -2503,6 +2501,10 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
         } else {
           badge.textContent = '⚠️ 종료일이 시작일보다 빠릅니다';
         }
+        if (wrap) wrap.hidden = false;
+      } else {
+        if (badge) badge.textContent = '';
+        if (wrap) wrap.hidden = true;
       }
       refreshAnchorDateSelects();
     }
@@ -2552,7 +2554,7 @@ const DOM_TICKET_TYPES={
   shotType:'wiz-dom-train',shotBtnText:'📷 KTX·SRT 예약 현황 스크린샷으로 자동입력',
   shotHint:'승차권·예약 현황 스크린샷을 올리면 출발역·도착역과 출발·도착 시각을 자동으로 채워드려요.',
   cardGuide:'가는 편·오는 편 버튼을 눌러 출발역·도착역과 시각을 입력해 주세요. (도착 시각은 비워도 저장할 수 있어요)',
-  subHeader:'KTX · SRT · 24시간제 직접 숫자 입력 (1분 단위)',
+  subHeader:'',
   depLabel:'출발역',arrLabel:'도착역',
   fromPh:'예: 서울역 / 수서역',toPh:'예: 강릉역 / 부산역',
   codePh:'🚄 열차명·번호 (선택 · 예: KTX 805 / SRT 312)',
@@ -2568,7 +2570,7 @@ const DOM_TICKET_TYPES={
   shotType:'wiz-dom-bus',shotBtnText:'📷 고속·시외버스 예매 스크린샷으로 자동입력',
   shotHint:'티머니GO·버스타고 등 예매 스크린샷을 올리면 출발·도착 터미널과 출발·도착 시각을 자동으로 채워드려요.',
   cardGuide:'가는 편·오는 편 버튼을 눌러 출발·도착 터미널과 시각을 입력해 주세요. (도착 시각은 비워도 저장할 수 있어요)',
-  subHeader:'고속 · 시외버스 · 24시간제 직접 숫자 입력 (1분 단위)',
+  subHeader:'',
   depLabel:'출발 터미널',arrLabel:'도착 터미널',
   fromPh:'예: 서울고속버스터미널',toPh:'예: 강릉고속버스터미널',
   codePh:'🚌 버스 등급·회사 (선택 · 예: 우등 / 프리미엄 / 동부고속)',
@@ -2740,7 +2742,7 @@ function openDomesticTicketEditor(kind,dir){
  teState={kind,dir,from,to,trainName:saved?.trainName||'',departureDate,depH,depM,arrH,arrM,confirmNextDay:isSavedNextDay,extraDates:[],error:''};
  dlg.dataset.dir=dir;
  dlg.dataset.kind=kind;
- document.getElementById('te-sub-title').textContent=meta.subHeader;
+ const teSubEl=document.getElementById('te-sub-title');if(teSubEl){teSubEl.textContent=meta.subHeader||'';teSubEl.hidden=!meta.subHeader;}
  document.getElementById('te-title').textContent=`${meta.icon} ${dir==='out'?'가는 편':'오는 편'} ${meta.shortName} 일정`;
  document.getElementById('te-dep-label').textContent=meta.depLabel;
  document.getElementById('te-arr-label').textContent=meta.arrLabel;
@@ -3310,7 +3312,7 @@ function domesticTicketInvalid(p){
 
       feState = { dir, legs, extraDates: [], error: '' };
       dlg.dataset.dir = dir;
-      document.getElementById('fe-sub-title').textContent = isDom ? '국내선 · 24시간제 (5분 단위)' : '국제선 · 각 공항 현지 시각 (24시간제 · 5분 단위)';
+      const feSubEl = document.getElementById('fe-sub-title'); if (feSubEl) { feSubEl.textContent = isDom ? '' : '각 공항 현지 시각'; feSubEl.hidden = isDom; }
       document.getElementById('fe-title').textContent = dir === 'out' ? '🛫 가는 편 비행기 일정' : '🛬 오는 편 비행기 일정';
       const extraDet = document.getElementById('fe-extra-date-details');
       if (extraDet) extraDet.open = false;
@@ -6985,7 +6987,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
           <!-- 1. 참여자 & 카카오페이 송금 링크 관리 -->
           <div class="rounded-2xl bg-ivory/70 border ${editMem ? 'border-amber-400' : 'border-gray-200'} p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-navy">👥 정산 참여자 관리 <span class="font-normal text-gray-500">(새 참여자 추가 시 기존 지출 1/N에도 자동 반영됩니다)</span></div>
+              <div class="text-xs font-extrabold text-navy">👥 정산 참여자 관리</div>
               ${editMem ? '<button type="button" onclick="cancelEditSettlementMember()" class="text-xs text-amber-700 font-bold underline cursor-pointer">참여자 수정 취소</button>' : ''}
             </div>
             <div class="flex flex-wrap gap-2">
@@ -7992,7 +7994,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if (!tok) {
         if (tile) tile.innerHTML = '<span style="font-size:12px;color:#94A3B8;">없음</span>';
         if (nameEl) nameEl.textContent = '딩뱃을 골라주세요';
-        if (subEl) subEl.textContent = '아래에서 원하는 여행 딩뱃을 선택하세요';
+        if (subEl) { subEl.textContent = ''; subEl.hidden = true; }
         if (chipEl) chipEl.hidden = true;
         if (applyBtn) applyBtn.disabled = true;
         return;
@@ -8000,7 +8002,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const label = tok.slice(1);
       if (tile) tile.innerHTML = `<span class="jalnan-dingbat" style="color:${color}">${escapeHtml(tok)}</span>`;
       if (nameEl) nameEl.textContent = label;
-      if (subEl) subEl.textContent = `${tok} · ${color}`;
+      if (subEl) { subEl.textContent = `${tok} · ${color}`; subEl.hidden = false; }
       if (chipEl) {
         chipEl.hidden = false;
         chipEl.innerHTML = `<span class="jalnan-dingbat memo-dingbat-glyph" style="color:${color}" aria-hidden="true">${escapeHtml(tok)}</span><span>${escapeHtml(label)}</span>`;
@@ -8986,7 +8988,6 @@ if(!trialSession)await restoreTrial();
 <dialog id="dates" aria-labelledby="dateTitle">
   <div class="cal-head">
     <div>
-      <div id="dateSubTitle" class="cal-head-sub">대한민국 공휴일 표시 · 스크롤로 연속 선택</div>
       <h2 id="dateTitle">여행 기간 선택</h2>
     </div>
     <button type="button" class="shot-picker-close" aria-label="닫기" id="dateClose">✕</button>
@@ -9024,7 +9025,7 @@ if(!trialSession)await restoreTrial();
 <dialog id="flight-editor-dialog" aria-labelledby="fe-title">
   <div class="fe-head">
     <div>
-      <div id="fe-sub-title" class="fe-head-sub">국제선 · 각 공항 현지 시각 (24시간제 · 5분 단위)</div>
+      <div id="fe-sub-title" class="fe-head-sub">각 공항 현지 시각</div>
       <h2 id="fe-title">🛫 가는 편 비행기 일정</h2>
     </div>
     <button type="button" class="shot-picker-close" aria-label="닫기" onclick="closeFlightEditor()">✕</button>
@@ -9056,7 +9057,7 @@ if(!trialSession)await restoreTrial();
 <dialog id="train-editor-dialog" aria-labelledby="te-title">
   <div class="fe-head">
     <div>
-      <div id="te-sub-title" class="fe-head-sub">KTX · SRT · 24시간제 직접 숫자 입력 (1분 단위)</div>
+      <div id="te-sub-title" class="fe-head-sub" hidden></div>
       <h2 id="te-title">🚄 가는 편 KTX·SRT 일정</h2>
     </div>
     <button type="button" class="shot-picker-close" aria-label="닫기" onclick="closeTrainEditor()">✕</button>
@@ -9102,7 +9103,7 @@ if(!trialSession)await restoreTrial();
         <div class="fe-node-card">
           <div class="fe-node-head">
             <span id="te-arr-label" class="fe-node-title is-final">도착역</span>
-            <span id="te-arr-hint" class="fe-node-hint">도착 시각은 비워도 저장 가능 (선택)</span>
+            <span id="te-arr-hint" class="fe-node-hint">(선택)</span>
             <button type="button" id="te-arr-clear" class="re-same-btn" hidden onclick="clearTeArrivalTime()">시각 비우기</button>
           </div>
           <div class="te-place-time-row">
@@ -9152,7 +9153,6 @@ if(!trialSession)await restoreTrial();
 <dialog id="rental-editor-dialog" aria-labelledby="re-title">
   <div class="fe-head">
     <div>
-      <div class="fe-head-sub">렌터카 · 현지 24시간제 (5분 단위)</div>
       <h2 id="re-title">🚗 렌터카 인수 · 반납 일정</h2>
     </div>
     <button type="button" class="shot-picker-close" aria-label="닫기" onclick="closeRentalEditor()">✕</button>
@@ -9240,7 +9240,6 @@ if(!trialSession)await restoreTrial();
 <dialog id="dingbat-picker-dialog" aria-labelledby="dingbat-picker-title">
   <div class="fe-head">
     <div>
-      <div class="fe-head-sub">여기어때 잘난체 고딕 · 여행 딩뱃</div>
       <h2 id="dingbat-picker-title">✨ 이모티콘 추가 & 색상 선택</h2>
     </div>
     <button type="button" class="shot-picker-close" aria-label="닫기" onclick="closeDingbatPicker()">✕</button>
@@ -9250,7 +9249,7 @@ if(!trialSession)await restoreTrial();
       <div id="db-preview-tile" class="db-preview-tile" aria-hidden="true"></div>
       <div class="min-w-0">
         <div id="db-preview-name" class="db-preview-name">딩뱃을 골라주세요</div>
-        <div id="db-preview-sub" class="db-preview-sub">색상을 바꾼 뒤 내 이모티콘에 추가할 수 있어요</div>
+        <div id="db-preview-sub" class="db-preview-sub" hidden></div>
       </div>
     </div>
     <span id="db-preview-chip" class="memo-tag-chip" style="pointer-events:none;"></span>
@@ -9891,7 +9890,6 @@ bindSafeBackdropClose(document.getElementById('rental-editor-dialog'), closeRent
   pair=host?[...host.querySelectorAll('.range-date')]:[el('wiz-start-date'),el('wiz-end-date')];
   labels=hotel?['체크인','체크아웃']:['시작일','종료일'];
   el('dateTitle').textContent=hotel?'🏨 숙박 기간 선택':'📅 여행 기간 선택';
-  el('dateSubTitle').textContent=hotel?'체크인·체크아웃 날짜를 순서대로 선택하세요 (1박 이상)':'여행 시작일과 종료일을 스크롤하며 선택하세요';
   start=cleanTicketDate(pair[0].value);
   end=cleanTicketDate(pair[1].value);
   const seed=cleanTicketDate(input.value)||start||end||cleanTicketDate(el('wiz-start-date')?.value)||todayIso;
