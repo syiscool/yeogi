@@ -1322,7 +1322,7 @@
 
           <div id="wiz-anchors-list" class="space-y-2.5"></div>
           <div class="flex justify-end pt-1">
-            <button type="button" onclick="addAnchorRow()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs font-bold transition cursor-pointer">+ 일정 추가</button>
+            <button type="button" onclick="addAnchorRow('', '시간 무관', '', '', false, true)" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs font-bold transition cursor-pointer">+ 일정 추가</button>
           </div>
         </div>
 
@@ -3666,7 +3666,28 @@ function domesticTicketInvalid(p){
 
     const anchorTimeRanges={'새벽':'04~07','아침':'07~10','오전':'10~12','점심':'12~15','오후':'15~17','저녁':'17~21','심야':'21~04','야간':'21~04'};
     function anchorTimeDescription(t){return t+(anchorTimeRanges[t]?' '+anchorTimeRanges[t]:'')}
-    function addAnchorRow(dateVal = '', timeSlot = '시간 무관', place = '', activity = '', isAiRec = false) {
+    function scrollAnchorIntoView(el, list) {
+      if (!el) return;
+      const scrollContainer = list?.closest('.overflow-y-auto');
+      requestAnimationFrame(() => {
+        if (scrollContainer) {
+          const cRect = scrollContainer.getBoundingClientRect();
+          const eRect = el.getBoundingClientRect();
+          const targetTop = scrollContainer.scrollTop + (eRect.bottom - cRect.bottom) + 56;
+          scrollContainer.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+        } else {
+          el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+        setTimeout(() => {
+          const placeInput = el.querySelector('.anchor-place');
+          if (placeInput && !placeInput.disabled) {
+            try { placeInput.focus({ preventScroll: true }); } catch (e) {}
+          }
+        }, 260);
+      });
+    }
+
+    function addAnchorRow(dateVal = '', timeSlot = '시간 무관', place = '', activity = '', isAiRec = false, scrollToBottom = false) {
       const list = document.getElementById('wiz-anchors-list');
       const slot = timeSlot === '야간' ? '심야' : (timeSlot === '늦은 오후' ? '오후' : timeSlot);
       const slots = ['새벽', '아침', '오전', '점심', '오후', '저녁', '심야', '종일', '시간 무관'];
@@ -3701,6 +3722,7 @@ function domesticTicketInvalid(p){
         </div>
       `;
       list.appendChild(div);
+      if (scrollToBottom) scrollAnchorIntoView(div, list);
     }
 
     function toggleAnchorRowAi(btn) {
