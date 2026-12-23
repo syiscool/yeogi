@@ -7,33 +7,33 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
-  <!-- 여기어때 잘난체 (제목·로고·버튼용) & 여기어때 잘난체 고딕 (본문·딩벳용) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <!-- Theme palette: edit this block to recolor the app and every place category. -->
+  <!-- Minimal Clean Theme Palette (B. 미니멀 클린 · Toss/Apple 톤) -->
   <style id="theme-palette">
 :root{
-  --theme-ivory: 250 247 242;
-  --theme-navy: 27 42 65;
-  --theme-terracotta: 200 75 17;
-  --theme-terracottaLight: 251 234 226;
-  --theme-sage: 61 107 91;
-  --theme-sageLight: 231 241 237;
+  --theme-ivory: 245 247 250;
+  --theme-navy: 25 31 40;
+  --theme-terracotta: 49 130 246;
+  --theme-terracottaLight: 232 243 255;
+  --theme-sage: 17 138 100;
+  --theme-sageLight: 232 248 242;
   /* Dialog decisions: change these tokens to recolor all required actions. */
   --dialog-primary-bg:rgb(var(--theme-terracotta)); --dialog-primary-fg:#FFFFFF;
-  --dialog-neutral-bg:#EDF1F5; --dialog-neutral-fg:rgb(var(--theme-navy));
-  --award-ribbon-color:#2764A8; --award-star-color:#B5352C;
-  --food-bg:#FFF3EB; --food-edge:#EDCDBB; --food-chip:#F8DFD1; --food-ink:#A73D13;
-  --cafe-bg:#F5F0FC; --cafe-edge:#DCD0EB; --cafe-chip:#E8DDF7; --cafe-ink:#674494;
-  --bar-bg:#FDF0F4; --bar-edge:#EBCCDA; --bar-chip:#F6DCE6; --bar-ink:#9B3C64;
-  --shopping-bg:#EEF5FF; --shopping-edge:#CADCF3; --shopping-chip:#DCE9FA; --shopping-ink:#325E95;
-  --nature-bg:#EEF7EB; --nature-edge:#CCDCC5; --nature-chip:#DCECD6; --nature-ink:#41673A;
-  --activity-bg:#EAF8F6; --activity-edge:#BCDFD9; --activity-chip:#CFEAE5; --activity-ink:#256E66;
-  --indoor-bg:#F0F2F6; --indoor-edge:#D4DAE5; --indoor-chip:#E0E5EE; --indoor-ink:#4B5D7A;
-  --other-bg:#F8F7F3; --other-edge:#DDDBD4; --other-chip:#EDEBE5; --other-ink:#555C68;
-  --place-rating-bg:#FFFDF8; --place-neutral-edge:#E1E3E7; --place-surface:#FFFFFF;
-  --place-tip-bg:rgba(255,255,255,.78); --place-muted:#667385; --place-pin-color:#C85A64;
-  --place-action-edge:#B1CDBD; --place-delete-bg:#FFF6F3; --place-delete-ink:#AB3928; --place-delete-edge:#EDC1B7;
+  --dialog-neutral-bg:#F2F4F6; --dialog-neutral-fg:rgb(var(--theme-navy));
+  --award-ribbon-color:#2563EB; --award-star-color:#DC2626;
+  --food-bg:#FFFFFF; --food-edge:#EAECEF; --food-chip:#FFF1EB; --food-ink:#C2410C;
+  --cafe-bg:#FFFFFF; --cafe-edge:#EAECEF; --cafe-chip:#F3EEFF; --cafe-ink:#6D28D9;
+  --bar-bg:#FFFFFF; --bar-edge:#EAECEF; --bar-chip:#FCEBF2; --bar-ink:#BE185D;
+  --shopping-bg:#FFFFFF; --shopping-edge:#EAECEF; --shopping-chip:#EAF3FF; --shopping-ink:#1D4ED8;
+  --nature-bg:#FFFFFF; --nature-edge:#EAECEF; --nature-chip:#ECF8F0; --nature-ink:#15803D;
+  --activity-bg:#FFFFFF; --activity-edge:#EAECEF; --activity-chip:#E8F8F5; --activity-ink:#0F766E;
+  --indoor-bg:#FFFFFF; --indoor-edge:#EAECEF; --indoor-chip:#F1F3F7; --indoor-ink:#334155;
+  --other-bg:#FFFFFF; --other-edge:#EAECEF; --other-chip:#F2F4F6; --other-ink:#4E5968;
+  --place-rating-bg:#F8FAFC; --place-neutral-edge:#E5E8EB; --place-surface:#FFFFFF;
+  --place-tip-bg:#F7F9FC; --place-muted:#6B7684; --place-pin-color:#3182F6;
+  --place-action-edge:#C8E6DB; --place-delete-bg:#FFF5F5; --place-delete-ink:#D92D20; --place-delete-edge:#FECACA;
 }
   </style>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -50,8 +50,8 @@
             sageLight: 'rgb(var(--theme-sageLight) / <alpha-value>)'
           },
           fontFamily: {
-            sans: ['SUITE', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
-            serif: ['Jalnan', 'yg-jalnan', '여기어때 잘난체', 'Noto Sans KR', 'sans-serif']
+            sans: ['Pretendard Variable', 'Pretendard', 'SUITE', 'Inter', 'Noto Sans KR', '-apple-system', 'sans-serif'],
+            serif: ['Pretendard Variable', 'Pretendard', 'SUITE', 'Inter', 'Noto Sans KR', '-apple-system', 'sans-serif']
           }
         }
       }
@@ -97,40 +97,38 @@
       src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/SUITE-Bold.woff2") format("woff2");
     }
 
-    /* === 2. 기본 타이포그래피 · 가독성 · 공통 유틸리티 (Base & Readability) === */
+    /* === 2. 기본 타이포그래피 · 가독성 · 공통 유틸리티 (Minimal Clean) === */
     body {
-      --read: SUITE, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      --read: 'Pretendard Variable', 'Pretendard', SUITE, Inter, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: rgb(var(--theme-ivory));
       color: rgb(var(--theme-navy));
       font-family: var(--read);
-      font-size: 16px;
-      line-height: 1.7;
-      letter-spacing: -0.01em;
+      font-size: 15.5px;
+      line-height: 1.65;
+      letter-spacing: -0.015em;
       word-break: keep-all;
       overflow-wrap: anywhere;
       overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
     }
     h1, h2, h3, .font-title, .btn-primary, #wiz-next-btn, #wiz-generate-btn {
-      font-family: 'Jalnan', 'yg-jalnan', '여기어때 잘난체', 'Noto Sans KR', sans-serif;
-      letter-spacing: -0.02em;
+      font-family: var(--read);
+      letter-spacing: -0.025em;
     }
     .jalnan-dingbat {
-      font-family: 'JalnanGothic', '여기어때 잘난체 고딕', 'Noto Sans KR', sans-serif;
-      font-variant-ligatures: normal;
-      font-feature-settings: "liga" 1;
-      font-size: 1.15em;
+      font-family: var(--read);
+      font-size: 1.05em;
       line-height: 1;
       vertical-align: middle;
     }
-    body :is(.text-xs, [class~="text-[10px]"], [class~="text-[11px]"], [class~="text-[12px]"]) { font-size: 14px; line-height: 1.55; }
+    body :is(.text-xs, [class~="text-[10px]"], [class~="text-[11px]"], [class~="text-[12px]"]) { font-size: 13.5px; line-height: 1.5; }
     body .text-sm { font-size: 15px; line-height: 1.6; }
-    body :is(.font-extrabold, .font-bold) { font-weight: 600; }
-    body :is(h1, h2, h3, .font-title, .font-serif, .btn-primary),
-    body #wiz-next-btn,
-    body #wiz-generate-btn { font-weight: 400; font-synthesis: none; }
-    body h2.font-serif, #wiz-step-title { font-size: clamp(20px, 3vw, 22px); }
-    body h1.font-serif { font-size: clamp(24px, 4vw, 30px); }
-    body header .font-title { font-size: 22px; }
+    body :is(.font-extrabold, .font-bold) { font-weight: 700; }
+    body :is(h1, h2, h3, .font-title, .font-serif) { font-weight: 700; }
+    body h1.font-serif { font-size: clamp(24px, 4vw, 32px); font-weight: 800; letter-spacing: -0.03em; }
+    body h2.font-serif, #wiz-step-title { font-size: clamp(19px, 2.8vw, 22px); font-weight: 700; }
+    body header .font-title { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
+    body #wiz-next-btn, body #wiz-generate-btn { font-weight: 700; }
     body button:not(.btn-primary):not(.font-serif):not(#wiz-next-btn):not(#wiz-generate-btn) { font-family: var(--read); font-weight: 600; letter-spacing: 0; }
     body button:not([class*="w-"][class*="h-"]),
     body button.nav-btn,
@@ -201,7 +199,8 @@
       color: rgb(var(--theme-navy)); font-size: 14px; font-weight: 700; line-height: 1.25;
       white-space: nowrap; transition: background .15s, border-color .15s; cursor: pointer;
     }
-    #guide-main-tabs .guide-tab-btn[aria-pressed="true"] { background: rgb(var(--theme-terracotta)); border-color: rgb(var(--theme-terracotta)); color: white; }
+    #guide-main-tabs .guide-tab-btn[aria-pressed="true"] { background: rgb(var(--theme-terracotta)); border-color: rgb(var(--theme-terracotta)); color: white; box-shadow: 0 4px 12px rgb(var(--theme-terracotta) / .24); }
+    .guide-tab-svg { width: 17px; height: 17px; flex: none; stroke-width: 2; }
     #guide-main-tabs .guide-tab-btn:hover:not([aria-pressed="true"]) { border-color: rgb(var(--theme-terracotta)); }
     #guide-main-tabs .guide-tab-btn:focus-visible, .event-actions button:focus-visible { outline: 2px solid rgb(var(--theme-navy)); outline-offset: 2px; }
     .guide-tab-icon { font-size: 16px; line-height: 1.1; }
@@ -228,8 +227,8 @@
     .tripToolbar .stripArrow[hidden] { display: none; }
     .guide-title-line { display: flex; align-items: baseline; gap: .3em; min-width: 0; }
     .guide-title-text { font: inherit; text-align: left; word-break: break-word; min-width: 0; border: 1px solid transparent; border-radius: 8px; padding: 2px 4px; color: inherit; cursor: text; }
-    .guide-title-text:hover, .guide-title-text:focus-visible { border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .08); outline: none; }
-    .guide-title-input { flex: 1; min-width: 0; width: 100%; font: inherit; line-height: inherit; color: rgb(var(--theme-navy)); border: 1px solid var(--dialog-neutral-bg); border-radius: 8px; padding: 2px 6px; background: white; outline: 2px solid rgba(255, 255, 255, .35); }
+    .guide-title-text:hover, .guide-title-text:focus-visible { border-color: #D1D6DB; background: #F2F4F6; outline: none; }
+    .guide-title-input { flex: 1; min-width: 0; width: 100%; font: inherit; line-height: inherit; color: rgb(var(--theme-navy)); border: 1.5px solid rgb(var(--theme-terracotta)); border-radius: 10px; padding: 2px 8px; background: white; outline: 3px solid rgb(var(--theme-terracotta) / .14); }
     .guide-title-text[hidden], .guide-title-input[hidden], .dom-ticket[hidden] { display: none !important; }
     .event-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .event-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-height: 42px; min-width: 0; }
@@ -307,7 +306,8 @@
     .place-group-title { display: flex; align-items: center; gap: 10px; color: var(--place-ink); font-size: 16px; font-weight: 800; margin: 0 0 9px; }
     .place-group-title::after { content: ""; height: 1px; flex: 1; background: var(--place-edge); }
     .place-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .place-card { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 14px; border: 1px solid var(--place-edge); border-radius: 16px; background: var(--place-bg); color: rgb(var(--theme-navy)); overflow-wrap: anywhere; }
+    .place-card { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid var(--place-edge); border-radius: 18px; background: var(--place-bg); color: rgb(var(--theme-navy)); box-shadow: 0 2px 8px rgba(25, 31, 40, .03); overflow-wrap: anywhere; transition: box-shadow .18s, border-color .18s; }
+    .place-card:hover { box-shadow: 0 8px 20px rgba(25, 31, 40, .06); }
     .place-card-wished { outline: 2px solid rgb(var(--theme-terracotta)); outline-offset: -2px; }
     .place-card-main, .place-card-actions { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
     .place-card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -408,14 +408,15 @@
     .wiz-ai-guide-btn { flex: none; white-space: nowrap; padding: 6px 11px; min-height: 36px !important; border-radius: 10px; background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); font-size: 13px; font-weight: 700; cursor: pointer; }
     .wiz-ai-guide-btn:hover { background: rgb(var(--theme-terracotta)); color: white; }
     .booking-link-note { font-size: 13px; line-height: 1.55; color: var(--place-muted); }
-    .ticket { background: #fff6ef; border: 1px solid #f1d8c8; border-radius: 16px; padding: 14px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+    .ticket { background: #F7FAFF; border: 1px solid #D6E7FF; border-radius: 18px; padding: 15px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
     .ticket button { white-space: normal; }
     .dom-ticket { background: white; border: 1px solid var(--place-neutral-edge); border-radius: 16px; padding: 14px; display: grid; gap: 12px; }
     .dom-ticket-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .dom-ticket-leg { min-width: 0; background: rgb(var(--theme-ivory)); border: 1px solid var(--place-neutral-edge); border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
     .dom-ticket-leg .entry { background: white; }
     .dom-ticket-shot { border: 1px solid var(--place-neutral-edge); border-radius: 10px; padding: 9px; min-height: 44px; background: white; color: rgb(var(--theme-navy)); font-size: 13px; font-weight: 700; }
-    .airLaunch { border: 1px solid #b8cfc6; border-radius: 12px; background: #eef6f2; color: #285645; padding: 9px 6px; font-size: 15px; white-space: pre-line; }
+    .airLaunch { border: 1px solid #D6E7FF; border-radius: 12px; background: #F0F6FF; color: #1D64D8; padding: 9px 10px; font-size: 14.5px; font-weight: 700; white-space: pre-line; transition: background .15s, border-color .15s; }
+    .airLaunch:hover { background: #E3EFFF; border-color: #B4D2FF; }
     .flight-dir-badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 9999px; background: rgb(var(--theme-ivory)); color: var(--place-muted); border: 1px solid var(--place-neutral-edge); }
     .flight-dir-badge.has-stops { background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); border-color: transparent; }
     .flight-empty-box { border: 1.5px dashed #cbd5e1; border-radius: 14px; background: rgb(var(--theme-ivory)); padding: 14px 12px; text-align: center; display: grid; gap: 8px; }
@@ -462,12 +463,12 @@
     @media (max-width: 500px) { .dom-ticket-grid { grid-template-columns: 1fr; } }
 
     /* === 7. 세로 연속 스크롤 달력 (Date Picker: #dates · 여행 기간 & 숙소 전용) === */
-    #dates { margin: auto; width: min(440px, 95vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 22px 68px rgba(16, 32, 51, .38); border: 0; font: 500 15px/1.4 var(--read); }
+    #dates { margin: auto; width: min(440px, 95vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); border: 1px solid #E5E8EB; font: 500 15px/1.4 var(--read); }
     #dates[open] { display: flex; flex-direction: column; }
-    #dates::backdrop { background: rgba(13, 27, 46, .68); }
-    .cal-head { background: rgb(var(--theme-navy)); color: white; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
-    .cal-head-sub { font-size: 12px; font-weight: 700; color: #fcd34d; }
-    .cal-head h2 { font-size: 20px; line-height: 1.3; margin: 2px 0 0; }
+    #dates::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
+    .cal-head { background: #ffffff; color: rgb(var(--theme-navy)); padding: 18px 20px 14px; border-bottom: 1px solid #EEF0F4; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
+    .cal-head-sub { font-size: 12px; font-weight: 700; color: rgb(var(--theme-terracotta)); }
+    .cal-head h2 { font-size: 19px; font-weight: 800; line-height: 1.3; margin: 2px 0 0; }
     .cal-summary { background: rgb(var(--theme-ivory)); border-bottom: 1px solid #ebe6dd; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; flex: none; }
     .cal-summary-main { display: grid; gap: 2px; text-align: left; }
     .cal-summary-range { font-size: 15px; font-weight: 700; color: rgb(var(--theme-navy)); }
@@ -511,12 +512,12 @@
     .cal-more-btn:hover { border-color: rgb(var(--theme-sage)); color: rgb(var(--theme-sage)); }
     .cal-footnote { font-size: 12px; color: var(--place-muted); text-align: center; padding: 0 18px 8px; margin: 0; flex: none; }
     /* === 7b. 프로토타입 스타일 타임라인 모달 (항공편 · KTX/SRT · 렌터카 공용) === */
-    #flight-editor-dialog, #train-editor-dialog, #rental-editor-dialog { margin: auto; width: min(520px, 95vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 22px 68px rgba(16, 32, 51, .38); border: 0; }
+    #flight-editor-dialog, #train-editor-dialog, #rental-editor-dialog { margin: auto; width: min(520px, 95vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); border: 1px solid #E5E8EB; }
     #flight-editor-dialog[open], #train-editor-dialog[open], #rental-editor-dialog[open] { display: flex; flex-direction: column; }
-    #flight-editor-dialog::backdrop, #train-editor-dialog::backdrop, #rental-editor-dialog::backdrop { background: rgba(13, 27, 46, .68); }
-    .fe-head { background: rgb(var(--theme-navy)); color: white; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
-    .fe-head-sub { font-size: 12px; font-weight: 700; color: #fcd34d; letter-spacing: -.01em; }
-    .fe-head h2 { font-size: 20px; line-height: 1.3; margin: 2px 0 0; }
+    #flight-editor-dialog::backdrop, #train-editor-dialog::backdrop, #rental-editor-dialog::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
+    .fe-head { background: #ffffff; color: rgb(var(--theme-navy)); padding: 18px 20px 14px; border-bottom: 1px solid #EEF0F4; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
+    .fe-head-sub { font-size: 12px; font-weight: 700; color: rgb(var(--theme-terracotta)); letter-spacing: -.01em; }
+    .fe-head h2 { font-size: 19px; font-weight: 800; line-height: 1.3; margin: 2px 0 0; }
     .fe-summary-bar { background: rgb(var(--theme-ivory)); border-bottom: 1px solid #ebe6dd; padding: 13px 20px; display: grid; gap: 6px; flex: none; text-align: left; }
     .fe-summary-route { font-size: 15px; font-weight: 700; color: rgb(var(--theme-navy)); line-height: 1.4; word-break: keep-all; }
     .fe-summary-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -598,13 +599,30 @@
     .re-same-btn:hover { background: rgb(var(--theme-sage)); color: white; }
     .re-same-btn[hidden] { display: none !important; }
 
-    /* === 8. 공통 다이얼로그 · 진행 모달 · API 공유 · 체험판 배너 (Dialogs & Invites) === */
-    #updateProgress::backdrop { background: rgba(13, 27, 46, .68); }
-    #updateProgress > div:not([hidden]) { color: rgb(var(--theme-sage)); font-weight: bold; }
-    #updateProgress h2 { background: rgb(var(--theme-navy)); color: white; margin: -24px -24px 20px; padding: 22px 12px; border-bottom: 4px solid var(--dialog-primary-bg); }
-    #updateProgress p { line-height: 1.65; word-break: keep-all; }
-    #updateProgress button { font-size: 16px; min-height: 48px; }
-    #updateProgress button:disabled { opacity: .5; }
+    /* === 8. 공통 다이얼로그 · 픽셀 AI 진행 모달 · API 공유 · 체험판 배너 === */
+    #updateProgress { border: 1px solid #E5E8EB; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); background: #ffffff; }
+    #updateProgress::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
+    #updateProgress .up-clock:not([hidden]) { color: rgb(var(--theme-terracotta)); font-size: 13px; font-weight: 700; margin-top: 2px; }
+    #updateProgress h2 { background: #ffffff; color: rgb(var(--theme-navy)); margin: -24px -24px 16px; padding: 20px 20px 14px; border-bottom: 1px solid #EEF0F4; font-size: 18px !important; font-weight: 800; letter-spacing: -0.025em; }
+    #updateProgress p { line-height: 1.6; word-break: keep-all; color: #4E5968; font-size: 14.5px !important; }
+    #updateProgress section button { font-size: 15px; min-height: 48px; }
+    #updateProgress section button:disabled { opacity: .45; }
+    /* 픽셀 여행자 AI 로딩 스테이지 */
+    .px-loader-wrap { margin: 0 0 14px; display: grid; gap: 10px; text-align: left; }
+    .px-loader-wrap[hidden] { display: none !important; }
+    .px-canvas-shell { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #E2E8F0; background: #0F172A; box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+    .px-canvas { display: block; width: 100%; height: auto; aspect-ratio: 320 / 120; image-rendering: pixelated; image-rendering: crisp-edges; }
+    .px-chips-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
+    .px-scene-chip { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 9999px; background: rgba(15, 23, 42, .56); backdrop-filter: blur(6px); color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: -.01em; }
+    .px-sound-btn { pointer-events: auto; width: 30px; height: 30px; min-height: 30px !important; padding: 0; border-radius: 9999px; border: 1px solid rgba(255,255,255,.25); background: rgba(15, 23, 42, .56); backdrop-filter: blur(6px); color: #ffffff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .15s; }
+    .px-sound-btn:hover { background: rgba(15, 23, 42, .8); }
+    .px-sound-btn[aria-pressed="true"] { background: rgb(var(--theme-terracotta)); border-color: rgb(var(--theme-terracotta)); }
+    .px-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .px-step { text-align: center; padding: 5px 4px; border-radius: 9px; background: #F2F4F6; color: #8B95A1; font-size: 11.5px; font-weight: 700; transition: all .2s; white-space: nowrap; }
+    .px-step.is-active { background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); }
+    .px-step.is-done { background: rgb(var(--theme-sageLight)); color: rgb(var(--theme-sage)); }
+    .px-bar-track { width: 100%; height: 6px; border-radius: 9999px; background: #EEF0F4; overflow: hidden; }
+    .px-bar-fill { height: 100%; width: 22%; border-radius: 9999px; background: linear-gradient(90deg, #3182F6, #60A5FA); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
     .dialog-choice { padding: 12px; border-radius: 12px; background: var(--dialog-neutral-bg); color: var(--dialog-neutral-fg); border: 1px solid transparent; font-weight: 700; cursor: pointer; min-height: 44px; }
     .dialog-choice.dialog-choice-primary { background: var(--dialog-primary-bg); color: var(--dialog-primary-fg); }
     .dialog-choice:not(:disabled):hover { filter: brightness(.96); }
@@ -630,12 +648,12 @@
     #family-modal [hidden], #trialBar[hidden] { display: none !important; }
     #trialBar { background: rgb(var(--theme-sageLight)); color: rgb(var(--theme-sage)); padding: 12px; text-align: center; font-size: 15px; }
     #trialBar button { text-decoration: underline; }
-    #shot-picker-dialog { margin: auto; width: min(460px, 94vw); max-height: 92dvh; overflow: auto; border-radius: 22px; background: rgb(var(--theme-ivory)); color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 18px 60px rgba(16, 32, 51, .32); border: 0; }
-    #shot-picker-dialog::backdrop { background: rgba(13, 27, 46, .68); }
-    .shot-picker-head { background: rgb(var(--theme-navy)); color: white; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 4px solid var(--dialog-primary-bg); }
-    .shot-picker-head h2 { font-size: 18px; line-height: 1.35; margin: 0; }
-    .shot-picker-close { width: 38px; height: 38px; min-height: 38px !important; border-radius: 9999px; background: rgba(255, 255, 255, .14); color: white; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
-    .shot-picker-close:hover { background: rgba(255, 255, 255, .24); }
+    #shot-picker-dialog { margin: auto; width: min(460px, 94vw); max-height: 92dvh; overflow: auto; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); border: 1px solid #E5E8EB; }
+    #shot-picker-dialog::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
+    .shot-picker-head { background: #ffffff; color: rgb(var(--theme-navy)); padding: 18px 20px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #EEF0F4; }
+    .shot-picker-head h2 { font-size: 18px; font-weight: 800; line-height: 1.35; margin: 0; }
+    .shot-picker-close { width: 36px; height: 36px; min-height: 36px !important; border-radius: 9999px; background: #F2F4F6; color: #4E5968; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; transition: background .15s, color .15s; }
+    .shot-picker-close:hover { background: #E5E8EB; color: rgb(var(--theme-navy)); }
     .shot-picker-body { padding: 18px; display: grid; gap: 12px; }
     #shot-drop-zone { border: 2px dashed rgb(var(--theme-sage)); background: white; border-radius: 18px; padding: 24px 16px; text-align: center; display: grid; gap: 8px; justify-items: center; transition: background .15s, border-color .15s, transform .15s; cursor: pointer; outline: none; }
     #shot-drop-zone:focus-visible, #shot-drop-zone.is-dragover { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); }
@@ -652,25 +670,29 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 상단 네비게이션 -->
-  <header class="sticky top-0 z-30 bg-navy/95 backdrop-blur-md text-white border-b border-white/10 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <button type="button" onclick="showHomeView()" class="flex items-center gap-2 text-left group cursor-pointer">
-        <span class="w-8 h-8 rounded-xl bg-terracotta flex items-center justify-center text-base shadow-sm group-hover:scale-105 transition">🧭</span>
+  <!-- 상단 네비게이션 (Minimal Clean Glass) -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-lg text-navy border-b border-gray-200/80">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <button type="button" onclick="showHomeView()" class="flex items-center gap-2.5 text-left group cursor-pointer">
+        <span class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-[0_4px_12px_rgba(49,130,246,0.28)] group-hover:scale-105 transition">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </span>
         <div>
-          <div class="font-title font-bold text-base sm:text-lg tracking-tight leading-tight">요기어때여</div>
-          <div class="text-[10px] text-white/60 hidden sm:block">AI 맞춤 장소 추천 · 여행 가이드북</div>
+          <div class="font-title font-extrabold text-navy tracking-tight leading-tight">요기어때여</div>
+          <div class="text-[11px] text-[#6B7684] font-medium hidden sm:block">AI 맞춤 장소 추천 · 여행 가이드북</div>
         </div>
       </button>
 
       <div class="grid grid-cols-3 sm:flex items-stretch gap-1.5 sm:gap-2 w-full sm:w-auto">
-        <button type="button" onclick="openApiModal()" class="nav-btn px-1 sm:px-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1">
-          🔑 <span>내 API키 등록</span>
+        <button type="button" onclick="openApiModal()" class="nav-btn px-1.5 sm:px-3 min-h-[44px] rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1.5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>내 API키 등록</span>
         </button>
-        <button type="button" onclick="openFamilyModal()" class="nav-btn px-1 sm:px-2.5 min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1">
-          🔑 내 API 함께쓰기
+        <button type="button" onclick="openFamilyModal()" class="nav-btn px-1.5 sm:px-3 min-h-[44px] rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1.5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>API 함께쓰기</span>
         </button>
-        <button type="button" onclick="openWizard('international')" class="nav-btn px-1 sm:px-3 min-h-[44px] rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+        <button type="button" onclick="openWizard('international')" class="nav-btn px-2 sm:px-3.5 min-h-[44px] rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-[0_4px_12px_rgba(49,130,246,0.25)] transition cursor-pointer">
           + 새 여행
         </button>
       </div>
@@ -678,25 +700,29 @@
   </header>
 <div id="trialBar" hidden><span id="trialText"></span> <button type="button" onclick="openApiModal()">내 API 키 등록</button></div>
 
-  <!-- ==================== 1. 랜딩 홈 화면 ==================== -->
-  <main id="home-view" class="flex-1 w-full max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-10">
-    <section class="bg-navy text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
-      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-terracotta/20 blur-3xl pointer-events-none"></div>
-      <div class="absolute -left-10 -bottom-16 w-56 h-56 rounded-full bg-sage/25 blur-3xl pointer-events-none"></div>
+  <!-- ==================== 1. 랜딩 홈 화면 (Minimal Clean) ==================== -->
+  <main id="home-view" class="flex-1 w-full max-w-5xl mx-auto px-4 py-7 sm:py-11 space-y-9">
+    <section class="bg-white text-navy rounded-[28px] p-6 sm:p-10 border border-[#E5E8EB] shadow-[0_8px_30px_rgba(25,31,40,0.05)] relative overflow-hidden">
+      <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-terracotta/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute right-20 -bottom-20 w-52 h-52 rounded-full bg-sage/10 blur-3xl pointer-events-none"></div>
 
       <div class="relative z-10 max-w-2xl space-y-4">
-        <h1 class="font-serif text-2xl sm:text-4xl font-bold leading-snug">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracottaLight text-terracotta text-xs font-bold">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+          AI 맞춤 여행 플래너
+        </span>
+        <h1 class="font-serif text-2xl sm:text-4xl font-extrabold text-navy leading-tight">
           내 여행에 맞는 장소를<br />추천받아 보세요
         </h1>
-        <p class="text-sm sm:text-base text-white/85 leading-relaxed">
+        <p class="text-sm sm:text-base text-[#4E5968] leading-relaxed">
           교통편·숙소·대략적인 일정과 여행 목적, 취향을 입력하면 AI가 동선에 맞춰 평가가 좋은 음식점, 카페, 쇼핑 장소, 명소, 체험, 박물관 등을 추천합니다. 마음에 드는 곳을 골라 나만의 여행 가이드북을 완성하세요.
         </p>
 
-        <div class="pt-2 flex flex-wrap gap-3">
-          <button type="button" onclick="openWizard('domestic')" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-white text-navy hover:bg-ivory font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+        <div class="pt-2 flex flex-wrap gap-2.5">
+          <button type="button" onclick="openWizard('domestic')" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
             <span>🇰🇷</span> 국내 여행 만들기
           </button>
-          <button type="button" onclick="openWizard('international')" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-terracotta hover:bg-terracotta/90 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+          <button type="button" onclick="openWizard('international')" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-terracotta hover:bg-terracotta/90 text-white font-bold text-sm shadow-[0_6px_18px_rgba(49,130,246,0.28)] transition flex items-center justify-center gap-2 cursor-pointer">
             <span>✈️</span> 국외 여행 만들기
           </button>
         </div>
@@ -720,15 +746,15 @@
 
   <!-- ==================== 2. 완성된 가이드북 뷰 ==================== -->
   <main id="guide-view" class="hidden flex-1 w-full max-w-5xl mx-auto px-4 py-6 space-y-6 pb-20">
-    <section id="guide-header-card" class="bg-navy text-white rounded-3xl p-5 sm:p-7 shadow-lg space-y-4"></section>
+    <section id="guide-header-card" class="bg-white text-navy rounded-[28px] p-5 sm:p-7 border border-[#E5E8EB] shadow-[0_8px_28px_rgba(25,31,40,0.05)] space-y-4"></section>
 
     <div id="guide-navigation">
       <nav id="guide-main-tabs" aria-label="가이드북 메뉴">
-        <button type="button" onclick="switchGuideTab('timeline')" data-tab="timeline" class="guide-tab-btn" aria-pressed="true" aria-controls="tab-panel-timeline" aria-label="일정 & 루트 지도" title="일정 & 루트 지도"><span class="guide-tab-icon" aria-hidden="true">📅</span><span class="guide-tab-full">일정 & 루트 지도</span><span class="guide-tab-short" aria-hidden="true">일정·지도</span></button>
-        <button type="button" onclick="switchGuideTab('food')" data-tab="food" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-food" aria-label="여행지별 가볼만한 곳" title="여행지별 가볼만한 곳"><span class="guide-tab-icon" aria-hidden="true">📍</span><span class="guide-tab-full">여행지별 가볼만한 곳</span><span class="guide-tab-short" aria-hidden="true">장소 추천</span></button>
-        <button type="button" onclick="switchGuideTab('info')" data-tab="info" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-info" aria-label="예약 · 교통 · 예산" title="예약 · 교통 · 예산"><span class="guide-tab-icon" aria-hidden="true">📋</span><span class="guide-tab-full">예약 · 교통 · 예산</span><span class="guide-tab-short" aria-hidden="true">예약·예산</span></button>
-        <button type="button" onclick="switchGuideTab('phrases')" data-tab="phrases" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-phrases" aria-label="현지 회화 · 준비물" title="현지 회화 · 준비물"><span class="guide-tab-icon" aria-hidden="true">💬</span><span class="guide-tab-full">현지 회화 · 준비물</span><span class="guide-tab-short" aria-hidden="true">회화·준비</span></button>
-        <button type="button" onclick="switchGuideTab('memo')" data-tab="memo" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-memo" aria-label="가족 공유 메모" title="가족 공유 메모"><span class="guide-tab-icon" aria-hidden="true">📝</span><span class="guide-tab-full">가족 공유 메모</span><span class="guide-tab-short" aria-hidden="true">가족 메모</span></button>
+        <button type="button" onclick="switchGuideTab('timeline')" data-tab="timeline" class="guide-tab-btn" aria-pressed="true" aria-controls="tab-panel-timeline" aria-label="일정 & 루트 지도" title="일정 & 루트 지도"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="guide-tab-full">일정 & 루트 지도</span><span class="guide-tab-short" aria-hidden="true">일정·지도</span></button>
+        <button type="button" onclick="switchGuideTab('food')" data-tab="food" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-food" aria-label="여행지별 가볼만한 곳" title="여행지별 가볼만한 곳"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span class="guide-tab-full">여행지별 가볼만한 곳</span><span class="guide-tab-short" aria-hidden="true">장소 추천</span></button>
+        <button type="button" onclick="switchGuideTab('info')" data-tab="info" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-info" aria-label="예약 · 교통 · 예산" title="예약 · 교통 · 예산"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="guide-tab-full">예약 · 교통 · 예산</span><span class="guide-tab-short" aria-hidden="true">예약·예산</span></button>
+        <button type="button" onclick="switchGuideTab('phrases')" data-tab="phrases" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-phrases" aria-label="현지 회화 · 준비물" title="현지 회화 · 준비물"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="guide-tab-full">현지 회화 · 준비물</span><span class="guide-tab-short" aria-hidden="true">회화·준비</span></button>
+        <button type="button" onclick="switchGuideTab('memo')" data-tab="memo" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-memo" aria-label="가족 공유 메모" title="가족 공유 메모"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="guide-tab-full">가족 공유 메모</span><span class="guide-tab-short" aria-hidden="true">가족 메모</span></button>
       </nav>
 <div class="tripToolbar" id="dateToolbar"><div class="toolbarLine"><span class="toolbarLabel">날짜</span><button class="stripArrow" type="button" hidden aria-label="날짜 이전 항목">‹</button><div id="day-selector-pills" class="pillStrip" role="group" aria-label="날짜"></div><button class="stripArrow" type="button" hidden aria-label="날짜 다음 항목">›</button></div></div>
 <div class="tripToolbar" id="hubToolbar" hidden><div class="toolbarLine"><span class="toolbarLabel">거점</span><button class="stripArrow" type="button" hidden aria-label="거점 이전 항목">‹</button><div id="food-hub-pills" class="pillStrip" role="group" aria-label="거점"></div><button class="stripArrow" type="button" hidden aria-label="거점 다음 항목">›</button></div><div class="toolbarLine"><span class="toolbarLabel">분류</span><button class="stripArrow" type="button" hidden aria-label="분류 이전 항목">‹</button><div id="food-category-pills" class="pillStrip" role="group" aria-label="분류"></div><button class="stripArrow" type="button" hidden aria-label="분류 다음 항목">›</button></div></div>
@@ -944,20 +970,20 @@
   </main>
 
   <!-- ==================== 3. 6단계 여행 생성 위자드 모달 ==================== -->
-  <div id="wizard-modal" class="hidden fixed inset-0 z-50 bg-navy/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-ivory w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] animate-fade-up">
-      <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
+  <div id="wizard-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-ivory w-full max-w-2xl rounded-[26px] border border-[#E5E8EB] shadow-[0_24px_64px_rgba(15,23,42,0.2)] overflow-hidden flex flex-col max-h-[92vh] animate-fade-up">
+      <div class="bg-white text-navy px-5 py-4 flex items-center justify-between border-b border-gray-100">
         <div>
           <div class="flex items-center gap-2 mb-1">
-            <span id="wiz-step-badge" class="px-2.5 py-0.5 rounded-full bg-terracotta text-[11px] font-extrabold">STEP 1 / 6</span>
-            <span id="wiz-mode-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold">✈️ 국외 여행</span>
+            <span id="wiz-step-badge" class="px-2.5 py-0.5 rounded-full bg-terracotta text-white text-[11px] font-bold">STEP 1 / 6</span>
+            <span id="wiz-mode-badge" class="px-2.5 py-0.5 rounded-full bg-[#F2F4F6] text-[#4E5968] text-[11px] font-semibold">✈️ 국외 여행</span>
           </div>
-          <h2 id="wiz-step-title" class="font-serif text-lg sm:text-xl font-bold">1. 여행 기본 정보 & 테마</h2>
+          <h2 id="wiz-step-title" class="font-serif text-lg sm:text-xl font-extrabold text-navy">1. 여행 기본 정보 & 테마</h2>
         </div>
-        <button type="button" onclick="closeWizard()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg transition cursor-pointer">✕</button>
+        <button type="button" onclick="closeWizard()" class="w-9 h-9 rounded-full bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] flex items-center justify-center text-base font-bold transition cursor-pointer">✕</button>
       </div>
 
-      <div class="w-full h-1.5 bg-gray-200">
+      <div class="w-full h-1 bg-[#EEF0F4]">
         <div id="wiz-progress-bar" class="h-full bg-terracotta transition-all duration-300" style="width: 16.6%"></div>
       </div>
 
@@ -1309,14 +1335,14 @@
   </div>
 
   <!-- ==================== 4. API 키 모달 ==================== -->
-  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-navy/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-ivory w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] animate-fade-up">
-      <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
+  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-ivory w-full max-w-lg rounded-[26px] border border-[#E5E8EB] shadow-[0_24px_64px_rgba(15,23,42,0.2)] overflow-hidden flex flex-col max-h-[90dvh] animate-fade-up">
+      <div class="bg-white text-navy px-5 py-4 flex items-center justify-between border-b border-gray-100">
         <div>
-          <div class="text-[11px] text-amber-300 font-bold">내 기기 자동 기억</div>
-          <h3 class="font-serif text-lg font-bold">🔑 AI API 키 설정 & 발급 가이드</h3>
+          <div class="text-[11px] text-terracotta font-bold">내 기기 자동 기억</div>
+          <h3 class="font-serif text-lg font-extrabold text-navy">🔑 AI API 키 설정 & 발급 가이드</h3>
         </div>
-        <button type="button" onclick="closeApiModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
+        <button type="button" onclick="closeApiModal()" class="w-8 h-8 rounded-full bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto min-h-0">
@@ -1348,14 +1374,14 @@
   <!-- ==================== 5. 가족 전용 AES-256 암호화 링크 모달 ==================== -->
 <div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><h2 id="live-share-title" class="text-lg font-title">가이드북 실시간 공유</h2><p id="live-share-message" class="text-sm">받은 사람이 여행을 읽고 수정할 수 있습니다. 신뢰하는 사람에게만 보내세요. 링크는 90일간 유효하며 이미 참여한 사람은 계속 이용할 수 있습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full dialog-choice" onclick="sendInvite('live-share-url',false)">링크 복사하기</button><button class="w-full dialog-choice" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
 
-  <div id="family-modal" class="hidden fixed inset-0 z-50 bg-navy/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-ivory w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-fade-up">
-      <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
+  <div id="family-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-ivory w-full max-w-lg rounded-[26px] border border-[#E5E8EB] shadow-[0_24px_64px_rgba(15,23,42,0.2)] overflow-hidden max-h-[90vh] flex flex-col animate-fade-up">
+      <div class="bg-white text-navy px-5 py-4 flex items-center justify-between border-b border-gray-100">
         <div>
-          
-          <h3 class="font-serif text-lg font-bold">🔑 내 API 함께쓰기</h3>
+          <div class="text-[11px] text-terracotta font-bold">API 키 안전 공유</div>
+          <h3 class="font-serif text-lg font-extrabold text-navy">🔑 내 API 함께쓰기</h3>
         </div>
-        <button type="button" onclick="closeFamilyModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
+        <button type="button" onclick="closeFamilyModal()" class="w-8 h-8 rounded-full bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto text-xs">
@@ -1462,8 +1488,8 @@
   <!-- ==================== 8. 토스트 메시지 ==================== -->
   <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-navy text-white text-xs font-bold shadow-xl border border-white/15 max-w-[90vw] text-center"></div>
 
-  <footer class="text-center text-xs text-slate-400 py-6 mt-10 border-t border-slate-100">
-    이 웹앱에는 (주)여기어때컴퍼니가 제공한 여기어때 잘난체·잘난체 고딕과 <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a>가 적용되어 있습니다.
+  <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[#E5E8EB]">
+    이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>와 <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 글꼴이 적용되어 있습니다.
   </footer>
 
   <script>
@@ -1898,7 +1924,7 @@
       grid.innerHTML = trips.map(t => {
         const meta = t.data?.tripMeta || {};
         return `
-          <div data-trip-id="${escapeHtml(t.id)}" onclick="openSavedTrip(this.dataset.tripId)" class="bg-white rounded-3xl p-5 border border-gray-200 hover:border-terracotta shadow-2xs hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-4">
+          <div data-trip-id="${escapeHtml(t.id)}" onclick="openSavedTrip(this.dataset.tripId)" class="bg-white rounded-[22px] p-5 border border-[#E5E8EB] hover:border-terracotta/60 shadow-[0_2px_10px_rgba(25,31,40,0.03)] hover:shadow-[0_10px_24px_rgba(25,31,40,0.08)] hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between gap-4">
             <div class="space-y-2">
               <div class="saved-card-header">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${t.mode === 'domestic' ? 'bg-sageLight text-sage' : 'bg-terracottaLight text-terracotta'}">
@@ -4602,7 +4628,7 @@ async function replaceSpot(button){
  const p=placeProfile(rec.data),day=ref.group==='day'?rec.data.timelineDays[ref.a]:null;
  const ev=day?.events[ref.b],cat=ev?placeType(old,ev):ref.b;
  const key=availableKey(),trial=trialActive(),quota=trial?trialQuota():null;
- const ui=wizardProgress();working=true;
+ const ui=wizardProgress(p);working=true;
  try{
   const actions=[['direct','직접 입력'],['cancel','취소']];
   if(key&&(!trial||quota.count<10))actions.unshift(['ai','AI로 다른 장소 찾기']);
@@ -4937,7 +4963,7 @@ async function addDiningToTrip(dayIndex=null,eventIndex=null){
  const trial=trialActive(),quota=trial?trialQuota():null;
  if(trial&&quota.count>=10){showToast('체험 횟수를 모두 사용했습니다.',true);return}
  const data=editClone(rec.data);
- const ui=wizardProgress();working=true;
+ const ui=wizardProgress(placeProfile(data));working=true;
  try{
   const day=data.timelineDays[dayIndex],target=day?.events?.[eventIndex];
   if(dayIndex!==null&&(!target||!liveEqual(currentTripData?.timelineDays?.[dayIndex]?.events?.[eventIndex],target)))return showToast('일정이 바뀌었어요. 다시 열어 주세요.',true);
@@ -5039,22 +5065,393 @@ async function wizardQuestion(title,message,choices){
  try{return await ui.ask(title,message,choices)}finally{ui.close()}
 }
 
-    function wizardProgress(){
+    // =========================================================================
+    // 픽셀 여행자 AI 로딩 애니메이션 엔진 (단계·동반자·여행지 자동 매칭)
+    // =========================================================================
+    function detectPixelProfile(plan){
+      if(!plan||typeof plan!=='object')return null;
+      const dest=String(plan.destination||'');
+      const themes=Array.isArray(plan.themes)?plan.themes.join(' '):String(plan.themes||'');
+      const text=(dest+' '+themes).toLowerCase();
+
+      let scene='city', sceneLabel='도시 · 도심';
+      if(/강릉|속초|양양|동해|삼척|제주|부산|여수|통영|거제|남해|포항|울산|태안|보령|대천|강화|나트랑|다낭|푸꾸옥|호이안|세부|보홀|보라카이|발리|오키나와|하와이|괌|사이판|몰디브|칸쿤|니스|아말피|산토리니|코타키나발루|푸켓|해변|바다|호캉스|리조트/.test(text)){
+        scene='sea'; sceneLabel='바다 · 해변';
+      }else if(/스위스|인터라켄|융프라우|체르마트|그린델발트|루체른|알프스|평창|정선|설악|지리산|한라산|덕유산|유후인|벳푸|삿포로|홋카이도|북해도|하코네|후지|치앙마이|밴프|돌로미티|가평|춘천|단양|문경|온천|료칸|산|숲|힐링|캠핑|계곡|트레킹/.test(text)){
+        scene='mountain'; sceneLabel='산 · 자연';
+      }
+
+      const g=plan.guests||{};
+      const gt=String(plan.guestText||'');
+      const adult=Number(g.adult||gt.match(/성인\s*(\d+)/)?.[1]||2);
+      const child=Number(g.child||gt.match(/아동\s*(\d+)/)?.[1]||0);
+      const infant=Number(g.infant||gt.match(/영유아\s*(\d+)/)?.[1]||0);
+      let party='couple', partyLabel='커플·동행';
+      if(infant>0){party='family_baby'; partyLabel='아이와 함께';}
+      else if(child>0||/아이와/.test(themes)){party='family'; partyLabel='가족 여행';}
+      else if(adult<=1){party='solo'; partyLabel='혼자 여행';}
+
+      const tr=Array.isArray(plan.transports)?plan.transports.join(' '):String(plan.transports||'');
+      const vehicle=(plan.mode!=='domestic'||/항공/.test(tr))?'plane':(/KTX|SRT/.test(tr)?'train':'');
+      const shortDest=dest.trim().slice(0,12);
+      return {scene,sceneLabel,party,partyLabel,vehicle,chipText:[shortDest||sceneLabel,partyLabel].filter(Boolean).join(' · ')};
+    }
+
+    function playPixelChime(stage){
+      try{
+        const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+        if(!window.__pxAudioCtx)window.__pxAudioCtx=new AC();
+        const ctx=window.__pxAudioCtx;
+        if(ctx.state==='suspended')ctx.resume();
+        const seq=stage>=4?[523.25,659.25,783.99,1046.5]:stage===3?[440,554.37,659.25]:stage===2?[392,493.88]:[329.63,392];
+        seq.forEach((freq,i)=>{
+          const osc=ctx.createOscillator(),gain=ctx.createGain();
+          osc.type='triangle';osc.frequency.value=freq;
+          const t=ctx.currentTime+i*0.075;
+          gain.gain.setValueAtTime(0.0001,t);
+          gain.gain.exponentialRampToValueAtTime(0.07,t+0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001,t+(stage>=4&&i===seq.length-1?0.34:0.13));
+          osc.connect(gain);gain.connect(ctx.destination);
+          osc.start(t);osc.stop(t+0.36);
+        });
+      }catch{}
+    }
+
+    function createPixelTravelStage(canvas, profile){
+      const ctx=canvas.getContext('2d');
+      const W=320, H=120, P=2;
+      let stage=1, rafId=0, running=false, t=0, lastTs=0;
+      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stars=Array.from({length:26},(_,i)=>({x:(i*37+19)%W,y:(i*23+7)%52,p:i*0.7}));
+      const confetti=Array.from({length:24},(_,i)=>({x:(i*29+11)%W,y:-((i*17)%90),vy:28+(i%4)*10,c:['#3182F6','#F59E0B','#10B981','#EC4899','#A855F7'][i%5]}));
+
+      const px=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.floor(x/P)*P,Math.floor(y/P)*P,Math.max(P,Math.floor(w/P)*P),Math.max(P,Math.floor(h/P)*P))};
+
+      function drawSky(){
+        const pals={
+          1:['#7DD3FC','#BAE6FD','#E0F2FE'],
+          2:['#38BDF8','#93C5FD','#DBEAFE'],
+          3:['#FB7185','#FDBA74','#FEF08A'],
+          4:['#0F172A','#1E3A8A','#312E81']
+        }[stage]||['#7DD3FC','#BAE6FD','#E0F2FE'];
+        const bands=6;
+        for(let i=0;i<bands;i++){
+          const col=i<2?pals[0]:i<4?pals[1]:pals[2];
+          px(0,i*14,W,16,col);
+        }
+        if(stage===4){
+          stars.forEach(s=>{
+            const on=Math.sin(t*3.2+s.p)>-0.2;
+            if(on)px(s.x,s.y,2,2,s.p%2>1?'#FEF08A':'#FFFFFF');
+          });
+          px(266,14,12,12,'#FEF08A');px(270,12,10,10,'#0F172A');
+        }else{
+          const sunY=stage===1?22:stage===2?16:40;
+          const sunC=stage===3?'#FDE047':'#FEF9C3';
+          px(262,sunY,14,14,sunC);
+          if(stage===3)px(258,sunY+4,22,6,'rgba(254,240,138,0.4)');
+          const cx1=(320-((t*10)%360));
+          const cx2=(320-(((t*7)+150)%360));
+          const cc=stage===3?'#FFEDD5':'#FFFFFF';
+          [[cx1,16],[cx2,28]].forEach(([cx,cy])=>{
+            px(cx,cy,26,6,cc);px(cx+4,cy-4,16,4,cc);
+          });
+        }
+        if(profile.vehicle==='plane'&&stage<4){
+          const ax=((t*24)%360)-30;
+          px(ax-18,22,14,2,'rgba(255,255,255,0.55)');
+          px(ax,20,12,4,'#FFFFFF');px(ax+4,16,4,10,'#E2E8F0');px(ax,18,4,4,'#3182F6');
+        }
+      }
+
+      function drawBackdrop(scroll){
+        const night=stage===4, sunset=stage===3;
+        if(profile.scene==='sea'){
+          const farCol=night?'#1E293B':sunset?'#EA580C':'#0284C7';
+          const seaCol=night?'#0F2942':sunset?'#0369A1':'#0EA5E9';
+          const foamCol=night?'#38BDF8':'#E0F2FE';
+          // Distant island & lighthouse
+          const ix=240-((scroll*0.18)%380);
+          px(ix,60,44,12,farCol);px(ix+18,46,6,14,'#FFFFFF');px(ix+18,46,6,4,'#EF4444');
+          px(0,70,W,20,seaCol);
+          for(let x=0;x<W;x+=24){
+            const wx=(x-((scroll*0.55)%24)+24)%W;
+            px(wx,74+(x%4),10,2,foamCol);
+            px((wx+12)%W,82,8,2,foamCol);
+          }
+          // Sandy boardwalk & palm trees
+          px(0,90,W,30,night?'#785A3A':'#FDE68A');
+          px(0,94,W,18,night?'#475569':'#E2E8F0');
+          px(0,94,W,2,'#CBD5E1');px(0,110,W,2,'#94A3B8');
+          for(let i=0;i<5;i++){
+            const tx=(i*84-((scroll*0.95)%420)+420)%420-40;
+            px(tx+4,64,4,26,'#92400E');
+            px(tx-6,60,12,4,'#15803D');px(tx+6,58,12,4,'#16A34A');px(tx-2,56,14,4,'#22C55E');
+          }
+        }else if(profile.scene==='mountain'){
+          const m1=night?'#1E293B':sunset?'#7C3AED':'#64748B';
+          const m2=night?'#0F3D3E':sunset?'#0F766E':'#10B981';
+          for(let i=0;i<4;i++){
+            const mx=(i*104-((scroll*0.2)%416)+416)%416-60;
+            for(let h=0;h<34;h+=4)px(mx+h,78-h,68-h*2,6,m1);
+            px(mx+26,44,16,8,'#F8FAFC');
+          }
+          for(let i=0;i<5;i++){
+            const hx=(i*82-((scroll*0.45)%410)+410)%410-50;
+            for(let h=0;h<22;h+=4)px(hx+h,88-h,52-h*2,6,m2);
+          }
+          // Meadow & trail
+          px(0,88,W,32,night?'#14532D':'#22C55E');
+          px(0,96,W,16,night?'#57534E':'#D6D3D1');
+          for(let i=0;i<7;i++){
+            const pxX=(i*56-((scroll*0.95)%392)+392)%392-30;
+            px(pxX+4,76,4,14,'#78350F');
+            px(pxX,70,12,6,'#15803D');px(pxX+2,64,8,6,'#166534');
+          }
+        }else{
+          // City skyline
+          const bFar=night?'#1E293B':sunset?'#6366F1':'#94A3B8';
+          const bMid=night?'#334155':sunset?'#475569':'#64748B';
+          const heights=[38,54,32,48,60,36,44,52];
+          for(let i=0;i<heights.length;i++){
+            const bx=(i*48-((scroll*0.25)%384)+384)%384-40;
+            const bh=heights[i];
+            px(bx,88-bh,34,bh,bFar);
+          }
+          const midH=[30,42,26,38,46,28,34,40];
+          for(let i=0;i<midH.length;i++){
+            const bx=(i*48+18-((scroll*0.55)%384)+384)%384-40;
+            const bh=midH[i];
+            px(bx,90-bh,30,bh,bMid);
+            const winC=(night||sunset)?'#FDE047':'#E2E8F0';
+            for(let wy=90-bh+6;wy<84;wy+=8){
+              px(bx+6,wy,4,4,winC);px(bx+18,wy,4,4,winC);
+            }
+          }
+          if(profile.vehicle==='train'){
+            px(0,82,W,4,'#475569');
+            const tx=((t*64)%420)-70;
+            px(tx,76,56,6,'#F8FAFC');px(tx+4,78,44,2,'#3182F6');px(tx+52,78,6,4,'#3182F6');
+          }
+          // Pavement & streetlamps
+          px(0,90,W,30,night?'#1E293B':'#CBD5E1');
+          px(0,96,W,18,night?'#334155':'#64748B');
+          for(let x=0;x<W;x+=28){
+            const rx=(x-((scroll*1.1)%28)+28)%W;
+            px(rx,104,12,2,'#F8FAFC');
+          }
+          for(let i=0;i<4;i++){
+            const lx=(i*96-((scroll*0.95)%384)+384)%384-20;
+            px(lx,68,2,22,'#475569');
+            px(lx-2,66,6,4,night?'#FEF08A':'#E2E8F0');
+          }
+        }
+      }
+
+      function drawTraveler(x, baseY, opt){
+        const jump=stage===4?Math.abs(Math.sin(t*6.5+(opt.phase||0)))*8:0;
+        const step=stage===4?0:Math.floor(t*7+(opt.phase||0))%4;
+        const bob=(step%2===1&&stage<4)?1:0;
+        const y=baseY-jump-bob;
+        const scale=opt.small?0.78:1;
+        const s=v=>Math.max(2,Math.round(v*scale));
+        // Shadow
+        px(x+2,baseY+18,s(10),2,'rgba(15,23,42,0.28)');
+        // Backpack
+        if(opt.pack)px(x-s(4),y+s(6),s(4),s(8),opt.pack);
+        // Legs
+        const lOff=step===0?-2:step===2?2:0;
+        px(x+s(2)+lOff,y+s(14),s(3),s(6),'#1E293B');
+        px(x+s(7)-lOff,y+s(14),s(3),s(6),'#334155');
+        // Body
+        px(x+s(2),y+s(6),s(8),s(8),opt.shirt);
+        // Arms (raised when celebrating!)
+        if(stage===4){
+          px(x,y+s(2),s(2),s(6),opt.shirt);
+          px(x+s(10),y+s(2),s(2),s(6),opt.shirt);
+        }
+        // Head & hair/hat
+        px(x+s(2),y,s(8),s(6),'#FED7AA');
+        px(x+s(2),y-s(2),s(8),s(3),opt.hat||'#1E293B');
+        px(x+s(8),y+s(2),2,2,'#1E293B');
+        // Rolling suitcase behind
+        if(opt.bag){
+          const bx=x-14, by=baseY+8-(step%2===1&&stage<4?1:0);
+          px(bx+8,by-4,2,6,'#94A3B8');
+          px(bx,by,10,10,'#3182F6');
+          px(bx+2,by+2,6,2,'#93C5FD');
+          px(bx+2,by+10,2,2,'#0F172A');px(bx+6,by+10,2,2,'#0F172A');
+        }
+      }
+
+      function drawStroller(x, baseY){
+        const b=stage===4?0:(Math.floor(t*7)%2);
+        const y=baseY+4-b;
+        px(x+2,baseY+18,14,2,'rgba(15,23,42,0.25)');
+        px(x,y-2,2,8,'#64748B');
+        px(x+2,y+2,12,8,'#3182F6');
+        px(x+2,y-2,8,4,'#93C5FD');
+        px(x+8,y,4,4,'#FED7AA');
+        px(x+2,y+10,4,4,'#0F172A');px(x+10,y+10,4,4,'#0F172A');
+      }
+
+      function drawBubble(x, y, label){
+        ctx.font='700 10px "Pretendard Variable", SUITE, sans-serif';
+        const tw=Math.ceil(ctx.measureText(label).width);
+        const bw=tw+14, bh=18;
+        const bx=Math.max(6,Math.min(W-bw-6,x-bw/2));
+        const by=Math.max(26,y-bh-8);
+        ctx.fillStyle='#FFFFFF';
+        ctx.fillRect(bx,by,bw,bh);
+        ctx.fillStyle='#191F28';
+        ctx.fillRect(bx,by,bw,2);ctx.fillRect(bx,by+bh-2,bw,2);
+        ctx.fillRect(bx,by,2,bh);ctx.fillRect(bx+bw-2,by,2,bh);
+        ctx.fillStyle='#FFFFFF';
+        ctx.fillRect(x-3,by+bh-2,6,4);
+        ctx.fillStyle='#191F28';
+        ctx.fillRect(x-3,by+bh,2,2);ctx.fillRect(x+1,by+bh,2,2);
+        ctx.textAlign='left';ctx.textBaseline='middle';
+        ctx.fillText(label,bx+7,by+bh/2+0.5);
+      }
+
+      function drawFrame(){
+        const scroll=stage===4?0:t*34;
+        drawSky();
+        drawBackdrop(scroll);
+        const baseY=82;
+        if(profile.party==='solo'){
+          drawTraveler(154,baseY,{shirt:'#3182F6',hat:'#1E293B',pack:'#F59E0B',bag:true});
+        }else if(profile.party==='couple'){
+          drawTraveler(132,baseY,{shirt:'#10B981',hat:'#334155',pack:'#F59E0B',phase:1.1});
+          drawTraveler(164,baseY,{shirt:'#3182F6',hat:'#1E293B',pack:'#EF4444',bag:true,phase:0});
+        }else if(profile.party==='family_baby'){
+          drawTraveler(120,baseY,{shirt:'#EC4899',hat:'#334155',pack:'#F59E0B',phase:1.4});
+          drawTraveler(148,baseY,{shirt:'#3182F6',hat:'#1E293B',pack:'#0EA5E9',phase:0});
+          drawStroller(166,baseY);
+        }else{
+          drawTraveler(118,baseY,{shirt:'#EC4899',hat:'#334155',pack:'#F59E0B',phase:1.2});
+          drawTraveler(146,baseY,{shirt:'#3182F6',hat:'#1E293B',bag:true,phase:0});
+          drawTraveler(172,baseY+4,{shirt:'#F59E0B',hat:'#EF4444',small:true,phase:2.1});
+        }
+
+        const bubbleText={1:'동선 계산 중...',2:'맛집 정찰 중!',3:'주변 탐색 중!',4:'여행 완성! ✨'}[stage]||'준비 중...';
+        drawBubble(158,baseY-2,bubbleText);
+
+        if(stage===4){
+          confetti.forEach(c=>{
+            const cy=((c.y+t*c.vy)%124);
+            px(c.x+Math.sin(t*4+c.x)*4,cy,4,4,c.c);
+          });
+        }
+      }
+
+      function loop(ts){
+        if(!running)return;
+        if(!lastTs)lastTs=ts;
+        const dt=Math.min(0.05,(ts-lastTs)/1000);
+        lastTs=ts;
+        t+=dt;
+        drawFrame();
+        rafId=requestAnimationFrame(loop);
+      }
+
+      return {
+        setStage(next){
+          stage=Math.max(1,Math.min(4,next));
+          drawFrame();
+        },
+        start(){
+          drawFrame();
+          if(reduced||running)return;
+          running=true;lastTs=0;
+          rafId=requestAnimationFrame(loop);
+        },
+        stop(){
+          running=false;
+          if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+        }
+      };
+    }
+
+    function inferPixelStage(title,msg){
+      const s=`${title||''} ${msg||''}`;
+      if(/마무리|완성|저장하고 있/.test(s))return 4;
+      if(/거점|주변|다른 장소/.test(s))return 3;
+      if(/식당|카페|부족한 시간대/.test(s))return 2;
+      return 1;
+    }
+
+    function wizardProgress(pixelPlan=null){
       const box=document.createElement('dialog');
       box.id='updateProgress';
-      box.style.cssText='margin:auto;width:min(92vw,410px);max-height:90dvh;overflow:auto;border-radius:20px;padding:24px;color:rgb(var(--theme-navy));text-align:center';
-      box.innerHTML='<h2 style="font-size:20px"></h2><p role="status" style="margin:14px 0;font-size:16px;overflow-wrap:anywhere"></p><div></div><section style="display:grid;gap:10px"></section>';
-box.setAttribute('aria-labelledby','updateTitle');box.firstElementChild.id='updateTitle';
+      box.style.cssText='margin:auto;width:min(92vw,420px);max-height:90dvh;overflow:auto;border-radius:24px;padding:24px;color:rgb(var(--theme-navy));text-align:center';
+      box.innerHTML='<h2 id="updateTitle"></h2><div class="px-loader-wrap" hidden><div class="px-canvas-shell"><canvas class="px-canvas" width="320" height="120" aria-hidden="true"></canvas><div class="px-chips-top"><span class="px-scene-chip"></span><button type="button" class="px-sound-btn" aria-pressed="false" aria-label="8비트 효과음 켜기" title="8비트 효과음 켜기/끄기">🔇</button></div></div><div class="px-steps" aria-hidden="true"><span class="px-step" data-s="1">1 일정</span><span class="px-step" data-s="2">2 맛집</span><span class="px-step" data-s="3">3 거점</span><span class="px-step" data-s="4">4 완성</span></div><div class="px-bar-track"><div class="px-bar-fill"></div></div></div><p role="status" class="up-desc" style="margin:12px 0;overflow-wrap:anywhere"></p><div class="up-clock"></div><section class="up-actions" style="display:grid;gap:10px"></section>';
+      box.setAttribute('aria-labelledby','updateTitle');
       document.body.append(box);box.showModal();
-      const [heading,desc,clock,buttons]=box.children;
+
+      const heading=box.querySelector('#updateTitle');
+      const pxWrap=box.querySelector('.px-loader-wrap');
+      const pxCanvas=box.querySelector('.px-canvas');
+      const pxChip=box.querySelector('.px-scene-chip');
+      const pxSoundBtn=box.querySelector('.px-sound-btn');
+      const pxSteps=[...box.querySelectorAll('.px-step')];
+      const pxBarFill=box.querySelector('.px-bar-fill');
+      const desc=box.querySelector('[role=status]');
+      const clock=box.querySelector('.up-clock');
+      const buttons=box.querySelector('section');
+
+      const profile=detectPixelProfile(pixelPlan);
+      let stageCtrl=profile?createPixelTravelStage(pxCanvas,profile):null;
+      let curStage=0;
+      let soundOn=localStorage.getItem('yeogi.pxSound')==='1';
+
+      function syncSoundBtn(){
+        pxSoundBtn.setAttribute('aria-pressed',String(soundOn));
+        pxSoundBtn.textContent=soundOn?'🔊':'🔇';
+        pxSoundBtn.setAttribute('aria-label',soundOn?'8비트 효과음 끄기':'8비트 효과음 켜기');
+      }
+      if(profile){
+        pxChip.textContent=profile.chipText;
+        syncSoundBtn();
+        pxSoundBtn.onclick=()=>{
+          soundOn=!soundOn;
+          try{localStorage.setItem('yeogi.pxSound',soundOn?'1':'0')}catch{}
+          syncSoundBtn();
+          if(soundOn)playPixelChime(curStage||1);
+        };
+      }
+
+      function setStage(n){
+        if(!stageCtrl)return;
+        const clamped=Math.max(1,Math.min(4,n));
+        const changed=clamped!==curStage;
+        curStage=clamped;
+        stageCtrl.setStage(clamped);
+        pxSteps.forEach((el,i)=>{
+          const s=i+1;
+          el.classList.toggle('is-done',s<clamped||(clamped===4&&s===4));
+          el.classList.toggle('is-active',s===clamped&&clamped<4);
+        });
+        const widths={1:'25%',2:'55%',3:'82%',4:'100%'};
+        pxBarFill.style.width=widths[clamped]||'25%';
+        if(changed&&soundOn)playPixelChime(clamped);
+      }
+
       const start=Date.now();
       const timer=setInterval(()=>clock.textContent='진행 중 · '+Math.floor((Date.now()-start)/1000)+'초',1000);
       box.oncancel=e=>e.preventDefault();
-      function show(title,msg){
+
+      function show(title,msg,stageOverride=null){
         heading.textContent=title;desc.textContent=msg;buttons.replaceChildren();clock.hidden=false;
+        if(stageCtrl){
+          pxWrap.hidden=false;
+          setStage(stageOverride||inferPixelStage(title,msg));
+          stageCtrl.start();
+        }
       }
       function ask(title,msg,choices,diagnostic){
-        show(title,msg);clock.hidden=true;
+        heading.textContent=title;desc.textContent=msg;buttons.replaceChildren();clock.hidden=true;
+        if(stageCtrl){stageCtrl.stop();pxWrap.hidden=true;}
         if(diagnostic){
           const info=document.createElement('details'),summary=document.createElement('summary'),content=document.createElement('div');
           info.style.cssText='margin:12px 0;text-align:left;font-size:14px;line-height:1.6';
@@ -5068,7 +5465,13 @@ box.setAttribute('aria-labelledby','updateTitle');box.firstElementChild.id='upda
           buttons.append(b);if(!i)b.focus();
         }));
       }
-      return {show,ask,close(){clearInterval(timer);box.close();box.remove()}};
+      async function celebrate(title='가이드북이 완성되었어요!',msg='잠시 후 나만의 여행 가이드북이 열립니다.'){
+        if(!stageCtrl)return;
+        show(title,msg,4);
+        clock.textContent='완료 ✨';
+        await sleepMs(850);
+      }
+      return {show,ask,setStage,celebrate,close(){clearInterval(timer);stageCtrl?.stop();box.close();box.remove()}};
     }
     function wizardError(err){
       if(err?.diagnostic)return err.message;
@@ -5135,8 +5538,8 @@ function recordUse(){if(useTrial){localStorage.setItem(quota.name,JSON.stringify
       const loadBox = document.getElementById('wiz-loading-box');
       genBtn.disabled = true;
       genBtn.classList.add('opacity-50');
-const statusUI=wizardProgress();
-statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 일정을 만들고 있습니다',manual?'잠시만 기다려 주세요.':'여행 기간과 요청 사항을 반영하고 있습니다. 이 화면을 열어 두세요.');
+const statusUI=wizardProgress(manual?null:payload);
+statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 일정을 만들고 있습니다',manual?'잠시만 기다려 주세요.':'여행 기간과 요청 사항을 반영하고 있습니다. 이 화면을 열어 두세요.',partial?(policy==='food'?2:3):1);
 
       try {
         if(partial){
@@ -5287,6 +5690,7 @@ upsertTrip(latest);recordUse();working=false;closeWizard();openSavedTrip(latest.
 recordUse();
         currentTripId = tripRecord.id;
         currentTripData = guideJson;
+        await statusUI.celebrate('가이드북이 완성되었어요!', `${payload.destination} 맞춤 여행 가이드북을 여는 중입니다.`);
 
         working=false;closeWizard();
         renderGuidebookView();
@@ -5309,7 +5713,7 @@ async function loadMoreCategoryPlaces(hubIdx,catKey=null){
  const data=editClone(rec.data),h=visibleHubs(data)[hubIdx],quota=trialActive()?trialQuota():null;
  if(!h||(catKey!==null&&!Object.hasOwn(placeLimits,catKey)))return;
  if(quota&&quota.count>=10)return showToast('이번 체험 횟수를 모두 사용했어요.',true);
- const ui=wizardProgress();working=true;
+ const ui=wizardProgress(placeProfile(data));working=true;
  try{
   const result=await recommendPools(data,placeProfile(data),key,ui,'single',h,catKey);
   if(!result.added)return showToast('새로 추가할 장소가 없어요. 기존 목록은 그대로예요.');
@@ -5526,29 +5930,31 @@ setupTripToolbars();
 
       document.getElementById('guide-header-card').innerHTML = `
         <div class="space-y-3">
-          <div class="text-xs font-bold text-amber-300">
-            <span id="edit-header-meta">${escapeHtml(meta.dateRange || '')} &nbsp;·&nbsp; ${escapeHtml(meta.travelers || '')}</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="edit-header-meta" class="inline-flex items-center px-3 py-1 rounded-full bg-terracottaLight text-terracotta text-xs font-bold">${escapeHtml(meta.dateRange || '')} &nbsp;·&nbsp; ${escapeHtml(meta.travelers || '')}</span>
+            <div class="flex items-center gap-2">
+              <div id="live-sync-status" class="text-xs font-semibold text-sage" role="status">내 기기에 저장된 여행</div>
+              <button type="button" onclick="liveRetry()" id="live-retry-btn" class="hidden text-xs underline text-terracotta font-bold min-h-[32px]">다시 연결하기</button>
+            </div>
           </div>
-          <h1 class="font-serif text-xl sm:text-3xl font-bold leading-snug guide-title-line">
+          <h1 class="font-serif text-xl sm:text-3xl font-extrabold text-navy leading-snug guide-title-line">
             <span id="edit-header-flag">${escapeHtml(meta.countryFlag || '🧭')}</span>
             <button type="button" id="edit-header-title" class="guide-title-text" title="제목을 눌러 수정" aria-label="가이드북 제목 수정" onclick="beginGuideTitleEdit()">${escapeHtml(meta.title || '맞춤 여행 가이드북')}</button>
             <input type="text" id="edit-header-title-input" class="guide-title-input" aria-label="가이드북 제목" maxlength="160" hidden onkeydown="guideTitleKey(event)" onblur="finishGuideTitleEdit(true)">
           </h1>
-          <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            ${meta.mealRhythm ? `<span class="px-3 py-1 rounded-full bg-white/10 text-white/90 font-medium">🍽️ ${escapeHtml(meta.mealRhythm)}</span>` : ''}
-            ${meta.currency ? `<span class="px-3 py-1 rounded-full bg-white/10 text-white/90 font-medium">💱 ${escapeHtml(meta.currency)}</span>` : ''}
+          <div class="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
+            ${meta.mealRhythm ? `<span class="px-3 py-1 rounded-full bg-[#F2F4F6] text-[#333D4B] font-semibold">🍽️ ${escapeHtml(meta.mealRhythm)}</span>` : ''}
+            ${meta.currency ? `<span class="px-3 py-1 rounded-full bg-[#F2F4F6] text-[#333D4B] font-semibold">💱 ${escapeHtml(meta.currency)}</span>` : ''}
             <span id="header-wishlist-badge" class="px-3 py-1 rounded-full bg-terracotta text-white font-bold">★ 찜한 곳 ${wishCount}개</span>
           </div>
-          <div id="live-sync-status" class="text-xs text-amber-200" role="status">내 기기에 저장된 여행</div>
-          <button type="button" onclick="liveRetry()" id="live-retry-btn" class="hidden text-xs underline text-amber-200 min-h-[32px]">다시 연결하기</button>
-          <div class="pt-2 flex flex-wrap gap-2">
-            <button type="button" onclick="openTripEditor()" class="px-4 py-3 rounded-xl bg-white text-navy text-sm font-bold">✏️ 여행 수정하기</button>
-            <button type="button" onclick="openTripHistory()" class="px-4 py-3 rounded-xl bg-white/10 text-white text-sm font-bold">🕘 이전 버전 복구</button>
-            <button type="button" onclick="openGuidebookShare(currentTripId)" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+          <div class="pt-2 border-t border-[#F2F4F6] flex flex-wrap gap-2">
+            <button type="button" onclick="openTripEditor()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs sm:text-sm font-bold transition cursor-pointer">✏️ 여행 수정하기</button>
+            <button type="button" onclick="openTripHistory()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs sm:text-sm font-bold transition cursor-pointer">🕘 이전 버전 복구</button>
+            <button type="button" onclick="openGuidebookShare(currentTripId)" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs sm:text-sm font-bold shadow-[0_4px_12px_rgba(49,130,246,0.22)] transition cursor-pointer">
               🔗 가이드북 공유
             </button>
-            <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-bold">실시간 공유 해제</button>
-            <button type="button" onclick="showHomeView()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer">
+            <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} px-3 py-2.5 rounded-xl bg-[#FFF5F5] text-[#D92D20] text-xs font-bold cursor-pointer">실시간 공유 해제</button>
+            <button type="button" onclick="showHomeView()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] text-xs font-bold transition cursor-pointer">
               ← 내 목록
             </button>
           </div>
