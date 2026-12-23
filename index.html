@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/toss/tossface/dist/tossface.css" />
 
   <!-- Minimal Clean Theme Palette (B. 미니멀 클린 · Toss/Apple 톤) -->
   <style id="theme-palette">
@@ -666,6 +667,36 @@
     .shot-picker-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .shot-picker-note { font-size: 13px; color: var(--place-muted); text-align: center; margin: 0; }
     @media (max-width: 440px) { .shot-picker-actions { grid-template-columns: 1fr; } }
+    /* === 9. 가족 공유 메모 · 크로스플랫폼 여행 아이콘 피커 === */
+    .memo-icon-svg { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: -2px; }
+    .memo-emoji-glyph { font-family: 'Tossface', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; font-size: 15px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+    .memo-tag-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; min-height: 38px !important; border-radius: 9999px; border: 1px solid #E5E8EB; background: #F8FAFC; color: rgb(var(--theme-navy)); font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s; white-space: nowrap; }
+    .memo-tag-chip:hover { border-color: rgb(var(--theme-terracotta)); background: #FFFFFF; }
+    .memo-tag-chip.is-active { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracotta)); color: #FFFFFF; box-shadow: 0 3px 10px rgb(var(--theme-terracotta) / .24); }
+    .memo-tag-chip.is-active .memo-icon-svg { color: #FFFFFF !important; }
+    .memo-tag-chip.is-filter-all { border-color: rgb(var(--theme-navy)); background: rgb(var(--theme-navy)); color: #FFFFFF; }
+    .memo-tag-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); font-size: 12px; font-weight: 700; }
+    .memo-preset-groups { display: grid; gap: 10px; }
+    .memo-preset-group { display: grid; gap: 5px; }
+    .memo-preset-glabel { font-size: 11.5px; font-weight: 700; color: #6B7684; letter-spacing: -.01em; }
+    .memo-preset-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .memo-preset-btn { width: 38px; height: 38px; min-height: 38px !important; padding: 0; border-radius: 11px; border: 1px solid #E5E8EB; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all .14s; position: relative; }
+    .memo-preset-btn:hover { border-color: rgb(var(--theme-terracotta)); background: #F0F6FF; transform: translateY(-1px); }
+    .memo-preset-btn.is-picked { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); box-shadow: 0 0 0 2px rgb(var(--theme-terracotta) / .22); }
+    .memo-preset-btn .memo-icon-svg { width: 19px; height: 19px; }
+    .memo-preset-btn .memo-emoji-glyph { font-size: 18px; }
+    .memo-custom-wrap { padding-top: 10px; border-top: 1px solid #E5E8EB; display: grid; gap: 8px; }
+    .memo-custom-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .memo-custom-add-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .memo-custom-input { flex: 1 1 160px; min-width: 0; border: 1px solid #D1D6DB; border-radius: 11px; background: #FFFFFF; padding: 7px 11px; font-size: 14px; min-height: 40px !important; }
+    .memo-custom-input:focus { outline: none; border-color: rgb(var(--theme-terracotta)); }
+    .memo-custom-add-btn { padding: 7px 12px; min-height: 40px !important; border-radius: 11px; background: #FFFFFF; border: 1px solid #D6E7FF; color: rgb(var(--theme-terracotta)); font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .memo-custom-add-btn:hover { background: rgb(var(--theme-terracottaLight)); }
+    .memo-custom-del-x { position: absolute; top: -5px; right: -5px; width: 17px; height: 17px; border-radius: 9999px; background: #D92D20; color: #FFFFFF; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #FFFFFF; }
+    .memo-tag-preview { width: 44px; height: 44px; min-height: 44px !important; flex: none; border-radius: 12px; border: 1.5px solid #D6E7FF; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .memo-tag-preview .memo-icon-svg { width: 20px; height: 20px; }
+    .memo-tag-preview .memo-emoji-glyph { font-size: 20px; }
+    .memo-tag-preview.is-empty { border-style: dashed; border-color: #CBD5E1; color: #94A3B8; font-size: 12px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -811,8 +842,9 @@
       <div id="info-settlement-box" class="space-y-4"></div>
     </section>
 
-    <!-- 탭 4: 현지 회화 · 준비물 -->
+    <!-- 탭 4: 현지 회화 · 준비물 (국내여행은 준비물만 표시) -->
     <section id="tab-panel-phrases" class="guide-tab-panel hidden space-y-8">
+      <div id="phrases-foreign-only" class="space-y-8">
       <div class="space-y-3">
         <div>
           <h2 class="font-serif text-lg sm:text-xl font-bold text-navy flex items-center gap-2">
@@ -876,6 +908,8 @@
         </div>
       </div>
 
+      </div>
+
       <!-- 준비물 체크리스트 -->
       <div class="space-y-3">
         <div>
@@ -936,13 +970,27 @@
             </div>
           </div>
 
-          <div id="memo-add-tag-panel" class="hidden bg-ivory rounded-2xl p-3.5 border border-gray-200 space-y-3">
-            <div class="text-[11px] font-bold text-navy">새 태그 만들기 <span class="font-normal text-gray-500">(이름을 비워두면 이모티콘만 태그로 등록됩니다)</span></div>
-            <div id="memo-emoji-presets" class="flex flex-wrap gap-1.5"></div>
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
-              <input id="memo-new-tag-emoji" type="text" maxlength="6" placeholder="이모지 (예: 🍵)" class="w-24 rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs text-center focus:outline-none focus:border-terracotta" />
-              <input id="memo-new-tag-label" type="text" maxlength="16" placeholder="태그 이름 (선택 · 비우면 이모티콘만)" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmAddCustomTag();}" class="flex-1 min-w-[160px] rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
-              <button type="button" onclick="confirmAddCustomTag()" class="px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-bold cursor-pointer">추가</button>
+          <div id="memo-add-tag-panel" class="hidden bg-ivory rounded-2xl p-4 border border-gray-200 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-xs font-bold text-navy">새 태그 만들기 <span class="font-normal text-gray-500">(아이콘만 골라도 등록 가능 · PC/iOS/안드로이드 공통)</span></div>
+            </div>
+            <div id="memo-emoji-presets" class="memo-preset-groups"></div>
+            <div class="memo-custom-wrap">
+              <div class="memo-custom-head">
+                <span class="memo-preset-glabel">✨ 내 이모티콘 (직접 추가해 계속 사용)</span>
+                <button type="button" id="memo-custom-del-toggle" hidden onclick="toggleCustomEmojiDeleteMode()" class="text-[11px] font-bold text-gray-500 hover:text-red-600 cursor-pointer" style="min-height:28px;padding:2px 6px;">편집</button>
+              </div>
+              <div id="memo-custom-emoji-list" class="memo-preset-grid"></div>
+              <div class="memo-custom-add-row">
+                <input id="memo-custom-emoji-input" type="text" maxlength="8" placeholder="원하는 이모티콘 입력 (예: 🍜 🧸 ⛩️ · PC는 Win+.)" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomMemoEmoji();}" class="memo-custom-input" />
+                <button type="button" onclick="addCustomMemoEmoji()" class="memo-custom-add-btn">+ 이모티콘 추가</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1 border-t border-gray-200/80">
+              <input id="memo-new-tag-emoji" type="hidden" value="" />
+              <button type="button" id="memo-new-tag-preview" onclick="clearPickedMemoEmoji()" class="memo-tag-preview is-empty" title="선택된 아이콘 (누르면 비우기)" aria-label="선택된 아이콘 미리보기">선택</button>
+              <input id="memo-new-tag-label" type="text" maxlength="16" placeholder="태그 이름 (선택 · 비우면 아이콘만 등록)" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmAddCustomTag();}" class="flex-1 min-w-[160px] rounded-xl bg-white border border-gray-200 px-3 py-2 text-xs focus:outline-none focus:border-terracotta" />
+              <button type="button" onclick="confirmAddCustomTag()" class="px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-bold cursor-pointer">태그 추가</button>
               <button type="button" onclick="toggleAddTagPanel(false)" class="px-3 py-2 rounded-xl bg-gray-200 text-navy text-xs font-bold cursor-pointer">닫기</button>
             </div>
           </div>
@@ -1573,20 +1621,70 @@
     let lastTranslatorResult = { ko: '', local: '', pron: '', langCode: 'en-US', langLabel: '현지어' };
     let bigModalSpeechState = { text: '', langCode: 'en-US' };
 
-    // 가족 공유 메모 기본 태그 및 상태
-    const DEFAULT_MEMO_TAGS = [
-      { id: 'tag_dad', emoji: '👨', label: '아빠' },
-      { id: 'tag_mom', emoji: '👩', label: '엄마' },
-      { id: 'tag_snack', emoji: '🍪', label: '간식' },
-      { id: 'tag_meal', emoji: '🍽️', label: '식사' },
-      { id: 'tag_pack', emoji: '🎒', label: '준비물' },
-      { id: 'tag_shop', emoji: '🛍️', label: '쇼핑' }
+    // 가족 공유 메모 · 크로스플랫폼 여행 아이콘 세트 (PC/iOS/안드로이드 100% 동일 렌더링 SVG)
+    const CUSTOM_EMOJI_STORAGE_KEY = 'yeogi.customMemoEmojis.v1';
+    const MEMO_SVG_ICONS = {
+      // 동행 · 가족
+      dad:      { name: '아빠', color: '#2563EB', svg: '<circle cx="12" cy="8" r="4" fill="currentColor" fill-opacity=".16"/><path d="M5 20a7 7 0 0 1 14 0"/>' },
+      mom:      { name: '엄마', color: '#E11D48', svg: '<circle cx="12" cy="8" r="4" fill="currentColor" fill-opacity=".16"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/><path d="M8 8c0-3 1.5-4.5 4-4.5S16 5 16 8"/>' },
+      baby:     { name: '아이', color: '#EA580C', svg: '<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity=".14"/><path d="M9 11h.01M15 11h.01"/><path d="M9.5 14.8a3.5 3.5 0 0 0 5 0"/><path d="M12 4c0 1.4-1 2.2-2 2.2"/>' },
+      senior:   { name: '부모님', color: '#7C3AED', svg: '<circle cx="9" cy="8" r="3.5" fill="currentColor" fill-opacity=".16"/><path d="M3 19a6 6 0 0 1 11 0"/><path d="M18.5 8.5a2 2 0 0 0-3 0 2 2 0 0 0-3 0c0 2.2 3 4.2 3 4.2s3-2 3-4.2z" fill="currentColor" fill-opacity=".2"/>' },
+      family:   { name: '가족·모임', color: '#0D9488', svg: '<circle cx="9" cy="8" r="3.2" fill="currentColor" fill-opacity=".16"/><circle cx="16.5" cy="9.5" r="2.5" fill="currentColor" fill-opacity=".16"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M15 19a4.5 4.5 0 0 1 6 0"/>' },
+      // 식사 · 카페
+      meal:     { name: '식사·맛집', color: '#EA580C', svg: '<path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18"/><path d="M18 3v18M15 7a3 3 0 0 1 3-4v10h-3z" fill="currentColor" fill-opacity=".16"/>' },
+      cafe:     { name: '카페·커피', color: '#92400E', svg: '<path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z" fill="currentColor" fill-opacity=".16"/><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 5.5c0-1 .8-1.5.8-2.5M12 5.5c0-1 .8-1.5.8-2.5"/>' },
+      snack:    { name: '간식·디저트', color: '#D97706', svg: '<path d="M12 3a9 9 0 1 0 9 9 3.5 3.5 0 0 1-4-4 3.5 3.5 0 0 1-5-5z" fill="currentColor" fill-opacity=".16"/><circle cx="8.5" cy="11" r=".8" fill="currentColor"/><circle cx="11.5" cy="15" r=".8" fill="currentColor"/><circle cx="15" cy="13.5" r=".8" fill="currentColor"/>' },
+      drink:    { name: '바·주류', color: '#DB2777', svg: '<path d="M5 4h14l-7 8-7-8z" fill="currentColor" fill-opacity=".16"/><path d="M12 12v8M8 20h8"/>' },
+      local:    { name: '로컬·특산물', color: '#059669', svg: '<path d="M12 3c4 2 7 6 7 11a7 7 0 0 1-14 0c0-5 3-9 7-11z" fill="currentColor" fill-opacity=".16"/><path d="M12 8v12M12 14l3-2.5M12 16l-3-2"/>' },
+      // 이동 · 숙소 · 관광
+      flight:   { name: '항공', color: '#0284C7', svg: '<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor" fill-opacity=".16"/>' },
+      train:    { name: '열차·KTX', color: '#4F46E5', svg: '<rect x="5" y="3" width="14" height="14" rx="3" fill="currentColor" fill-opacity=".14"/><path d="M5 11h14M9 17l-2 4M15 17l2 4"/><circle cx="8.5" cy="14" r=".8" fill="currentColor"/><circle cx="15.5" cy="14" r=".8" fill="currentColor"/>' },
+      car:      { name: '렌터카·자차', color: '#475569', svg: '<path d="M5 11l2-5h10l2 5v6H5v-6z" fill="currentColor" fill-opacity=".15"/><path d="M3 17h18"/><circle cx="7.5" cy="17" r="1.5" fill="currentColor"/><circle cx="16.5" cy="17" r="1.5" fill="currentColor"/>' },
+      hotel:    { name: '숙소', color: '#059669', svg: '<path d="M3 18v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8"/><path d="M3 14h18v4H3z" fill="currentColor" fill-opacity=".15"/><circle cx="7.5" cy="10.5" r="1.5" fill="currentColor" fill-opacity=".3"/>' },
+      spot:     { name: '명소·일정', color: '#3182F6', svg: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z" fill="currentColor" fill-opacity=".16"/><circle cx="12" cy="10" r="2.8" fill="currentColor" fill-opacity=".3"/>' },
+      camera:   { name: '사진·포토', color: '#0891B2', svg: '<path d="M4 8h3l2-2.5h6L17 8h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 8z" fill="currentColor" fill-opacity=".15"/><circle cx="12" cy="14" r="3.2"/>' },
+      sea:      { name: '바다·해변', color: '#0EA5E9', svg: '<circle cx="17" cy="6.5" r="2.5" fill="currentColor" fill-opacity=".22"/><path d="M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>' },
+      mountain: { name: '자연·산', color: '#16A34A', svg: '<path d="M3 19l6-11 4 7 3-4 5 8H3z" fill="currentColor" fill-opacity=".16"/>' },
+      ticket:   { name: '티켓·예약', color: '#7C3AED', svg: '<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z" fill="currentColor" fill-opacity=".15"/><path d="M13 6v12" stroke-dasharray="2 2"/>' },
+      // 쇼핑 · 준비 · 체크
+      shop:     { name: '쇼핑', color: '#2563EB', svg: '<path d="M6 8h12l1 12H5L6 8z" fill="currentColor" fill-opacity=".16"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>' },
+      gift:     { name: '선물·기념품', color: '#E11D48', svg: '<rect x="3" y="8" width="18" height="4" rx="1" fill="currentColor" fill-opacity=".18"/><path d="M5 12h14v8H5z" fill="currentColor" fill-opacity=".12"/><path d="M12 8v12M12 8c-1.5-3-5-3-5-1s2 1 5 1zm0 0c1.5-3 5-3 5-1s-2 1-5 1z"/>' },
+      pack:     { name: '준비물·짐', color: '#0F766E', svg: '<rect x="6" y="7" width="12" height="13" rx="2.5" fill="currentColor" fill-opacity=".16"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M6 12h12"/>' },
+      med:      { name: '의약품', color: '#DC2626', svg: '<rect x="3" y="6" width="18" height="14" rx="2.5" fill="currentColor" fill-opacity=".14"/><path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6M12 10v6M9 13h6"/>' },
+      money:    { name: '환전·결제', color: '#059669', svg: '<rect x="3" y="6" width="18" height="12" rx="2.5" fill="currentColor" fill-opacity=".15"/><path d="M3 10h18M15 14h2"/>' },
+      star:     { name: '중요·필수', color: '#D97706', svg: '<polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.9 12 17.8 6.2 20.9 7.3 14.4 2.6 9.8 9.1 8.9 12 3" fill="currentColor" fill-opacity=".2"/>' },
+      heart:    { name: '찜·위시', color: '#E11D48', svg: '<path d="M12 20s-7.5-4.7-9-9.2C1.7 7 4.4 4 7.7 4c1.9 0 3.4 1 4.3 2.5C12.9 5 14.4 4 16.3 4 19.6 4 22.3 7 21 10.8 19.5 15.3 12 20 12 20z" fill="currentColor" fill-opacity=".2"/>' },
+      idea:     { name: '팁·아이디어', color: '#CA8A04', svg: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z" fill="currentColor" fill-opacity=".18"/>' },
+      warn:     { name: '주의·체크', color: '#EA580C', svg: '<path d="M12 3L2.5 19.5h19L12 3z" fill="currentColor" fill-opacity=".16"/><path d="M12 9.5v4.5M12 17h.01"/>' }
+    };
+    const MEMO_ICON_GROUPS = [
+      { label: '동행 · 가족', keys: ['dad', 'mom', 'baby', 'senior', 'family'] },
+      { label: '식사 · 카페', keys: ['meal', 'cafe', 'snack', 'drink', 'local'] },
+      { label: '이동 · 숙소 · 관광', keys: ['flight', 'train', 'car', 'hotel', 'spot', 'camera', 'sea', 'mountain', 'ticket'] },
+      { label: '쇼핑 · 준비 · 체크', keys: ['shop', 'gift', 'pack', 'med', 'money', 'star', 'heart', 'idea', 'warn'] }
     ];
-    const MEMO_EMOJI_PRESETS = ['👨', '👩', '👶', '👴', '🍽️', '☕', '🍵', '🍺', '🛍️', '🎒', '✈️', '🏨', '🚆', '🎁', '💊', '📸', '⭐', '❤️', '🔥', '💡'];
+    const LEGACY_DEFAULT_TAG_ICONS = {
+      tag_dad: 'icon:dad',
+      tag_mom: 'icon:mom',
+      tag_snack: 'icon:snack',
+      tag_meal: 'icon:meal',
+      tag_pack: 'icon:pack',
+      tag_shop: 'icon:shop'
+    };
+    const DEFAULT_MEMO_TAGS = [
+      { id: 'tag_dad', emoji: 'icon:dad', label: '아빠' },
+      { id: 'tag_mom', emoji: 'icon:mom', label: '엄마' },
+      { id: 'tag_meal', emoji: 'icon:meal', label: '식사' },
+      { id: 'tag_cafe', emoji: 'icon:cafe', label: '카페·간식' },
+      { id: 'tag_spot', emoji: 'icon:spot', label: '일정·예약' },
+      { id: 'tag_shop', emoji: 'icon:shop', label: '쇼핑' },
+      { id: 'tag_pack', emoji: 'icon:pack', label: '준비물' }
+    ];
     let selectedMemoTagIds = [];
     let memoFilterTagId = 'ALL';
     let editingMemoId = null;
     let isMemoTagDeleteMode = false;
+    let isCustomEmojiDeleteMode = false;
 
     // 예약 현황 & 1/N 정산 UI 상태
     let isBookingFormOpen = false;
@@ -5051,7 +5149,7 @@ ${isDom?'- 국내 열차·버스 입력 정보: '+(domesticTicketPrompt(p)||'미
       ]
     }
   ],
-  "phrases": [{ "ko": "한국어 문장", "local": "현지어 표기", "pron": "한글 발음" }],
+  "phrases": ${isDom ? '[]' : '[{ "ko": "한국어 문장", "local": "현지어 표기", "pron": "한글 발음" }]'},
   "checklistData": [{ "category": "필수 서류 · 결제", "items": ["신분증/여권", "결제 카드"] }]
 }`;
     }
@@ -5961,6 +6059,7 @@ setupTripToolbars();
         </div>
       `;
 
+      syncPhrasesTabForTripMode();
       switchGuideTab('timeline');
       liveStart(currentTripId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -7252,7 +7351,31 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       } catch (e) { showToast('음성 재생 중 오류가 발생했습니다.', true); }
     }
 
+    function syncPhrasesTabForTripMode() {
+      const isDom = isCurrentTripDomestic();
+      const tabBtn = document.querySelector('#guide-main-tabs .guide-tab-btn[data-tab="phrases"]');
+      const foreignBox = document.getElementById('phrases-foreign-only');
+      if (foreignBox) foreignBox.classList.toggle('hidden', isDom);
+      if (tabBtn) {
+        const fullLabel = isDom ? '여행 준비물' : '현지 회화 · 준비물';
+        const shortLabel = isDom ? '준비물' : '회화·준비';
+        const iconPaths = isDom
+          ? '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'
+          : '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
+        tabBtn.setAttribute('aria-label', fullLabel);
+        tabBtn.setAttribute('title', fullLabel);
+        const svg = tabBtn.querySelector('.guide-tab-svg');
+        const fullEl = tabBtn.querySelector('.guide-tab-full');
+        const shortEl = tabBtn.querySelector('.guide-tab-short');
+        if (svg) svg.innerHTML = iconPaths;
+        if (fullEl) fullEl.textContent = fullLabel;
+        if (shortEl) shortEl.textContent = shortLabel;
+      }
+    }
+
     function renderPhrasesTab() {
+      syncPhrasesTabForTripMode();
+      if (isCurrentTripDomestic()) return;
       const grid = document.getElementById('phrases-grid');
       const phrases = currentTripData?.phrases || [];
       const langCode = detectTripLangCode();
@@ -7502,8 +7625,135 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       return `${y}.${m}.${d} ${hh}:${mm}`;
     }
 
+    function getCustomMemoEmojis() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CUSTOM_EMOJI_STORAGE_KEY) || '[]');
+        return Array.isArray(raw) ? raw.filter(v => typeof v === 'string' && v.trim()).slice(0, 40) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveCustomMemoEmojis(list) {
+      try { localStorage.setItem(CUSTOM_EMOJI_STORAGE_KEY, JSON.stringify(list.slice(0, 40))); } catch (e) {}
+    }
+
+    function resolveTagIconValue(tag) {
+      const val = String(tag?.emoji || '').trim();
+      if (val.startsWith('icon:')) return val;
+      if (tag?.id && LEGACY_DEFAULT_TAG_ICONS[tag.id] && ['👨', '👩', '🍪', '🍽️', '🎒', '🛍️'].includes(val)) {
+        return LEGACY_DEFAULT_TAG_ICONS[tag.id];
+      }
+      return val;
+    }
+
+    function renderMemoIconHtml(rawVal) {
+      const val = String(rawVal || '').trim();
+      if (!val) return '';
+      if (val.startsWith('icon:')) {
+        const key = val.slice(5);
+        const def = MEMO_SVG_ICONS[key];
+        if (def) {
+          return `<svg class="memo-icon-svg" style="color:${def.color}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${def.svg}</svg>`;
+        }
+        return '';
+      }
+      return `<span class="memo-emoji-glyph" aria-hidden="true">${escapeHtml(val)}</span>`;
+    }
+
     function formatTagDisplay(tag) {
-      return [tag.emoji || '', tag.label || ''].filter(Boolean).join(' ');
+      const val = resolveTagIconValue(tag);
+      const label = (tag?.label || '').trim();
+      if (label) return label;
+      if (val.startsWith('icon:')) return MEMO_SVG_ICONS[val.slice(5)]?.name || '태그';
+      return val || '태그';
+    }
+
+    function renderTagContentHtml(tag, extraText = '') {
+      const iconHtml = renderMemoIconHtml(resolveTagIconValue(tag));
+      const label = (tag?.label || '').trim();
+      return `${iconHtml}${label ? `<span>${escapeHtml(label)}</span>` : ''}${extraText ? `<span>${escapeHtml(extraText)}</span>` : ''}`;
+    }
+
+    function syncPickedMemoEmojiPreview() {
+      const val = (document.getElementById('memo-new-tag-emoji')?.value || '').trim();
+      const prev = document.getElementById('memo-new-tag-preview');
+      if (prev) {
+        if (val) {
+          prev.classList.remove('is-empty');
+          prev.innerHTML = renderMemoIconHtml(val);
+        } else {
+          prev.classList.add('is-empty');
+          prev.textContent = '선택';
+        }
+      }
+      document.querySelectorAll('#memo-add-tag-panel .memo-preset-btn[data-icon-val]').forEach(btn => {
+        btn.classList.toggle('is-picked', btn.dataset.iconVal === val);
+      });
+    }
+
+    function pickMemoIcon(val) {
+      const inp = document.getElementById('memo-new-tag-emoji');
+      if (inp) inp.value = val;
+      syncPickedMemoEmojiPreview();
+    }
+
+    function clearPickedMemoEmoji() {
+      pickMemoIcon('');
+    }
+
+    function renderCustomMemoEmojiList() {
+      const box = document.getElementById('memo-custom-emoji-list');
+      const delToggle = document.getElementById('memo-custom-del-toggle');
+      if (!box) return;
+      const list = getCustomMemoEmojis();
+      if (delToggle) {
+        delToggle.hidden = !list.length;
+        delToggle.textContent = isCustomEmojiDeleteMode ? '편집 완료 ✓' : '삭제';
+      }
+      if (!list.length) {
+        isCustomEmojiDeleteMode = false;
+        box.innerHTML = '<span class="text-xs text-gray-400">자주 쓰는 이모티콘을 아래에서 추가해 두면 언제든 바로 쓸 수 있어요.</span>';
+        return;
+      }
+      box.innerHTML = list.map((em, idx) => {
+        if (isCustomEmojiDeleteMode) {
+          return `<button type="button" onclick="removeCustomMemoEmoji(${idx})" class="memo-preset-btn" title="삭제: ${escapeHtml(em)}" aria-label="${escapeHtml(em)} 삭제">${renderMemoIconHtml(em)}<span class="memo-custom-del-x" aria-hidden="true">✕</span></button>`;
+        }
+        return `<button type="button" data-icon-val="${escapeHtml(em)}" onclick="pickMemoIcon(this.dataset.iconVal)" class="memo-preset-btn" title="${escapeHtml(em)}" aria-label="${escapeHtml(em)} 선택">${renderMemoIconHtml(em)}</button>`;
+      }).join('');
+      syncPickedMemoEmojiPreview();
+    }
+
+    function toggleCustomEmojiDeleteMode() {
+      isCustomEmojiDeleteMode = !isCustomEmojiDeleteMode;
+      renderCustomMemoEmojiList();
+    }
+
+    function addCustomMemoEmoji() {
+      const inp = document.getElementById('memo-custom-emoji-input');
+      const raw = (inp?.value || '').trim();
+      if (!raw) { showToast('추가할 이모티콘을 입력해 주세요!', true); inp?.focus(); return; }
+      if (raw.startsWith('icon:') || /[<>]/.test(raw)) { showToast('이모티콘이나 짧은 기호를 입력해 주세요.', true); return; }
+      const val = raw.slice(0, 8);
+      const list = getCustomMemoEmojis();
+      if (!list.includes(val)) {
+        list.push(val);
+        saveCustomMemoEmojis(list);
+      }
+      if (inp) inp.value = '';
+      isCustomEmojiDeleteMode = false;
+      renderCustomMemoEmojiList();
+      pickMemoIcon(val);
+      showToast(`'${val}' 이모티콘을 추가하고 선택했어요!`);
+    }
+
+    function removeCustomMemoEmoji(idx) {
+      const list = getCustomMemoEmojis();
+      const removed = list.splice(idx, 1)[0];
+      saveCustomMemoEmojis(list);
+      if (removed && document.getElementById('memo-new-tag-emoji')?.value === removed) {
+        clearPickedMemoEmoji();
+      }
+      renderCustomMemoEmojiList();
     }
 
     function linkifyMemoText(rawText) {
@@ -7524,9 +7774,19 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
 
       const presetBox = document.getElementById('memo-emoji-presets');
       if (presetBox) {
-        presetBox.innerHTML = MEMO_EMOJI_PRESETS.map(em => `
-          <button type="button" onclick="document.getElementById('memo-new-tag-emoji').value='${em}'" class="w-8 h-8 rounded-lg bg-white hover:bg-terracottaLight border border-gray-200 text-sm flex items-center justify-center cursor-pointer transition">${em}</button>
+        presetBox.innerHTML = MEMO_ICON_GROUPS.map(grp => `
+          <div class="memo-preset-group">
+            <div class="memo-preset-glabel">${escapeHtml(grp.label)}</div>
+            <div class="memo-preset-grid">
+              ${grp.keys.map(k => {
+                const val = 'icon:' + k;
+                const name = MEMO_SVG_ICONS[k]?.name || k;
+                return `<button type="button" data-icon-val="${val}" onclick="pickMemoIcon(this.dataset.iconVal)" class="memo-preset-btn" title="${escapeHtml(name)}" aria-label="${escapeHtml(name)}">${renderMemoIconHtml(val)}</button>`;
+              }).join('')}
+            </div>
+          </div>
         `).join('');
+        renderCustomMemoEmojiList();
       }
 
       const delBtn = document.getElementById('memo-tag-delete-mode-btn');
@@ -7541,21 +7801,16 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if (selectorEl) {
         selectorEl.innerHTML = tags.map(tag => {
           const isSelected = selectedMemoTagIds.includes(tag.id);
-          const text = formatTagDisplay(tag);
           if (isMemoTagDeleteMode) {
             return `
-              <button type="button" onclick="deleteCustomTag('${escapeHtml(tag.id)}')" class="px-3 py-1.5 rounded-full border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
-                <span>${escapeHtml(text)}</span>
+              <button type="button" onclick="deleteCustomTag('${escapeHtml(tag.id)}')" class="memo-tag-chip" style="border-color:#FECACA;background:#FFF5F5;color:#D92D20;">
+                ${renderTagContentHtml(tag)}
                 <span class="w-4 h-4 rounded-full bg-red-500 text-white text-[10px] inline-flex items-center justify-center">✕</span>
               </button>`;
           }
           return `
-            <button type="button" onclick="toggleMemoTagSelect('${escapeHtml(tag.id)}')" class="px-3.5 py-1.5 rounded-full border text-xs font-bold transition cursor-pointer ${
-              isSelected
-                ? 'border-terracotta bg-terracotta text-white shadow-2xs'
-                : 'border-gray-200 bg-ivory/70 text-navy hover:border-terracotta'
-            }">
-              ${escapeHtml(text)}
+            <button type="button" onclick="toggleMemoTagSelect('${escapeHtml(tag.id)}')" class="memo-tag-chip${isSelected ? ' is-active' : ''}">
+              ${renderTagContentHtml(tag)}
             </button>`;
         }).join('');
       }
@@ -7564,17 +7819,13 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if (filterEl) {
         const allActive = memoFilterTagId === 'ALL';
         const filterBtns = [
-          `<button type="button" onclick="setMemoFilter('ALL')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-            allActive ? 'bg-navy text-white shadow-2xs' : 'bg-ivory text-navy hover:bg-gray-200'
-          }">전체 (${memos.length})</button>`
+          `<button type="button" onclick="setMemoFilter('ALL')" class="memo-tag-chip shrink-0${allActive ? ' is-filter-all' : ''}">전체 (${memos.length})</button>`
         ];
         tags.forEach(tag => {
           const cnt = memos.filter(m => (m.tagIds || []).includes(tag.id)).length;
           const active = memoFilterTagId === tag.id;
           filterBtns.push(`
-            <button type="button" onclick="setMemoFilter('${escapeHtml(tag.id)}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
-              active ? 'bg-terracotta text-white shadow-2xs' : 'bg-ivory text-navy hover:bg-terracottaLight'
-            }">${escapeHtml(formatTagDisplay(tag))}${cnt > 0 ? ` (${cnt})` : ''}</button>
+            <button type="button" onclick="setMemoFilter('${escapeHtml(tag.id)}')" class="memo-tag-chip shrink-0${active ? ' is-active' : ''}">${renderTagContentHtml(tag, cnt > 0 ? `(${cnt})` : '')}</button>
           `);
         });
         filterEl.innerHTML = filterBtns.join('');
@@ -7596,7 +7847,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       listEl.innerHTML = filteredMemos.map(m => {
         const badgesHtml = (m.tagIds || []).map(tid => {
           const t = tagMap.get(tid);
-          return t ? `<span class="px-2.5 py-0.5 rounded-full bg-terracottaLight text-terracotta text-xs font-bold">${escapeHtml(formatTagDisplay(t))}</span>` : '';
+          return t ? `<span class="memo-tag-badge">${renderTagContentHtml(t)}</span>` : '';
         }).filter(Boolean).join('');
 
         return `
@@ -7631,8 +7882,13 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const shouldShow = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
       panel.classList.toggle('hidden', !shouldShow);
       if (shouldShow) {
+        isCustomEmojiDeleteMode = false;
         document.getElementById('memo-new-tag-emoji').value = '';
         document.getElementById('memo-new-tag-label').value = '';
+        const customInp = document.getElementById('memo-custom-emoji-input');
+        if (customInp) customInp.value = '';
+        renderCustomMemoEmojiList();
+        syncPickedMemoEmojiPreview();
         document.getElementById('memo-new-tag-label').focus();
       }
     }
@@ -7640,7 +7896,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     function confirmAddCustomTag() {
       const emoji = (document.getElementById('memo-new-tag-emoji')?.value || '').trim();
       const label = (document.getElementById('memo-new-tag-label')?.value || '').trim();
-      if (!emoji && !label) { showToast('이모티콘 또는 태그 이름 중 하나 이상을 입력해 주세요!', true); return; }
+      if (!emoji && !label) { showToast('아이콘(이모티콘) 또는 태그 이름 중 하나 이상을 입력해 주세요!', true); return; }
       const rec = getCurrentTripRecord();
       if (!rec) return;
       const { tags } = ensureFamilyMemoData(rec);
