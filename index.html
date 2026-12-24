@@ -6234,19 +6234,15 @@ setupTripToolbars();
             <button type="button" id="edit-header-title" class="guide-title-text ${userOnly ? 'is-readonly' : ''}" ${userOnly ? 'tabindex="-1"' : 'title="제목을 눌러 수정" aria-label="가이드북 제목 수정" onclick="beginGuideTitleEdit()"'}>${escapeHtml(meta.title || '맞춤 여행 가이드북')}</button>
             <input type="text" id="edit-header-title-input" class="guide-title-input" aria-label="가이드북 제목" maxlength="160" hidden onkeydown="guideTitleKey(event)" onblur="finishGuideTitleEdit(true)">
           </h1>
-          <div class="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
-            ${meta.mealRhythm ? `<span class="px-3 py-1 rounded-full bg-[#F2F4F6] text-[#333D4B] font-semibold">🍽️ ${escapeHtml(meta.mealRhythm)}</span>` : ''}
-            ${meta.currency ? `<span class="px-3 py-1 rounded-full bg-[#F2F4F6] text-[#333D4B] font-semibold">💱 ${escapeHtml(meta.currency)}</span>` : ''}
-            <span id="header-wishlist-badge" class="px-3 py-1 rounded-full bg-terracotta text-white font-bold">★ 찜한 곳 ${wishCount}개</span>
-          </div>
-          <div class="pt-2 border-t border-[#F2F4F6] flex flex-wrap gap-2">
+
+          <div class="pt-2 border-t border-[#F2F4F6] flex items-center gap-2 overflow-x-auto sm:flex-wrap no-scrollbar pb-0.5">
             ${userOnly ? '' : `
-            <button type="button" onclick="openTripEditor()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs sm:text-sm font-bold transition cursor-pointer">✏️ 여행 수정하기</button>
-            <button type="button" onclick="openTripHistory()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs sm:text-sm font-bold transition cursor-pointer">🕘 이전 버전 복구</button>
-            <button type="button" onclick="openGuidebookShare(currentTripId)" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs sm:text-sm font-bold shadow-[0_4px_12px_rgba(49,130,246,0.22)] transition cursor-pointer">
+            <button type="button" onclick="openTripEditor()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs sm:text-sm font-bold transition cursor-pointer shrink-0 whitespace-nowrap">✏️ 여행 수정하기</button>
+            <button type="button" onclick="openTripHistory()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs sm:text-sm font-bold transition cursor-pointer shrink-0 whitespace-nowrap">🕘 이전 버전 복구</button>
+            <button type="button" onclick="openGuidebookShare(currentTripId)" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs sm:text-sm font-bold shadow-[0_4px_12px_rgba(49,130,246,0.22)] transition cursor-pointer shrink-0 whitespace-nowrap">
               🔗 가이드북 공유
             </button>
-            <button type="button" onclick="saveGuidebookFile(currentTripId)" class="px-3.5 py-2.5 rounded-xl bg-[#E6EFFD] hover:bg-[#D4E4FC] text-[#245496] text-xs sm:text-sm font-bold transition cursor-pointer">
+            <button type="button" onclick="saveGuidebookFile(currentTripId)" class="px-3.5 py-2.5 rounded-xl bg-[#E6EFFD] hover:bg-[#D4E4FC] text-[#245496] text-xs sm:text-sm font-bold transition cursor-pointer shrink-0 whitespace-nowrap">
               💾 파일로 저장
             </button>`}
             <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${(!userOnly && liveRead(LIVE_ROOMS)[rec?.id])?'':'hidden'} px-3 py-2.5 rounded-xl bg-[#FFF5F5] text-[#D92D20] text-xs font-bold cursor-pointer">실시간 공유 해제</button>
