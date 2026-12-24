@@ -233,9 +233,9 @@
       .pillStrip.is-dragging, .pillStrip.is-dragging button { cursor: grabbing; }
     }
     .pillStrip button { flex: none; white-space: nowrap; min-height: 44px; }
-    .tripToolbar .stripArrow { width: 34px; height: 44px; flex: none; font-size: 23px; line-height: 1; background: white; border: 1px solid #dde2e8; border-radius: 12px; }
-    .tripToolbar .stripArrow:disabled { opacity: .4; }
-    .tripToolbar .stripArrow[hidden] { display: none; }
+
+
+
     .guide-title-line { display: flex; align-items: baseline; gap: .3em; min-width: 0; }
     .guide-title-text { font: inherit; text-align: left; word-break: break-word; min-width: 0; border: 1px solid transparent; border-radius: 8px; padding: 2px 4px; color: inherit; cursor: text; }
     .guide-title-text:hover, .guide-title-text:focus-visible { border-color: #D1D6DB; background: var(--ux-neutral); outline: none; }
@@ -264,7 +264,7 @@
     }
     @media (max-width: 640px) {
       .toolbarLabel { font-size: 13px; min-width: 46px; }
-      .tripToolbar .stripArrow { width: 26px; }
+
       .toolbarLine { gap: 3px; }
       .pillStrip button { padding-inline: 11px; }
     }
@@ -842,8 +842,11 @@
     .toolbarLabel { font-size:13px; color:var(--ux-muted); min-width:38px; font-weight:650; text-align:left; }
     .day-filter, .pillStrip button { border-radius:7px; font-size:13px; padding:7px 12px; min-height:44px; font-weight:650; }
     .day-filter { background:white; color:rgb(var(--theme-navy)); border:1px solid var(--ux-line); white-space:nowrap; }
+    .day-filter-compact { display:none; }
+    #hubToolbar .pillStrip button { font-size:13.5px; padding-inline:10px; }
+    #hubToolbar .pillStrip button:focus-visible, #dateToolbar .pillStrip button:focus-visible { outline:2px solid rgb(var(--theme-terracotta)); outline-offset:-2px; }
     .day-filter[aria-pressed=true] { color:white; background:rgb(var(--theme-terracotta)); border-color:rgb(var(--theme-terracotta)); font-weight:800; }
-    .tripToolbar .stripArrow { border-radius:7px; border-color:var(--ux-line); }
+
     #tab-panel-timeline { padding-top:7px; }
     .day-section-heading { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px; }
     .day-section-heading h2 { font-size:23px; line-height:1.35; font-weight:750; }
@@ -860,11 +863,14 @@
     #day-route-map:not([hidden]) { height:300px; margin-top:8px; border-radius:8px; border:1px solid var(--ux-line); overflow:hidden; }
     #day-route-map[hidden],.route-map-actions button[hidden] { display:none!important; }
     .timeline-event { position:relative; display:grid; grid-template-columns:110px minmax(0,1fr); gap:23px; padding:0; background:transparent; }
-    .timeline-event::before { content:""; position:absolute; left:96px; top:14px; bottom:-26px; width:1px; background:var(--ux-accent-edge); pointer-events:none; }
+    .timeline-event::before { content:""; position:absolute; left:96px; top:14px; bottom:-33px; width:1px; background:var(--ux-accent-edge); pointer-events:none; }
     .timeline-event:last-child::before { bottom:0; }
     .event-time { position:relative; padding:8px 20px 0 0; min-width:0; font-size:14px; font-weight:800; line-height:1.55; color:rgb(var(--theme-navy)); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; word-break:normal; }
     .event-time::after { content:""; position:absolute; left:91px; top:11px; width:11px; height:11px; border:2px solid rgb(var(--theme-terracotta)); border-radius:50%; background:rgb(var(--theme-ivory)); }
-    .event-content { border-bottom:1px solid var(--ux-line); padding:0 0 20px; min-width:0; }
+    /* Each schedule has a distinct body, even when its recommendation list is long. */
+    .event-content { border:1px solid var(--ux-line); border-radius:12px; background:var(--place-surface); padding:16px 18px 18px; min-width:0; }
+    #timeline-events-container > .timeline-event ~ .timeline-event { margin-top:18px; }
+    .timeline-event:last-child::before { display:none; }
     .event-card-header { align-items:center; flex-wrap:wrap; gap:5px 10px; }
     .event-title-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; min-width:0; flex:1; }
     #timeline-events-container .event-title-row h3 { font-size:20px; line-height:1.4; font-weight:750; min-width:0; letter-spacing:-.025em; }
@@ -882,7 +888,11 @@
     .event-transit-meta svg { width:17px; height:17px; flex:none; }
     .event-transit-meta span { color:var(--ux-muted); }
     .event-transit-route { padding-left:23px; }
-    .event-note { font-size:13px; color:var(--ux-muted); border-left:2px solid var(--ux-accent-edge); padding:5px 10px; margin-top:5px; line-height:1.65; }
+    .event-note { font-size:13px; color:var(--ux-muted); list-style:none; padding:0; margin:3px 0 0; line-height:1.65; }
+    .event-note li { position:relative; padding-left:13px; overflow-wrap:anywhere; }
+    .event-note li::before { content:""; position:absolute; left:2px; top:.65em; width:4px; height:4px; border-radius:50%; background:var(--ux-muted); }
+    .event-note li + li { margin-top:5px; }
+    .event-transit > .event-note { margin-top:5px; }
     .event-more-button,.event-details > button { border:1px dashed var(--ux-accent-edge); color:rgb(var(--theme-terracotta)); background:transparent; border-radius:8px; padding:9px 12px; min-height:44px; font-size:14px; font-weight:650; }
     .event-more-button:hover,.event-details > button:hover { background:rgb(var(--theme-terracottaLight)); }
     .place-group { margin-top:10px; }
@@ -898,7 +908,8 @@
     .place-info { display:flex; align-items:flex-start; flex-wrap:wrap; gap:4px 11px; font-size:13px; }
     .place-info-row { gap:4px; }
     .place-description { font-size:14px!important; line-height:1.65!important; }
-    .place-tip { background:transparent; border:0; border-left:2px solid var(--ux-accent-edge); border-radius:0; padding:5px 10px; font-size:13px; color:var(--ux-muted); }
+    .place-tip { display:grid; grid-template-columns:16px minmax(0,1fr); align-items:start; gap:5px; background:transparent; border:0; border-radius:0; padding:3px 0; font-size:13px; color:var(--ux-muted); overflow-wrap:anywhere; }
+    .place-tip-icon { line-height:1.6; text-align:center; }
     .place-card-actions .place-actions-row { display:flex; align-items:center; justify-content:flex-end; gap:6px; }
     .place-card-actions .place-actions-row .swapPlace { border:0; color:var(--ux-muted); background:transparent; width:auto; padding:6px 8px; font-size:12px; min-height:44px; text-decoration:none; }
     .place-card-actions .place-actions-row .place-delete { color:var(--place-delete-ink); }
@@ -994,6 +1005,36 @@
     }
 
   
+    /* Compact navigation for mobile and narrow tablets. The main menu never requires horizontal scrolling. */
+    @media (max-width:900px) {
+      #guide-main-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; overflow:visible; }
+      #guide-main-tabs .guide-tab-btn { flex-direction:column; justify-content:center; gap:3px; min-width:0; min-height:51px; padding:5px 1px 6px; font-size:12px; line-height:1.2; white-space:nowrap; }
+      #guide-main-tabs .guide-tab-full { display:none; }
+      #guide-main-tabs .guide-tab-short, #guide-main-tabs .guide-tab-svg { display:block; }
+      #guide-main-tabs .guide-tab-svg { width:17px; height:17px; }
+      #guide-main-tabs .guide-tab-btn:focus-visible { outline-offset:-2px; }
+      #dateToolbar .toolbarLine, #hubToolbar .toolbarLine { gap:4px; }
+      #dateToolbar .toolbarLabel, #hubToolbar .toolbarLabel { min-width:30px; flex:none; font-size:12px; text-align:left; }
+      #dateToolbar .pillStrip, #hubToolbar .pillStrip { gap:4px; }
+      #dateToolbar .day-filter { flex:0 0 57px; min-width:0; padding:5px 3px; min-height:44px; font-size:12px; line-height:1.25; }
+      #dateToolbar .short-date-strip .day-filter { flex:1 1 0; }
+      #dateToolbar .day-filter-full { display:none; }
+      #dateToolbar .day-filter-compact { display:flex; flex-direction:column; align-items:center; gap:2px; overflow:hidden; }
+      #dateToolbar .day-filter-compact > span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+      #dateToolbar .day-filter-date { font-size:11px; font-weight:550; font-variant-numeric:tabular-nums; }
+      #hubToolbar .pillStrip button { font-size:12.5px; padding:6px 8px; min-height:44px; }
+    }
+    @media (max-width:700px) {
+      .timeline-event::before { bottom:-28px; }
+      .event-content { padding:10px 10px 13px; }
+      .event-title-row { flex:1 1 130px; }
+    }
+    @media (max-width:359px) {
+      #guide-main-tabs .guide-tab-btn { font-size:11.5px; }
+      #dateToolbar .day-filter { flex-basis:53px; }
+      .event-content { padding-inline:9px; }
+    }
+
     /* Role controls apply consistently to all browsers; owner and editor layout unchanged. */
     .saved-book[data-share-role="user"] .saved-guide-edit,
     #guide-view[data-share-role="user"] :is(button[onclick^="openTripHistory("],button[onclick^="openTripEditor("],button[onclick^="openTimelineEventEditor("],button[onclick^="addDiningToTrip("],button[onclick^="loadMoreCategoryPlaces("],button[onclick^="addManualHub("],button[onclick^="removeManualHub("],.place-actions-row,button[onclick^="toggleBookingForm("],button[onclick^="editUserBooking("],button[onclick^="deleteUserBooking("],button[onclick^="saveUserBooking("]) {display:none!important;}
@@ -1063,14 +1104,14 @@
 
     <div id="guide-navigation">
       <nav id="guide-main-tabs" aria-label="가이드북 메뉴">
-        <button type="button" onclick="switchGuideTab('timeline')" data-tab="timeline" class="guide-tab-btn" aria-pressed="true" aria-controls="tab-panel-timeline" aria-label="일정 & 루트 지도" title="일정 & 루트 지도"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="guide-tab-full">일정 & 루트 지도</span><span class="guide-tab-short" aria-hidden="true">일정·지도</span></button>
-        <button type="button" onclick="switchGuideTab('food')" data-tab="food" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-food" aria-label="여행지별 가볼만한 곳" title="여행지별 가볼만한 곳"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span class="guide-tab-full">여행지별 가볼만한 곳</span><span class="guide-tab-short" aria-hidden="true">장소 추천</span></button>
-        <button type="button" onclick="switchGuideTab('info')" data-tab="info" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-info" aria-label="예약 · 교통 · 예산" title="예약 · 교통 · 예산"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="guide-tab-full">예약 · 교통 · 예산</span><span class="guide-tab-short" aria-hidden="true">예약·예산</span></button>
-        <button type="button" onclick="switchGuideTab('phrases')" data-tab="phrases" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-phrases" aria-label="현지 회화 · 준비물" title="현지 회화 · 준비물"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="guide-tab-full">현지 회화 · 준비물</span><span class="guide-tab-short" aria-hidden="true">회화·준비</span></button>
-        <button type="button" onclick="switchGuideTab('memo')" data-tab="memo" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-memo" aria-label="가족 공유 메모" title="가족 공유 메모"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="guide-tab-full">가족 공유 메모</span><span class="guide-tab-short" aria-hidden="true">가족 메모</span></button>
+        <button type="button" onclick="switchGuideTab('timeline')" data-tab="timeline" class="guide-tab-btn" aria-pressed="true" aria-controls="tab-panel-timeline" aria-label="일정 & 루트 지도" title="일정 & 루트 지도"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="guide-tab-full">일정 & 루트 지도</span><span class="guide-tab-short" aria-hidden="true">일정</span></button>
+        <button type="button" onclick="switchGuideTab('food')" data-tab="food" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-food" aria-label="여행지별 가볼만한 곳" title="여행지별 가볼만한 곳"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span class="guide-tab-full">여행지별 가볼만한 곳</span><span class="guide-tab-short" aria-hidden="true">장소</span></button>
+        <button type="button" onclick="switchGuideTab('info')" data-tab="info" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-info" aria-label="예약 · 교통 · 예산" title="예약 · 교통 · 예산"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="guide-tab-full">예약 · 교통 · 예산</span><span class="guide-tab-short" aria-hidden="true">예약</span></button>
+        <button type="button" onclick="switchGuideTab('phrases')" data-tab="phrases" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-phrases" aria-label="현지 회화 · 준비물" title="현지 회화 · 준비물"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="guide-tab-full">현지 회화 · 준비물</span><span class="guide-tab-short" aria-hidden="true">여행팁</span></button>
+        <button type="button" onclick="switchGuideTab('memo')" data-tab="memo" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-memo" aria-label="가족 공유 메모" title="가족 공유 메모"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="guide-tab-full">가족 공유 메모</span><span class="guide-tab-short" aria-hidden="true">메모</span></button>
       </nav>
-<div class="tripToolbar" id="dateToolbar"><div class="toolbarLine"><span class="toolbarLabel">날짜</span><button class="stripArrow" type="button" hidden aria-label="날짜 이전 항목">‹</button><div id="day-selector-pills" class="pillStrip" role="group" aria-label="날짜"></div><button class="stripArrow" type="button" hidden aria-label="날짜 다음 항목">›</button></div></div>
-<div class="tripToolbar" id="hubToolbar" hidden><div class="toolbarLine"><span class="toolbarLabel">거점</span><button class="stripArrow" type="button" hidden aria-label="거점 이전 항목">‹</button><div id="food-hub-pills" class="pillStrip" role="group" aria-label="거점"></div><button class="stripArrow" type="button" hidden aria-label="거점 다음 항목">›</button></div><div class="toolbarLine"><span class="toolbarLabel">분류</span><button class="stripArrow" type="button" hidden aria-label="분류 이전 항목">‹</button><div id="food-category-pills" class="pillStrip" role="group" aria-label="분류"></div><button class="stripArrow" type="button" hidden aria-label="분류 다음 항목">›</button></div></div>
+<div class="tripToolbar" id="dateToolbar"><div class="toolbarLine"><span class="toolbarLabel">날짜</span><div id="day-selector-pills" class="pillStrip" role="group" aria-label="날짜"></div></div></div>
+<div class="tripToolbar" id="hubToolbar" hidden><div class="toolbarLine"><span class="toolbarLabel">거점</span><div id="food-hub-pills" class="pillStrip" role="group" aria-label="거점"></div></div><div class="toolbarLine"><span class="toolbarLabel">분류</span><div id="food-category-pills" class="pillStrip" role="group" aria-label="분류"></div></div></div>
     </div>
 
     <!-- 탭 1: 일정 & 루트 지도 -->
@@ -1801,7 +1842,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v31</div>
+    <div class="mt-2" aria-label="앱 버전">v32</div>
   </footer>
 
   <script>
@@ -6272,18 +6313,6 @@ function setupTripToolbars(){
  function measure(){document.documentElement.style.setProperty('--guideHeader',Math.ceil(header.getBoundingClientRect().height)+'px')}
  measure();new ResizeObserver(measure).observe(header);
  for(const row of document.querySelectorAll('.pillStrip')){
-  const left=row.previousElementSibling,right=row.nextElementSibling;
-  function update(){
-   const full=row.parentElement.clientWidth-row.parentElement.firstElementChild.offsetWidth-parseFloat(getComputedStyle(row.parentElement).gap);
-   const overflow=row.scrollWidth>full+1;
-   left.hidden=right.hidden=!overflow;
-   left.disabled=row.scrollLeft<1;right.disabled=row.scrollLeft+row.clientWidth>=row.scrollWidth-1;
-  }
-  left.onclick=()=>row.scrollBy({left:-row.clientWidth*.75,behavior:'smooth'});
-  right.onclick=()=>row.scrollBy({left:row.clientWidth*.75,behavior:'smooth'});
-  row.addEventListener('scroll',update,{passive:true});
-  new ResizeObserver(update).observe(row);
-  new MutationObserver(update).observe(row,{childList:true});
   let drag=null,suppressClick=false;
   row.addEventListener('pointerdown',e=>{
    if(e.pointerType!=='mouse'||e.button!==0)return;
@@ -6324,11 +6353,25 @@ function setupTripToolbars(){
      const r=row.getBoundingClientRect(),c=b.getBoundingClientRect();
      row.scrollLeft+=c.left<r.left?c.left-r.left:Math.max(0,c.right-r.right);
     }
-    update();
     scrollGuidePanelStart();
    });
   },true);
  }
+}
+function revealSelectedDay(){
+ const strip=document.getElementById('day-selector-pills');
+ const selected=strip?.querySelector('[aria-pressed="true"]');
+ if(!selected||!strip.clientWidth)return;
+ const r=strip.getBoundingClientRect(),c=selected.getBoundingClientRect();
+ strip.scrollLeft+=c.left<r.left?c.left-r.left:Math.max(0,c.right-r.right);
+}
+function compactDayLabel(value){
+ const raw=String(value??'').trim();
+ // Older guidebooks can use ISO dates, M/D(weekday), or a Korean date label.
+ // Keep the full original label in the accessible name.
+ const m=raw.match(/^(?:\d{4}\s*[-./년]\s*)?(\d{1,2})\s*[-./월]\s*(\d{1,2})(?:일)?(?:\D|$)/);
+ if(m&&+m[1]>=1&&+m[1]<=12&&+m[2]>=1&&+m[2]<=31)return +m[1]+'.'+(+m[2]);
+ return raw||'';
 }
 function scrollGuidePanelStart(force=false){
  const panel=document.querySelector('.guide-tab-panel:not(.hidden)');
@@ -6537,7 +6580,7 @@ function renderPlaceCard(item,raw,group,a,b,category,isDomestic){
    ${placeTitleHtml(item)}
    ${renderPlaceInformation(item)}
    ${item.desc?'<p class="place-description">'+escapeHtml(item.desc)+'</p>':''}
-   ${item.tip?'<div class="place-tip">💡 <b>맞춤 팁:</b> '+escapeHtml(item.tip)+'</div>':''}
+   ${item.tip?'<div class="place-tip"><span aria-hidden="true" class="place-tip-icon">💡</span><span><b>맞춤 팁:</b> '+escapeHtml(item.tip)+'</span></div>':''}
    ${placeExtras(item)}
   </div>
   <div class="place-card-actions">
@@ -6600,11 +6643,16 @@ function openTimelineEventEditor(dayIndex,eventIndex){
       if (currentDayIndex >= days.length) currentDayIndex = 0;
 
       const pillsEl = document.getElementById('day-selector-pills');
-      pillsEl.innerHTML = days.map((d, idx) => `
-        <button type="button" onclick="selectTimelineDay(${idx})" class="day-filter" aria-pressed="${idx===currentDayIndex}">
-          Day ${d.day || idx + 1} · ${escapeHtml(d.dateLabel || '')}
-        </button>
-      `).join('');
+      pillsEl.classList.toggle('short-date-strip',days.length<=5);
+      pillsEl.innerHTML = days.map((d, idx) => {
+        const day=escapeHtml(String(d.day || idx + 1)),date=escapeHtml(d.dateLabel || ''),compact=escapeHtml(compactDayLabel(d.dateLabel));
+        const label=day+'일차'+(date?' · '+date:'');
+        return `<button type="button" onclick="selectTimelineDay(${idx})" class="day-filter" aria-label="${label}" title="${label}" aria-pressed="${idx===currentDayIndex}">
+          <span class="day-filter-full" aria-hidden="true">Day ${day}${date?' · '+date:''}</span>
+          <span class="day-filter-compact" aria-hidden="true"><span>${day}일차</span>${compact?`<span class="day-filter-date">${compact}</span>`:''}</span>
+        </button>`;
+      }).join('');
+      requestAnimationFrame(revealSelectedDay);
 
       const dayObj = days[currentDayIndex];
       document.getElementById('timeline-day-title').textContent=dayObj.themeTitle||'Day '+(dayObj.day||currentDayIndex+1);
@@ -6642,10 +6690,10 @@ const dining=diningInfo({...ev,places});
               ${ev.transit.duration?`<span>· ${escapeHtml(ev.transit.duration)}</span>`:''}
             </div>
             ${ev.transit.route?`<div class="event-transit-route">${escapeHtml(ev.transit.route)}</div>`:''}
-            ${ev.transit.tip?`<div class="event-note">${escapeHtml(ev.transit.tip)}</div>`:''}
+            ${ev.transit.tip?`<ul class="event-note" aria-label="이동 안내"><li>${escapeHtml(ev.transit.tip)}</li></ul>`:''}
             ${carNaviBoxHtml}
           </div>`:'';
-        const tipsHtml=(ev.tips||[]).length?`<div class="event-note">${ev.tips.map(t=>`<div>${escapeHtml(t)}</div>`).join('')}</div>`:'';
+        const tipsHtml=(ev.tips||[]).length?`<ul class="event-note" aria-label="일정 팁">${ev.tips.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul>`:'';
         const placesHtml = places.length ? renderTimelinePlaceGroups(places,ev,evIdx,isDomestic) : '';
         return `
           <article class="timeline-event">
@@ -8067,7 +8115,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if (foreignBox) foreignBox.classList.toggle('hidden', isDom);
       if (tabBtn) {
         const fullLabel = isDom ? '여행 준비물' : '현지 회화 · 준비물';
-        const shortLabel = isDom ? '준비물' : '회화·준비';
+        const shortLabel = isDom ? '준비물' : '여행팁';
         const iconPaths = isDom
           ? '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'
           : '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
@@ -9206,7 +9254,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
           const bundle=await makeGuideBundleInvite(tokens);
           value={type:GUIDE_ACCESS_TYPE,role,key,bundleCode:bundle.code};
         }
-        const result=await newInvite('trip',value);showLiveGuideLink(inviteBase()+'?v=31#i='+result.code,ids.length===1?null:ids.length,role);
+        const result=await newInvite('trip',value);showLiveGuideLink(inviteBase()+'?v=32#i='+result.code,ids.length===1?null:ids.length,role);
       }catch(e){await ui.ask('공유 링크를 만들지 못했습니다',wizardError(e),[['ok','확인']]);}
       finally{ui.close();liveSharing=false;renderSavedTripsHome();}
     }
