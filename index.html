@@ -1873,7 +1873,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v34</div>
+    <div class="mt-2" aria-label="앱 버전">v35</div>
   </footer>
 
   <script>
@@ -6792,11 +6792,10 @@ function openTimelineEventEditor(dayIndex,eventIndex){
  if(tripEditBusy)return;
  const ev=currentTripData?.timelineDays?.[dayIndex]?.events?.[eventIndex];
  if(!ev)return;
- openDirectEditor();
+ openDirectEditor(null,dayIndex);
  const body=document.getElementById('trip-edit-body');
  const target=body?.querySelector('[data-edit-day="'+dayIndex+'"] [data-edit-event="'+eventIndex+'"]');
  if(!target)return;
- document.querySelector('#trip-edit-modal header h2').textContent='Day '+(dayIndex+1)+' · 일정 수정';
  target.classList.add('event-edit-target');
  body.scrollTop+=target.getBoundingClientRect().top-body.getBoundingClientRect().top-10;
  target.focus({preventScroll:true});
@@ -9868,15 +9867,6 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     function editModal(title){let el=document.getElementById('trip-edit-modal');if(!el){el=document.createElement('div');el.id='trip-edit-modal';el.className='fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-3';document.body.append(el);}el.classList.remove('hidden');el.innerHTML=`<section class="bg-ivory rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl"><header class="bg-navy text-white p-4 flex items-center justify-between"><h2 class="text-lg">${escapeHtml(title)}</h2><button class="px-4 py-2" onclick="closeTripEditor()">✕ 닫기</button></header><div id="trip-edit-body" class="p-4 overflow-y-auto space-y-3"></div></section>`;return document.getElementById('trip-edit-body');}
     function closeTripEditor(){if(tripEditBusy)return;document.getElementById('trip-edit-modal')?.classList.add('hidden');tripEditDraft=null;tripEditBase=null;tripHistoryCache=[];tripEditId=null;}
     const editInputClass='w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base';
-    function openDirectEditor(id){
- if(!mayEditGuide(id??currentTripId))return;const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(!r||tripEditBusy)return;tripEditId=r.id;tripEditBase=editProjection(r.data);tripEditDraft=editClone(tripEditBase);editModal('여행 수정하기');renderTripEditor();}
-    function renderTripEditor(){const b=document.getElementById('trip-edit-body'),p=tripEditDraft;if(!b||!p)return;
-      b.innerHTML=`<p class="text-sm text-sage">가족 메모, 준비물, 찜 목록, 예약 및 정산은 그대로 유지됩니다. 공유 중인 여행은 수정 전 일정을 최근 3개까지 보관합니다.</p><p class="text-sm text-gray-600">${p.timelineDays.some(d=>(d.events||[]).some(e=>e._newEvent))&&!liveRead(LIVE_ROOMS)[tripEditId]?'실시간 공유하지 않는 여행에 일정을 추가할 때는 현재 브라우저에 저장합니다. 클라우드 수정 이력은 생성되지 않아요.':'개인 여행도 수정 이력을 보관하려면 최초 저장 시 비공개 클라우드 공간을 만듭니다. 초대 링크를 보내기 전에는 가족에게 공개되지 않습니다. 인터넷 연결이 필요합니다.'}</p>${[['title','여행 제목'],['dateRange','여행 기간 (표시 문구)'],['travelers','여행 인원 (표시 문구)']].map(([k,l])=>`<label class="block text-sm font-bold">${l}<input class="${editInputClass}" value="${escapeHtml(p[k])}" oninput="tripEditDraft.${k}=this.value"></label>`).join('')}
-      ${p.timelineDays.map((d,i)=>`<div data-edit-day="${i}" class="bg-white border rounded-2xl p-3 space-y-3"><div class="flex justify-between items-center"><b>${i+1}일차</b><div><button onclick="editMoveDay(${i},-1)" class="p-2">↑</button><button onclick="editMoveDay(${i},1)" class="p-2">↓</button><button onclick="editRemoveDay(${i})" class="p-2 text-terracotta">삭제</button></div></div><label class="block text-sm">날짜<input class="${editInputClass}" value="${escapeHtml(d.dateLabel||'')}" oninput="tripEditDraft.timelineDays[${i}].dateLabel=this.value"></label><label class="block text-sm">하루 일정 제목<input class="${editInputClass}" value="${escapeHtml(d.themeTitle||'')}" oninput="tripEditDraft.timelineDays[${i}].themeTitle=this.value"></label>
-      ${(d.events||[]).map((e,j)=>`<div data-edit-event="${j}" tabindex="-1" class="rounded-xl bg-ivory p-3 space-y-2"><div class="flex justify-between"><b>일정 ${j+1}</b><div><button class="p-2" onclick="editMoveEvent(${i},${j},-1)">↑</button><button class="p-2" onclick="editMoveEvent(${i},${j},1)">↓</button><button class="p-2 text-terracotta" onclick="editRemoveEvent(${i},${j})">삭제</button></div></div>${[['time','시간 (예: 14:00 ~ 14:30)'],['title','장소·일정']].map(([k,l])=>`<label class="block text-sm">${l}<input class="${editInputClass}" value="${escapeHtml(e[k]||'')}" oninput="tripEditDraft.timelineDays[${i}].events[${j}].${k}=this.value"></label>`).join('')}${eventKindEditor(e,i,j)}<label class="block text-sm">상세 설명<textarea class="${editInputClass}" rows="2" oninput="tripEditDraft.timelineDays[${i}].events[${j}].desc=this.value">${escapeHtml(e.desc||'')}</textarea></label><button class="text-sm text-terracotta underline" onclick="editClearRoute(${i},${j})">기존 이동 안내·추천 장소 지우기</button></div>`).join('')}
-      <button class="w-full py-3 rounded-xl bg-navy text-white" onclick="editAddEvent(${i})">+ 일정 추가</button><details><summary class="py-2 text-sm font-bold">지도 거점 수정 (선택)</summary><p class="text-xs text-gray-600">위도·경도를 직접 입력합니다. 일정 변경만으로 좌표가 자동 검색되지는 않습니다.</p>${(d.mapStops||[]).map((m,j)=>`<div class="border rounded-xl p-2 space-y-1"><input aria-label="거점 이름" class="${editInputClass}" value="${escapeHtml(m.name||'')}" oninput="tripEditDraft.timelineDays[${i}].mapStops[${j}].name=this.value"><div class="grid grid-cols-2 gap-2"><label>위도<input type="number" step="any" class="${editInputClass}" value="${m.lat??''}" oninput="tripEditDraft.timelineDays[${i}].mapStops[${j}].lat=this.value===''?null:Number(this.value)"></label><label>경도<input type="number" step="any" class="${editInputClass}" value="${m.lng??''}" oninput="tripEditDraft.timelineDays[${i}].mapStops[${j}].lng=this.value===''?null:Number(this.value)"></label></div><button class="p-2" onclick="editMoveStop(${i},${j},-1)">↑</button><button class="p-2" onclick="editMoveStop(${i},${j},1)">↓</button><button class="p-2 text-terracotta" onclick="tripEditDraft.timelineDays[${i}].mapStops.splice(${j},1);renderTripEditor()">삭제</button></div>`).join('')}<button class="p-2 text-sage" onclick="editAddStop(${i})">+ 지도 거점 추가</button></details></div>`).join('')}
-      <button class="w-full py-3 border border-navy rounded-xl" onclick="tripEditDraft.timelineDays.push({dateLabel:'',themeTitle:'',events:[],mapStops:[]});renderTripEditor()">+ 여행 날짜 추가</button><p class="text-sm text-gray-600">일정 변경 후 지도·교통 정보와 예약 탭을 확인하세요. 예약 내역은 자동 변경하지 않습니다.</p><button id="trip-edit-save" class="w-full py-4 rounded-xl bg-terracotta text-white font-bold" onclick="saveTripEdit()">수정 내용 저장</button><div id="trip-edit-status" role="status" class="text-sm text-sage"></div>`;
-    }
     let editActiveDayIndex = 0;
     let editSavedEventKeys = new Set();
 
@@ -9900,18 +9890,18 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if(!m)return {sh:'',sm:'',eh:'',em:''};
       const [h1,m1,h2,m2]=m.slice(1).map(Number);
       if(h1>23||m1>59||h2>24||m2>59||(h2===24&&m2!==0))return {sh:'',sm:'',eh:'',em:''};
-      const snap=v=>String(Math.min(55,Math.round(v/5)*5)).padStart(2,'0');
       return {
         sh:String(h1).padStart(2,'0'),
-        sm:snap(m1),
+        sm:String(m1).padStart(2,'0'),
         eh:String(h2).padStart(2,'0'),
-        em:snap(m2)
+        em:String(m2).padStart(2,'0')
       };
     }
 
     function editHourSelectHtml(kind,i,j,selected){
+      const maxH=kind==='start'?23:24;
       const opts=['<option value="">시</option>'];
-      for(let h=0;h<=24;h++){
+      for(let h=0;h<=maxH;h++){
         const v=String(h).padStart(2,'0');
         opts.push(`<option value="${v}" ${v===selected?'selected':''}>${v}시</option>`);
       }
@@ -9920,7 +9910,13 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
 
     function editMinSelectHtml(kind,i,j,selected){
       const mins=Array.from({length:12},(_,k)=>String(k*5).padStart(2,'0'));
-      const opts=['<option value="">분</option>',...mins.map(v=>`<option value="${v}" ${v===selected?'selected':''}>${v}분</option>`)];
+      const opts=['<option value="">분</option>'];
+      if(selected&&!mins.includes(selected)&&/^\d{2}$/.test(selected)&&Number(selected)<60){
+        opts.push(`<option value="${selected}" selected>${selected}분 (기존)</option>`);
+      }
+      mins.forEach(v=>{
+        opts.push(`<option value="${v}" ${v===selected?'selected':''}>${v}분</option>`);
+      });
       return `<select aria-label="${kind==='start'?'시작 분':'종료 분'}" onchange="editTimePartChange(${i},${j},'${kind}','m',this.value)">${opts.join('')}</select>`;
     }
 
@@ -9936,6 +9932,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       else{if(unit==='h')parts.eh=val;else parts.em=val;}
       if(parts.sh&&!parts.sm)parts.sm='00';
       if(parts.eh&&!parts.em)parts.em='00';
+      if(parts.eh==='24')parts.em='00';
       e.time=(parts.sh&&parts.sm&&parts.eh&&parts.em)?`${parts.sh}:${parts.sm} ~ ${parts.eh}:${parts.em}`:'';
       editSavedEventKeys.delete(`${i}_${j}`);
       editStatus('');
@@ -9948,6 +9945,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const draft=tripEditDraft.timelineDays[dayIndex];
       (draft.events||=[]).splice(index,0,{time:'',title:'',badge:'📍 일정',desc:'',places:[],tips:[],_newEvent:true});
       editActiveDayIndex=dayIndex;
+      editSavedEventKeys.clear();
       renderTripEditor();
       const body=document.getElementById('trip-edit-body'),target=body?.querySelector(`[data-edit-day="${dayIndex}"] [data-edit-event="${index}"]`);
       if(target){
@@ -9986,17 +9984,19 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if(editActiveDayIndex>=days.length)editActiveDayIndex=0;
       const i=editActiveDayIndex;
       const d=days[i];
+      const prevStatus=document.getElementById('trip-edit-status')?.textContent||'';
 
       const tabsHtml=days.length>1?`
         <div class="edit-day-tabs" role="tablist" aria-label="날짜 선택">
-          ${days.map((day,idx)=>`<button type="button" role="tab" aria-selected="${idx===idx&&idx===i}" class="edit-day-tab" onclick="selectEditDayTab(${idx})">Day ${idx+1}</button>`).join('')}
+          ${days.map((day,idx)=>`<button type="button" role="tab" aria-selected="${idx===i}" class="edit-day-tab" onclick="selectEditDayTab(${idx})">Day ${idx+1}</button>`).join('')}
         </div>`:'';
 
       const dayCardHtml=d?`
         <div data-edit-day="${i}" class="bg-white border rounded-2xl p-3.5 space-y-3">
           <div class="edit-day-header">
             <span class="edit-day-badge">Day ${i+1}${d.dateLabel?` ${escapeHtml(d.dateLabel)}`:''}</span>
-            <input class="${editInputClass} flex-1 min-w-[180px]" aria-label="하루 일정 제목" placeholder="하루 일정 제목" value="${escapeHtml(d.themeTitle||'')}" oninput="tripEditDraft.timelineDays[${i}].themeTitle=this.value">
+            <input class="${editInputClass} flex-1 min-w-[160px]" aria-label="하루 일정 제목" placeholder="하루 일정 제목" value="${escapeHtml(d.themeTitle||'')}" oninput="tripEditDraft.timelineDays[${i}].themeTitle=this.value">
+            <button type="button" class="edit-event-save" onclick="saveTripEdit(this)">저장</button>
           </div>
           ${(d.events||[]).map((e,j)=>{
             const isSaved=editSavedEventKeys.has(`${i}_${j}`);
@@ -10004,9 +10004,9 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
               <div class="flex justify-between items-center gap-2 flex-wrap">
                 <b>일정 ${j+1}</b>
                 <div class="edit-event-actions">
-                  <button class="p-2" onclick="editMoveEvent(${i},${j},-1)" aria-label="위로 이동">↑</button>
-                  <button class="p-2" onclick="editMoveEvent(${i},${j},1)" aria-label="아래로 이동">↓</button>
-                  <button class="p-2 text-terracotta" onclick="editRemoveEvent(${i},${j})">삭제</button>
+                  <button type="button" class="p-2" onclick="editMoveEvent(${i},${j},-1)" aria-label="위로 이동">↑</button>
+                  <button type="button" class="p-2" onclick="editMoveEvent(${i},${j},1)" aria-label="아래로 이동">↓</button>
+                  <button type="button" class="p-2 text-terracotta" onclick="editRemoveEvent(${i},${j})">삭제</button>
                   <button type="button" class="edit-event-save${isSaved?' is-saved':''}" onclick="saveSingleEventEdit(${i},${j},this)">${isSaved?'저장됨 ✓':'저장'}</button>
                 </div>
               </div>
@@ -10014,16 +10014,18 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
               <label class="block text-sm">장소·일정<input class="${editInputClass}" value="${escapeHtml(e.title||'')}" oninput="tripEditDraft.timelineDays[${i}].events[${j}].title=this.value;editSavedEventKeys.delete('${i}_${j}')"></label>
               ${eventKindEditor(e,i,j)}
               <label class="block text-sm">상세 설명<textarea class="${editInputClass}" rows="2" oninput="tripEditDraft.timelineDays[${i}].events[${j}].desc=this.value;editSavedEventKeys.delete('${i}_${j}')">${escapeHtml(e.desc||'')}</textarea></label>
-              <button class="text-sm text-terracotta underline" onclick="editClearRoute(${i},${j})">기존 이동 안내·추천 장소 지우기</button>
+              <button type="button" class="text-sm text-terracotta underline" onclick="editClearRoute(${i},${j})">기존 이동 안내·추천 장소 지우기</button>
             </div>`;
           }).join('')}
-          <button class="ux-button w-full" onclick="editAddEvent(${i})">+ 일정 추가</button>
+          <button type="button" class="ux-button w-full" onclick="editAddEvent(${i})">+ 일정 추가</button>
+          <details><summary class="py-2 text-sm font-bold">지도 거점 수정 (선택)</summary><p class="text-xs text-gray-600">위도·경도를 직접 입력합니다. 일정 변경만으로 좌표가 자동 검색되지는 않습니다.</p>${(d.mapStops||[]).map((m,j)=>`<div class="border rounded-xl p-2 space-y-1"><input aria-label="거점 이름" class="${editInputClass}" value="${escapeHtml(m.name||'')}" oninput="tripEditDraft.timelineDays[${i}].mapStops[${j}].name=this.value"><div class="grid grid-cols-2 gap-2"><label>위도<input type="number" step="any" class="${editInputClass}" value="${m.lat??''}" oninput="tripEditDraft.timelineDays[${i}].mapStops[${j}].lat=this.value===''?null:Number(this.value)"></label><label>경도<input type="number" step="any" class="${editInputClass}" value="${m.lng??''}" oninput="tripEditDraft.timelineDays[${i}].mapStops[${j}].lng=this.value===''?null:Number(this.value)"></label></div><button type="button" class="p-2" onclick="editMoveStop(${i},${j},-1)">↑</button><button type="button" class="p-2" onclick="editMoveStop(${i},${j},1)">↓</button><button type="button" class="p-2 text-terracotta" onclick="tripEditDraft.timelineDays[${i}].mapStops.splice(${j},1);renderTripEditor()">삭제</button></div>`).join('')}<button type="button" class="p-2 text-sage" onclick="editAddStop(${i})">+ 지도 거점 추가</button></details>
         </div>`:'';
 
       b.innerHTML=`
         <p class="text-sm text-sage">가족 메모, 준비물, 찜 목록, 예약 및 정산은 그대로 유지됩니다. 공유 중인 여행은 수정 전 일정을 최근 3개까지 보관합니다.</p>
         <p class="text-sm text-gray-600">${days.some(day=>(day.events||[]).some(ev=>ev._newEvent))&&!liveRead(LIVE_ROOMS)[tripEditId]?'실시간 공유하지 않는 여행에 일정을 추가할 때는 현재 브라우저에 저장합니다. 클라우드 수정 이력은 생성되지 않아요.':'개인 여행도 수정 이력을 보관하려면 최초 저장 시 비공개 클라우드 공간을 만듭니다. 초대 링크를 보내기 전에는 가족에게 공개되지 않습니다. 인터넷 연결이 필요합니다.'}</p>
         ${tabsHtml}
+        <div id="trip-edit-status" role="status" class="text-sm text-sage">${escapeHtml(prevStatus)}</div>
         ${dayCardHtml}
       `;
     }
@@ -10048,7 +10050,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const m=String(value||'').trim().match(/^(\d{1,2}):(\d{2})\s*(?:[~～–—-]|부터)\s*(\d{1,2}):(\d{2})$/);
       if(!m)return null;
       const [h1,m1,h2,m2]=m.slice(1).map(Number);
-      if(h1>23||m1>59||h2>24||m2>59||h2===24&&m2!==0)return null;
+      if(h1>23||m1>59||h2>24||m2>59||(h2===24&&m2!==0))return null;
       return [h1*60+m1,h2*60+m2];
     }
 
@@ -10058,82 +10060,111 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
         if(!e._newEvent)continue;
         if(!e.badge?.trim()){errors.push('새 일정의 종류를 입력하세요.');continue}
         const range=eventTimeRange(e.time);
-        if(!range||range[0]>=range[1]){errors.push('새 일정 '+e.title+'의 시작·종료 시간을 선택해 주세요.');continue}
+        if(!range||range[0]>=range[1]){errors.push('새 일정 '+(e.title||'')+'의 시작·종료 시간을 선택해 주세요.');continue}
         for(const [j,other] of d.events.entries()){
           if(i===j)continue;const t=eventTimeRange(other.time);if(!t||t[0]>=t[1])continue;
-          if(range[0]<t[1]&&range[1]>t[0]||j<i&&range[0]<t[1]||j>i&&range[1]>t[0]){errors.push('「'+e.title+'」과 「'+other.title+'」의 시간이 겹치거나 순서가 맞지 않아요. 앞뒤 일정 시간을 직접 조정해 주세요.');break}
+          if((range[0]<t[1]&&range[1]>t[0])||(j<i&&range[0]<t[1])||(j>i&&range[1]>t[0])){errors.push('「'+e.title+'」과 「'+other.title+'」의 시간이 겹치거나 순서가 맞지 않아요. 앞뒤 일정 시간을 직접 조정해 주세요.');break}
         }
       }
       return errors;
     }
 
-    function editMove(a,i,delta){const j=i+delta;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];renderTripEditor();}}
+    function editMove(a,i,delta){const j=i+delta;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];editSavedEventKeys.clear();renderTripEditor();}}
     function editMoveEvent(i,j,d){editMove(tripEditDraft.timelineDays[i].events,j,d);}
-    function editRemoveEvent(i,j){if(confirm('이 일정을 삭제할까요?')){tripEditDraft.timelineDays[i].events.splice(j,1);editSavedEventKeys.delete(`${i}_${j}`);renderTripEditor();}}
-    function editClearRoute(i,j){if(confirm('이 일정의 기존 이동 안내와 추천 장소를 지울까요? 찜 목록 자체는 유지됩니다.')){const e=tripEditDraft.timelineDays[i].events[j];delete e.transit;e.places=[];renderTripEditor();}}
-    function editAddEvent(i){(tripEditDraft.timelineDays[i].events||=[]).push({time:'',title:'',badge:'📍 일정',desc:'',places:[],tips:[],_newEvent:true});renderTripEditor();}
+    function editMoveStop(i,j,d){editMove(tripEditDraft.timelineDays[i].mapStops,j,d);}
+    function editRemoveEvent(i,j){if(confirm('이 일정을 삭제할까요?')){tripEditDraft.timelineDays[i].events.splice(j,1);editSavedEventKeys.clear();renderTripEditor();editStatus('일정을 삭제했습니다. [저장]을 눌러 반영하세요.');}}
+    function editClearRoute(i,j){if(confirm('이 일정의 기존 이동 안내와 추천 장소를 지울까요? 찜 목록 자체는 유지됩니다.')){const e=tripEditDraft.timelineDays[i].events[j];delete e.transit;e.places=[];editSavedEventKeys.delete(`${i}_${j}`);renderTripEditor();}}
+    function editAddEvent(i){(tripEditDraft.timelineDays[i].events||=[]).push({time:'',title:'',badge:'📍 일정',desc:'',places:[],tips:[],_newEvent:true});editSavedEventKeys.clear();renderTripEditor();}
+    function editAddStop(i){(tripEditDraft.timelineDays[i].mapStops||=[]).push({name:'',lat:null,lng:null});renderTripEditor();}
     function editStatus(t){const e=document.getElementById('trip-edit-status');if(e)e.textContent=t;}
 
-    async function saveSingleEventEdit(i,j,btn){
-      if(tripEditBusy||!tripEditDraft)return;
-      const ev=tripEditDraft.timelineDays?.[i]?.events?.[j];
-      if(!ev)return;
-      if(!String(ev.title||'').trim()){editStatus('일정 제목을 입력해 주세요.');showToast('일정 제목을 입력해 주세요.',true);return;}
+    async function editRoom(id,create,approved=false){let room=liveRead(LIVE_ROOMS)[id];if(room&&room.v!==2)throw Error('이전 방식 공유방은 버전 복구를 지원하지 않습니다. 새 공유방으로 전환해야 합니다.');if(room)return room;if(!create)return null;
+if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비공개 클라우드에 여행 정보를 암호화해 저장합니다. 최근 3개 일정까지 복구할 수 있어요.',[['yes','백업하고 저장'],['cancel','취소']])!=='yes')throw Error('저장을 취소했습니다.');
+      const rec=getSavedTrips().find(t=>t.id===id),config=liveValidConfig(LIVE_PUBLIC),client=await liveClient(config);if(!rec)throw Error('여행을 찾을 수 없습니다.');room={v:2,config,room:liveRandom(24),secret:liveRandom(32)};const invite=await liveInvite(room),uid=client.auth.currentUser.uid;
+      const res=await liveRest(room,client,'PUT',{owner:uid,invite,members:{[uid]:invite},fields:await liveEncodeFields(room,rec)});if(res.status===401)throw Error('백업 공간을 만들 권한이 없습니다 (401). 관리자에게 로그인 설정과 yogiRoomsV2 저장 규칙 확인을 요청해 주세요.');if(!res.ok)throw Error('클라우드 저장 실패 ('+res.status+')');const rooms=liveRead(LIVE_ROOMS);rooms[id]=room;liveWrite(LIVE_ROOMS,rooms);return room;
+    }
+
+    async function editCommit(id,base,next,approved=false){if(!mayEditGuide(id))throw Error('편집자 권한이 필요합니다.');const room=await editRoom(id,true,approved),client=await liveClient(room.config);if(liveBusy.has(id)||(liveRead(LIVE_QUEUE)[id]||[]).length)throw Error('기존 수정사항이 공유 중입니다. 연결 후 다시 저장해 주세요.');
+      for(let n=0;n<5;n++){const {value,etag}=await liveGet(room,client,'/fields/data');if(!etag)throw Error('서버 버전 확인 실패');const wrapper=await liveDecrypt(room,value);if(!wrapper.present||!wrapper.value)throw Error('여행 데이터 오류');const prev=editProjection(wrapper.value);if(liveEqual(prev,next)){const local=getSavedTrips().find(t=>t.id===id);if(local){local.data=editApply(local.data,next);liveStoreRemote(local)}return}if(!liveEqual(prev,base))throw Error('다른 기기에서 여행 일정을 수정했습니다. 편집을 닫고 최신 내용을 확인한 뒤 다시 수정해 주세요.');
+        const versions=[{id:liveRandom(12),at:new Date().toISOString(),snapshot:prev},...(Array.isArray(wrapper.versions)?wrapper.versions:[])].slice(0,3);const updated=editApply(wrapper.value,next);const result=await liveRest(room,client,'PUT',await liveCrypt(room,{...wrapper,present:true,value:updated,versions}),etag,'/fields/data');if(result.status===412)continue;if(!result.ok)throw Error('서버 저장 실패 ('+result.status+')');
+        const local=getSavedTrips().find(t=>t.id===id);if(local){local.data=editApply(local.data,next);liveStoreRemote(local);}return;
+      }throw Error('동시 수정으로 저장하지 못했습니다. 다시 시도해 주세요.');
+    }
+
+    async function persistTripEditDraft(options={}){
+      if(tripEditBusy||!tripEditDraft)return false;
       const p=editClone(tripEditDraft);
+      if(!p.title.trim()||!p.timelineDays.length||p.timelineDays.some(d=>(d.events||[]).some(e=>!String(e.title||'').trim())||(d.mapStops||[]).some(m=>!String(m.name||'').trim()||!Number.isFinite(m.lat)||!Number.isFinite(m.lng)||Math.abs(m.lat)>90||Math.abs(m.lng)>180))){
+        const msg='일정 제목 및 지도 좌표를 확인해 주세요.';
+        editStatus(msg);showToast(msg,true);return false;
+      }
       const conflicts=newEventConflicts(p);
-      if(conflicts.length){editStatus(conflicts[0]);showToast(conflicts[0],true);return;}
-      p.timelineDays.forEach((d,idx)=>{d.day=idx+1;(d.mapStops||[]).forEach((m,k)=>m.order=k+1);});
+      if(conflicts.length){editStatus(conflicts[0]);showToast(conflicts[0],true);return false;}
+      const hadNewEvent=tripEditDraft.timelineDays.some(d=>(d.events||[]).some(e=>e._newEvent));
+      p.timelineDays.forEach((d,idx)=>{d.day=idx+1;(d.events||[]).forEach(e=>delete e._newEvent);(d.mapStops||[]).forEach((m,k)=>m.order=k+1);});
+      if(liveEqual(p,tripEditBase)){
+        if(options.closeOnNoChange)closeTripEditor();
+        else{editStatus('변경된 내용이 없거나 이미 저장되어 있습니다.');showToast('이미 최신 상태입니다.');}
+        return true;
+      }
       tripEditBusy=true;
+      const id=tripEditId,btn=options.btn||null;
       if(btn)btn.disabled=true;
-      const id=tripEditId;
-      editStatus(liveRead(LIVE_ROOMS)[id]?'클라우드에 저장 중…':'일정 저장 중…');
+      editStatus(liveRead(LIVE_ROOMS)[id]?'클라우드에 저장 중…':'수정 내용 저장 중…');
       try{
-        const pForSave=editClone(p);
-        pForSave.timelineDays.forEach(d=>(d.events||[]).forEach(item=>delete item._newEvent));
-        if(tripEditDraft.timelineDays.some(d=>(d.events||[]).some(item=>item._newEvent))&&!liveRead(LIVE_ROOMS)[id]){
+        if(hadNewEvent&&!liveRead(LIVE_ROOMS)[id]){
           const rec=getSavedTrips().find(t=>t.id===id);
           if(!mayEditGuide(id)||!rec||!liveEqual(editProjection(rec.data),tripEditBase))throw Error('여행 데이터가 변경됐어요. 다시 열어 주세요.');
-          rec.data=editApply(rec.data,pForSave);
+          rec.data=editApply(rec.data,p);
           upsertTrip(rec);
         }else{
-          await editCommit(id,tripEditBase,pForSave);
+          await editCommit(id,tripEditBase,p);
         }
-        delete ev._newEvent;
-        tripEditBase=editProjection(pForSave);
-        editSavedEventKeys.add(`${i}_${j}`);
+        tripEditDraft.timelineDays.forEach(d=>(d.events||[]).forEach(e=>delete e._newEvent));
+        tripEditBase=editProjection(p);
+        if(typeof options.savedDay==='number'&&typeof options.savedEvent==='number'){
+          editSavedEventKeys.add(`${options.savedDay}_${options.savedEvent}`);
+        }
+        tripEditBusy=false;
         if(currentTripId===id){
           refreshEditHeader();
-          if(!liveRead(LIVE_ROOMS)[id]){currentTripData=getCurrentTripRecord().data;renderDaySelectorAndTimeline();}
+          if(liveRead(LIVE_ROOMS)[id]){
+            document.getElementById('live-leave-btn')?.classList.remove('hidden');
+            liveStart(id);liveRefreshPending=true;liveRefresh();
+          }else{
+            currentTripData=getCurrentTripRecord().data;
+            renderDaySelectorAndTimeline();
+          }
         }
         if(!document.getElementById('home-view').classList.contains('hidden'))renderSavedTripsHome();
-        editStatus(`Day ${i+1} · 일정 ${j+1}이 저장되었습니다.`);
-        renderTripEditor();
-        showToast(`Day ${i+1} · 일정 ${j+1}을 저장했습니다.`);
+        if(options.closeAfter){
+          closeTripEditor();
+        }else{
+          const label=options.label||'수정 내용';
+          editStatus(`${label}을 저장했습니다.`);
+          renderTripEditor();
+        }
+        showToast((options.label||'여행 수정 내용')+'을 저장했습니다.');
+        return true;
       }catch(e){
         editStatus(e.message);showToast(e.message,true);
+        return false;
       }finally{
         tripEditBusy=false;
         if(btn)btn.disabled=false;
       }
     }
 
-    async function editRoom(id,create,approved=false){let room=liveRead(LIVE_ROOMS)[id];if(room&&room.v!==2)throw Error('이전 방식 공유방은 버전 복구를 지원하지 않습니다. 새 공유방으로 전환해야 합니다.');if(room)return room;if(!create)return null;
-if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비공개 클라우드에 여행 정보를 암호화해 저장합니다. 최근 3개 일정까지 복구할 수 있어요.',[['yes','백업하고 저장'],['cancel','취소']])!=='yes')throw Error('저장을 취소했습니다.');
-      const rec=getSavedTrips().find(t=>t.id===id),config=liveValidConfig(LIVE_PUBLIC),client=await liveClient(config);if(!rec)throw Error('여행을 찾을 수 없습니다.');room={v:2,config,room:liveRandom(24),secret:liveRandom(32)};const invite=await liveInvite(room),uid=client.auth.currentUser.uid;
-      const res=await liveRequest(config,client,'PATCH',livePath(room,'state'),{...editProjection(rec.data),updatedAt:Date.now(),updatedBy:uid,members:{[uid]:'owner'},invites:{[invite.code]:{role:'editor',exp:invite.exp}}});
-      if(!res.ok)throw Error('비공개 공유 공간을 만들지 못했습니다.');rooms[id]=room;liveWrite(LIVE_ROOMS,rooms);return room;}
-    async function editCommit(id,base,next){
-      const room=await editRoom(id,true);const rec=getSavedTrips().find(t=>t.id===id);if(!rec)throw Error('여행을 찾을 수 없습니다.');
-      const config=liveValidConfig(room.config),client=await liveClient(config),uid=client.auth.currentUser.uid;
-      const res=await liveRequest(config,client,'GET',livePath(room,'state'));if(!res.ok)throw Error('공유 상태를 확인할 수 없습니다.');
-      const remote=await res.json();if(remote&&!liveEqual(editProjection(remote),base))throw Error('다른 기기에서 먼저 수정했습니다. 최신 일정을 불러온 뒤 다시 시도해 주세요.');
-      const history=Array.isArray(remote?.history)?remote.history.slice(-2):[];
-      if(remote?.timelineDays)history.push({savedAt:Date.now(),by:uid,data:editProjection(remote)});
-      const patch={...next,updatedAt:Date.now(),updatedBy:uid,history};
-      const save=await liveRequest(config,client,'PATCH',livePath(room,'state'),patch);if(!save.ok)throw Error('클라우드 저장에 실패했습니다.');
-      rec.data=editApply(rec.data,next);upsertTrip(rec);
+    async function saveSingleEventEdit(i,j,btn){
+      const ev=tripEditDraft?.timelineDays?.[i]?.events?.[j];
+      if(!ev)return;
+      if(!String(ev.title||'').trim()){editStatus('일정 제목을 입력해 주세요.');showToast('일정 제목을 입력해 주세요.',true);return;}
+      await persistTripEditDraft({btn,savedDay:i,savedEvent:j,label:`Day ${i+1} · 일정 ${j+1}`,closeAfter:false});
     }
-    function saveTripEdit(){if(tripEditBusy||!tripEditDraft)return;const p=editClone(tripEditDraft);if(!p.title.trim()||!p.timelineDays.length||p.timelineDays.some(d=>(d.events||[]).some(e=>!e.title.trim())||(d.mapStops||[]).some(m=>!m.name.trim()||!Number.isFinite(m.lat)||!Number.isFinite(m.lng)||Math.abs(m.lat)>90||Math.abs(m.lng)>180))){editStatus('여행 제목, 날짜, 일정 제목 및 지도 좌표를 확인해 주세요.');return;}const conflicts=newEventConflicts(p);if(conflicts.length){editStatus(conflicts[0]);return;}p.timelineDays.forEach((d,i)=>{d.day=i+1;(d.events||[]).forEach(e=>delete e._newEvent);(d.mapStops||[]).forEach((m,j)=>m.order=j+1);});if(liveEqual(p,tripEditBase)){closeTripEditor();return;}tripEditBusy=true;const id=tripEditId,btn=document.getElementById('trip-edit-save');btn.disabled=true;editStatus(liveRead(LIVE_ROOMS)[id]?'클라우드에 저장 중…':'수정 내용 저장 중…');try{if(tripEditDraft.timelineDays.some(d=>(d.events||[]).some(e=>e._newEvent))&&!liveRead(LIVE_ROOMS)[id]){const rec=getSavedTrips().find(t=>t.id===id);if(!mayEditGuide(id)||!rec||!liveEqual(editProjection(rec.data),tripEditBase))throw Error('여행 데이터가 변경됐어요. 다시 열어 주세요.');rec.data=editApply(rec.data,p);upsertTrip(rec);}else await editCommit(id,tripEditBase,p);tripEditBusy=false;closeTripEditor();if(currentTripId===id){refreshEditHeader();if(liveRead(LIVE_ROOMS)[id]){document.getElementById('live-leave-btn')?.classList.remove('hidden');liveStart(id);liveRefreshPending=true;liveRefresh();}else{currentTripData=getCurrentTripRecord().data;renderDaySelectorAndTimeline();}}if(!document.getElementById('home-view').classList.contains('hidden'))renderSavedTripsHome();showToast('여행 수정 내용을 저장했습니다.');}catch(e){editStatus(e.message);showToast(e.message,true);}finally{tripEditBusy=false;btn.disabled=false;}}
+
+    async function saveTripEdit(btn){
+      await persistTripEditDraft({btn,label:'수정 내용',closeAfter:false,closeOnNoChange:false});
+    }
     async function openTripHistory(){
  if(!mayEditGuide())return;const r=getCurrentTripRecord();if(!r||tripEditBusy)return;tripEditId=r.id;const b=editModal('이전 버전 복구');b.textContent='이전 버전을 불러오는 중…';tripEditBusy=true;try{const room=await editRoom(r.id,false);if(!room){b.textContent='아직 저장된 수정 이력이 없습니다. 여행 수정 후 이용할 수 있습니다.';return;}const client=await liveClient(room.config),wrapper=await liveDecrypt(room,(await liveGet(room,client,'/fields/data')).value);tripEditBase=editProjection(wrapper.value);tripHistoryCache=Array.isArray(wrapper.versions)?wrapper.versions.slice(0,3):[];b.innerHTML='<p class="text-sm">최근 이전 버전 3개를 보관합니다. 복구하면 현재 일정도 이전 버전으로 보관되며 가족 메모·정산·준비물·예약은 유지됩니다.</p>'+ (tripHistoryCache.length?tripHistoryCache.map((v,i)=>`<div class="bg-white rounded-xl border p-3 space-y-2"><b>${escapeHtml(v.snapshot.title)}</b><p class="text-sm">${escapeHtml(v.snapshot.dateRange)} · ${v.snapshot.timelineDays.length}일</p><p class="text-xs text-gray-600">${escapeHtml(new Date(v.at).toLocaleString('ko-KR'))}</p><button class="w-full py-3 rounded-xl bg-navy text-white" onclick="restoreTripVersion(${i})">이 버전으로 복구</button></div>`).join(''):'<p>아직 이전 버전이 없습니다.</p>')+'<div id="trip-edit-status" role="status" class="text-sm"></div>';}catch(e){b.textContent=e.message;}finally{tripEditBusy=false;}}
     async function restoreTripVersion(i){if(tripEditBusy||!tripHistoryCache[i]||!confirm('이전 일정으로 복구할까요? 현재 일정도 최근 이력에 보관됩니다.'))return;tripEditBusy=true;const id=tripEditId;editStatus('복구 중…');try{await editCommit(id,tripEditBase,tripHistoryCache[i].snapshot);tripEditBusy=false;closeTripEditor();refreshEditHeader();liveRefreshPending=true;liveRefresh();showToast('이전 여행 일정을 복구했습니다.');}catch(e){editStatus(e.message);}finally{tripEditBusy=false;}}
