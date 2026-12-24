@@ -2053,12 +2053,57 @@
     // =========================================================================
     // 2. 홈 화면 & 저장된 여행 관리
     // =========================================================================
+    // SPA 브라우저 히스토리 (뒤로가기·앞으로가기 시 앱 내부 화면/탭/날짜 유지)
+    let __navFromPop = false;
+    function syncAppHistory(mode = 'push', stateOverride = null) {
+      if (__navFromPop) return;
+      try {
+        const isGuide = !document.getElementById('guide-view')?.classList.contains('hidden') && !!currentTripId;
+        const activeTab = document.querySelector('.guide-tab-btn[aria-pressed="true"]')?.dataset.tab || 'timeline';
+        const state = stateOverride || (isGuide
+          ? { view: 'guide', tripId: currentTripId, tab: activeTab, day: currentDayIndex }
+          : { view: 'home' });
+        const cur = history.state;
+        if (mode === 'push' && cur && cur.view === state.view && cur.tripId === state.tripId && cur.tab === state.tab && cur.day === state.day) {
+          return;
+        }
+        const base = window.location.pathname + window.location.search;
+        if (mode === 'replace') history.replaceState(state, '', base);
+        else history.pushState(state, '', base);
+      } catch (e) {}
+    }
+
+    window.addEventListener('popstate', (event) => {
+      const st = event.state;
+      __navFromPop = true;
+      try {
+        if (st && st.view === 'guide' && st.tripId) {
+          const rec = getSavedTrips().find(t => t.id === st.tripId);
+          if (rec) {
+            if (currentTripId !== rec.id || document.getElementById('guide-view').classList.contains('hidden')) {
+              currentTripId = rec.id;
+              currentTripData = rec.data;
+              renderGuidebookView(st.tab || 'timeline', Number.isInteger(st.day) ? st.day : 0);
+            } else {
+              if (Number.isInteger(st.day)) currentDayIndex = st.day;
+              switchGuideTab(st.tab || 'timeline');
+            }
+            return;
+          }
+        }
+        showHomeView();
+      } finally {
+        __navFromPop = false;
+      }
+    });
+
     function showHomeView() {
       if(titleEditId)finishGuideTitleEdit(true);
       liveStop();
       document.getElementById('guide-view').classList.add('hidden');
       document.getElementById('home-view').classList.remove('hidden');
       renderSavedTripsHome();
+      syncAppHistory('push', { view: 'home' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -6098,12 +6143,12 @@ function scrollGuidePanelStart(force=false){
  if(delta<0||force)window.scrollBy({top:delta,behavior:'instant'});
 }
 setupTripToolbars();
-    function renderGuidebookView() {
+    function renderGuidebookView(initialTab = 'timeline', initialDay = 0) {
       titleEditId=null;
       liveStop();
       document.getElementById('home-view').classList.add('hidden');
       document.getElementById('guide-view').classList.remove('hidden');
-      currentDayIndex = 0;
+      currentDayIndex = Number.isInteger(initialDay) && initialDay >= 0 ? initialDay : 0;
       currentFoodHub = 'ALL';
       selectedPlaceCategories = [];
       collapsedCategoryBoxes = {};
@@ -6157,6 +6202,9 @@ setupTripToolbars();
             <button type="button" onclick="openGuidebookShare(currentTripId)" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs sm:text-sm font-bold shadow-[0_4px_12px_rgba(49,130,246,0.22)] transition cursor-pointer">
               🔗 가이드북 공유
             </button>`}
+            <button type="button" onclick="saveGuidebookFile(currentTripId)" class="px-3.5 py-2.5 rounded-xl bg-[#E6EFFD] hover:bg-[#D4E4FC] text-[#245496] text-xs sm:text-sm font-bold transition cursor-pointer">
+              💾 파일로 저장
+            </button>
             <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} px-3 py-2.5 rounded-xl bg-[#FFF5F5] text-[#D92D20] text-xs font-bold cursor-pointer">실시간 공유 해제</button>
             <button type="button" onclick="showHomeView()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] text-xs font-bold transition cursor-pointer">
               ← 내 목록
@@ -6166,7 +6214,9 @@ setupTripToolbars();
       `;
 
       syncPhrasesTabForTripMode();
-      switchGuideTab('timeline');
+      const targetTab = (initialTab === 'phrases' && isCurrentTripDomestic()) ? 'phrases' : (initialTab || 'timeline');
+      switchGuideTab(targetTab, true);
+      syncAppHistory('push', { view: 'guide', tripId: currentTripId, tab: targetTab, day: currentDayIndex });
       liveStart(currentTripId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -6178,7 +6228,7 @@ setupTripToolbars();
       if (badge) badge.textContent = `★ 찜한 곳 ${cnt}개`;
     }
 
-    function switchGuideTab(tabName) {
+    function switchGuideTab(tabName, skipHistory = false) {
       const previous=document.querySelector('.guide-tab-btn[aria-pressed="true"]')?.dataset.tab;
       document.querySelectorAll('.guide-tab-btn').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.tab===tabName)));
       document.getElementById('dateToolbar').hidden=tabName!=='timeline';
@@ -6192,6 +6242,7 @@ setupTripToolbars();
       else if (tabName === 'info') renderInfoTab();
       else if (tabName === 'phrases') { renderPhrasesTab(); renderChecklistTab(); }
       else if (tabName === 'memo') renderFamilyMemoTab();
+      if(!skipHistory && previous && previous!==tabName) syncAppHistory('push', { view: 'guide', tripId: currentTripId, tab: tabName, day: currentDayIndex });
       if(previous!==tabName)scrollGuidePanelStart();
     }
 
@@ -6446,8 +6497,10 @@ const dining=diningInfo({...ev,places});
     }
 
     function selectTimelineDay(idx) {
+      const changed = currentDayIndex !== idx;
       currentDayIndex = idx;
       renderDaySelectorAndTimeline();
+      if (changed) syncAppHistory('push', { view: 'guide', tripId: currentTripId, tab: 'timeline', day: idx });
     }
 
     function toggleEventCollapse(evIdx) {
@@ -9527,6 +9580,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash;if(h.startsWith(
     window.addEventListener('DOMContentLoaded', async () => {
       renderSavedTripsHome();
       updateGuestSummary();
+      if (!history.state) syncAppHistory('replace', { view: 'home' });
 
       const hash = window.location.hash || '';
 if(hash.startsWith('#i=')){
