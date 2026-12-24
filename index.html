@@ -245,13 +245,13 @@
     .event-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; min-height: 42px; min-width: 0; }
     .event-kind { font-size: 13px; padding: 5px 9px; }
     .event-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; flex: none; }
-    .event-actions .event-edit-button, .event-actions .event-collapse-button {
+    .event-actions .event-edit-button, .event-actions .event-collapse-button, .event-actions .manual-place-button {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       padding: 8px 12px; border-radius: 10px; border: 1px solid var(--place-neutral-edge);
       font-size: 13px; line-height: 1.4; font-weight: 700; min-height: 44px; white-space: nowrap; cursor: pointer;
     }
-    .event-actions .event-edit-button { background: rgb(var(--theme-sageLight)); color: rgb(var(--theme-sage)); border-color: var(--place-action-edge); }
-    .event-actions .event-edit-button:hover { background: rgb(var(--theme-sage)); color: white; }
+    .event-actions .event-edit-button, .event-actions .manual-place-button { background: rgb(var(--theme-sageLight)); color: rgb(var(--theme-sage)); border-color: var(--place-action-edge); }
+    .event-actions .event-edit-button:hover, .event-actions .manual-place-button:hover { background: rgb(var(--theme-sage)); color: white; }
     .event-actions .event-collapse-button { background: var(--place-surface); color: rgb(var(--theme-navy)); }
     .event-actions .event-collapse-button:hover { background: rgb(var(--theme-ivory)); }
     .event-edit-target { outline: 2px solid rgb(var(--theme-sage)); outline-offset: 2px; }
@@ -911,10 +911,12 @@
     .event-more-button:hover,.event-details > button:hover { background:rgb(var(--theme-terracottaLight)); }
     .place-add-actions{display:flex;gap:8px;align-items:stretch;margin-top:10px}
     .place-add-actions .event-more-button{flex:1;min-width:0;line-height:1.35}
-    .place-add-actions .manual-place-button{flex:0 0 auto;min-width:86px;padding:9px 14px;min-height:44px;border:1px solid var(--ux-accent-edge);border-radius:8px;background:rgb(var(--theme-terracottaLight));color:rgb(var(--theme-terracotta));font-size:14px;font-weight:700}
+    .place-add-actions .manual-place-button{flex:0 0 auto;min-width:96px;padding:9px 14px;min-height:44px;border:1px solid var(--ux-accent-edge);border-radius:8px;background:rgb(var(--theme-terracottaLight));color:rgb(var(--theme-terracotta));font-size:13.5px;font-weight:700;white-space:nowrap}
     .place-add-actions .manual-place-button:only-child{margin-left:auto}
-    .event-insert{position:relative;display:flex;justify-content:center;margin:3px 0!important;min-height:26px}
-    .event-insert button{z-index:1;border:1px solid var(--ux-accent-edge);border-radius:7px;background:rgb(var(--theme-ivory));color:rgb(var(--theme-terracotta));font-size:12px;font-weight:650;padding:4px 14px;min-height:28px}
+    .event-insert{position:relative;display:flex;align-items:center;justify-content:center;margin:8px 0!important;min-height:30px}
+    .event-insert::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgb(var(--theme-terracotta) / .24);pointer-events:none}
+    .event-insert button{position:relative;z-index:1;border:1px dashed rgb(var(--theme-terracotta) / .32);border-radius:9999px;background:rgb(var(--theme-ivory) / .96);color:rgb(var(--theme-terracotta) / .78);font-size:12px;font-weight:650;padding:4px 14px;min-height:28px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+    .event-insert button:hover{background:rgb(var(--theme-terracottaLight));border-color:rgb(var(--theme-terracotta) / .65);color:rgb(var(--theme-terracotta));filter:none}
     .event-insert button:hover,.manual-place-button:hover{filter:brightness(.97)}
     #timeline-events-container > .timeline-event{margin-top:0!important}
     #timeline-events-container > .timeline-event:has(+ .event-insert:last-child)::before{display:none}
@@ -1873,7 +1875,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v36</div>
+    <div class="mt-2" aria-label="앱 버전">v37</div>
   </footer>
 
   <script>
@@ -6870,6 +6872,7 @@ const dining=diningInfo({...ev,places});
                   ${wishInEv>0?`<span class="event-wishlist-count">★ 찜 ${wishInEv}</span>`:''}
                 </div>
                 <div class="event-actions">
+                  <button type="button" class="manual-place-button" onclick="addManualPlace('day',${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+'에 장소 직접 추가')}">장소 직접 추가</button>
                   <button type="button" class="event-edit-button" onclick="openTimelineEventEditor(${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+' 수정하기')}">이 일정 수정</button>
                   <button type="button" class="event-collapse-button" onclick="toggleEventCollapse(${evIdx})" aria-expanded="true" aria-controls="ev-body-${evIdx}" id="ev-toggle-btn-${evIdx}">접기 ▴</button>
                 </div>
@@ -6880,7 +6883,7 @@ const dining=diningInfo({...ev,places});
                 ${tipsHtml}
                 ${placesHtml}
                 ${poolLink(ev,dining)}
-                ${mayEditGuide()?'<div class="place-add-actions">'+(dining.restaurants||dining.cafes?'<button type="button" class="event-more-button" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button>':'')+'<button type="button" class="manual-place-button" onclick="addManualPlace(\'day\','+currentDayIndex+','+evIdx+')">직접 추가</button></div>':''}
+                ${mayEditGuide()?'<div class="place-add-actions">'+(dining.restaurants||dining.cafes?'<button type="button" class="event-more-button" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button>':'')+'</div>':''}
               </div>
             </div>
           </article>${insertAt(evIdx+1)}`;
@@ -7128,7 +7131,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
                 ${currentFoodHub !== 'WISHLIST' ? `
                   <div class="place-add-actions">
                     ${!catMeta.manual?'<button type="button" id="more-btn-'+realHubIdx+'-'+catMeta.key+'" onclick="loadMoreCategoryPlaces('+realHubIdx+', \''+catMeta.key+'\')" class="event-more-button">＋ '+escapeHtml(catMeta.label)+' 추가 추천받기</button>':''}
-                    <button type="button" class="manual-place-button" onclick="addManualPlace('hub',${realHubIdx},'${catMeta.key}')">직접 추가</button>
+                    <button type="button" class="manual-place-button" onclick="addManualPlace('hub',${realHubIdx},'${catMeta.key}')">장소 직접 추가</button>
                   </div>` : ''}
               </div>
             </div>`;
