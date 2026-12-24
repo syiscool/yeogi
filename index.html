@@ -2141,7 +2141,7 @@
                 <div class="saved-guide-actions">
                   <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-delete" onclick="event.stopPropagation();deleteSavedTrip(this.dataset.tripId)">삭제</button>
                   ${userOnly ? '' : `<button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-edit" onclick="event.stopPropagation();openTripEditor(this.dataset.tripId)">수정</button>`}
-                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-file" onclick="event.stopPropagation();saveGuidebookFile(this.dataset.tripId)">파일로 저장</button>
+                  ${userOnly ? '' : `<button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-file" onclick="event.stopPropagation();saveGuidebookFile(this.dataset.tripId)">파일로 저장</button>`}
                   ${userOnly ? '' : `<button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-share" onclick="event.stopPropagation();openGuidebookShare(this.dataset.tripId)">공유</button>`}
                 </div>
               </div>
@@ -2273,7 +2273,7 @@ function downloadGuideBackup(file){
  const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 function shareAllGuidebooks(){return openGuidebookShare(null)}
-function saveGuidebookFile(id){return exportGuidebooks(id,'save')}
+function saveGuidebookFile(id){if(id!=null&&isTripUserMode(id)){showToast('사용자 권한에서는 파일로 저장할 수 없습니다.',true);return;}return exportGuidebooks(id,'save')}
 function buildShareCompareElement(all=false, hasApiKey=false){
  const wrap=document.createElement('div');
  wrap.className='share-compare-box';
@@ -6245,11 +6245,11 @@ setupTripToolbars();
             <button type="button" onclick="openTripHistory()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs sm:text-sm font-bold transition cursor-pointer">🕘 이전 버전 복구</button>
             <button type="button" onclick="openGuidebookShare(currentTripId)" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs sm:text-sm font-bold shadow-[0_4px_12px_rgba(49,130,246,0.22)] transition cursor-pointer">
               🔗 가이드북 공유
-            </button>`}
+            </button>
             <button type="button" onclick="saveGuidebookFile(currentTripId)" class="px-3.5 py-2.5 rounded-xl bg-[#E6EFFD] hover:bg-[#D4E4FC] text-[#245496] text-xs sm:text-sm font-bold transition cursor-pointer">
               💾 파일로 저장
-            </button>
-            <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} px-3 py-2.5 rounded-xl bg-[#FFF5F5] text-[#D92D20] text-xs font-bold cursor-pointer">실시간 공유 해제</button>
+            </button>`}
+            <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${(!userOnly && liveRead(LIVE_ROOMS)[rec?.id])?'':'hidden'} px-3 py-2.5 rounded-xl bg-[#FFF5F5] text-[#D92D20] text-xs font-bold cursor-pointer">실시간 공유 해제</button>
             <button type="button" onclick="showHomeView()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] text-xs font-bold transition cursor-pointer">
               ← 내 목록
             </button>
