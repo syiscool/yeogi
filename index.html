@@ -11,30 +11,34 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/toss/tossface/dist/tossface.css" />
 
-  <!-- Minimal Clean Theme Palette (B. 미니멀 클린 · Toss/Apple 톤) -->
+  <!-- Yeogi Deep Purple theme — edit tokens here to change the brand palette. -->
   <style id="theme-palette">
 :root{
-  --theme-ivory: 245 247 250;
-  --theme-navy: 25 31 40;
-  --theme-terracotta: 49 130 246;
-  --theme-terracottaLight: 232 243 255;
-  --theme-sage: 17 138 100;
-  --theme-sageLight: 232 248 242;
-  /* Dialog decisions: change these tokens to recolor all required actions. */
+  --theme-ivory: 248 247 252;
+  --theme-navy: 38 33 57;
+  --theme-terracotta: 99 66 145;
+  --theme-terracottaLight: 239 232 255;
+  /* Legacy sage utility represents secondary brand actions. Semantic green is separate. */
+  --theme-sage: var(--theme-terracotta);
+  --theme-sageLight: var(--theme-terracottaLight);
+  --ux-line:#E3DEED; --ux-muted:#655E75;
+  --ux-focus:#9B80C6; --ux-neutral:#F0EDF5;
+  --ux-accent-edge:#C9B9E3; --ux-accent-hover:#E7DDF7;
+  --ux-success:#246F50; --ux-success-bg:#E5F1EB; --ux-success-edge:#B9D8C9;
   --dialog-primary-bg:rgb(var(--theme-terracotta)); --dialog-primary-fg:#FFFFFF;
-  --dialog-neutral-bg:#F2F4F6; --dialog-neutral-fg:rgb(var(--theme-navy));
+  --dialog-neutral-bg:var(--ux-neutral); --dialog-neutral-fg:rgb(var(--theme-navy));
   --award-ribbon-color:#2563EB; --award-star-color:#DC2626;
-  --food-bg:#FFFFFF; --food-edge:#EAECEF; --food-chip:#FFF1EB; --food-ink:#C2410C;
-  --cafe-bg:#FFFFFF; --cafe-edge:#EAECEF; --cafe-chip:#F3EEFF; --cafe-ink:#6D28D9;
-  --bar-bg:#FFFFFF; --bar-edge:#EAECEF; --bar-chip:#FCEBF2; --bar-ink:#BE185D;
-  --shopping-bg:#FFFFFF; --shopping-edge:#EAECEF; --shopping-chip:#EAF3FF; --shopping-ink:#1D4ED8;
-  --nature-bg:#FFFFFF; --nature-edge:#EAECEF; --nature-chip:#ECF8F0; --nature-ink:#15803D;
-  --activity-bg:#FFFFFF; --activity-edge:#EAECEF; --activity-chip:#E8F8F5; --activity-ink:#0F766E;
-  --indoor-bg:#FFFFFF; --indoor-edge:#EAECEF; --indoor-chip:#F1F3F7; --indoor-ink:#334155;
-  --other-bg:#FFFFFF; --other-edge:#EAECEF; --other-chip:#F2F4F6; --other-ink:#4E5968;
-  --place-rating-bg:#F8FAFC; --place-neutral-edge:#E5E8EB; --place-surface:#FFFFFF;
-  --place-tip-bg:#F7F9FC; --place-muted:#6B7684; --place-pin-color:#3182F6;
-  --place-action-edge:#C8E6DB; --place-delete-bg:#FFF5F5; --place-delete-ink:#D92D20; --place-delete-edge:#FECACA;
+  --food-bg:#FBF3EF; --food-edge:#EBDCD3; --food-chip:#F6E4DA; --food-ink:#A3452E;
+  --cafe-bg:#F6F1F8; --cafe-edge:#E6DCE9; --cafe-chip:#EDE1F0; --cafe-ink:#795184;
+  --bar-bg:#FCF2F6; --bar-edge:#EBDCE4; --bar-chip:#F6E3EE; --bar-ink:#A52F66;
+  --shopping-bg:#F1F5FC; --shopping-edge:#DCE5F2; --shopping-chip:#E3EDFB; --shopping-ink:#315A99;
+  --nature-bg:#F2F8F0; --nature-edge:#DDE9D9; --nature-chip:#E4F0DF; --nature-ink:#426A3D;
+  --activity-bg:#EFF8F7; --activity-edge:#D7E8E4; --activity-chip:#DFF0ED; --activity-ink:#256C62;
+  --indoor-bg:#F3F4F8; --indoor-edge:#DFE1E9; --indoor-chip:#E8EAF1; --indoor-ink:#4B526B;
+  --other-bg:#FFFFFF; --other-edge:var(--ux-line); --other-chip:var(--ux-neutral); --other-ink:var(--ux-muted);
+  --place-rating-bg:transparent; --place-neutral-edge:var(--ux-line); --place-surface:#FFFFFF;
+  --place-tip-bg:transparent; --place-muted:var(--ux-muted); --place-pin-color:rgb(var(--theme-terracotta));
+  --place-action-edge:var(--ux-accent-edge); --place-delete-bg:#FFF5F5; --place-delete-ink:#B33332; --place-delete-edge:#FECACA;
 }
   </style>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -234,7 +238,7 @@
     .tripToolbar .stripArrow[hidden] { display: none; }
     .guide-title-line { display: flex; align-items: baseline; gap: .3em; min-width: 0; }
     .guide-title-text { font: inherit; text-align: left; word-break: break-word; min-width: 0; border: 1px solid transparent; border-radius: 8px; padding: 2px 4px; color: inherit; cursor: text; }
-    .guide-title-text:hover, .guide-title-text:focus-visible { border-color: #D1D6DB; background: #F2F4F6; outline: none; }
+    .guide-title-text:hover, .guide-title-text:focus-visible { border-color: #D1D6DB; background: var(--ux-neutral); outline: none; }
     .guide-title-input { flex: 1; min-width: 0; width: 100%; font: inherit; line-height: inherit; color: rgb(var(--theme-navy)); border: 1.5px solid rgb(var(--theme-terracotta)); border-radius: 10px; padding: 2px 8px; background: white; outline: 3px solid rgb(var(--theme-terracotta) / .14); }
     .guide-title-text[hidden], .guide-title-input[hidden], .dom-ticket[hidden] { display: none !important; }
     .event-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -415,15 +419,15 @@
     .wiz-ai-guide-btn { flex: none; white-space: nowrap; padding: 6px 11px; min-height: 36px !important; border-radius: 10px; background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); font-size: 13px; font-weight: 700; cursor: pointer; }
     .wiz-ai-guide-btn:hover { background: rgb(var(--theme-terracotta)); color: white; }
     .booking-link-note { font-size: 13px; line-height: 1.55; color: var(--place-muted); }
-    .ticket { background: #F7FAFF; border: 1px solid #D6E7FF; border-radius: 18px; padding: 15px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+    .ticket { background: rgb(var(--theme-ivory)); border: 1px solid var(--ux-accent-edge); border-radius: 18px; padding: 15px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
     .ticket button { white-space: normal; }
     .dom-ticket { background: white; border: 1px solid var(--place-neutral-edge); border-radius: 16px; padding: 14px; display: grid; gap: 12px; }
     .dom-ticket-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .dom-ticket-leg { min-width: 0; background: rgb(var(--theme-ivory)); border: 1px solid var(--place-neutral-edge); border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
     .dom-ticket-leg .entry { background: white; }
     .dom-ticket-shot { border: 1px solid var(--place-neutral-edge); border-radius: 10px; padding: 9px; min-height: 44px; background: white; color: rgb(var(--theme-navy)); font-size: 13px; font-weight: 700; }
-    .airLaunch { border: 1px solid #D6E7FF; border-radius: 12px; background: #F0F6FF; color: #1D64D8; padding: 9px 10px; font-size: 14.5px; font-weight: 700; white-space: pre-line; transition: background .15s, border-color .15s; }
-    .airLaunch:hover { background: #E3EFFF; border-color: #B4D2FF; }
+    .airLaunch { border: 1px solid var(--ux-accent-edge); border-radius: 12px; background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); padding: 9px 10px; font-size: 14.5px; font-weight: 700; white-space: pre-line; transition: background .15s, border-color .15s; }
+    .airLaunch:hover { background: var(--ux-accent-hover); border-color: var(--ux-focus); }
     .flight-dir-badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 9999px; background: rgb(var(--theme-ivory)); color: var(--place-muted); border: 1px solid var(--place-neutral-edge); }
     .flight-dir-badge.has-stops { background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); border-color: transparent; }
     .flight-empty-box { border: 1.5px dashed #cbd5e1; border-radius: 14px; background: rgb(var(--theme-ivory)); padding: 14px 12px; text-align: center; display: grid; gap: 8px; }
@@ -470,7 +474,7 @@
     @media (max-width: 500px) { .dom-ticket-grid { grid-template-columns: 1fr; } }
 
     /* === 7. 세로 연속 스크롤 달력 (Date Picker: #dates · 여행 기간 & 숙소 전용) === */
-    #dates { margin: auto; width: min(440px, 95vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); border: 1px solid #E5E8EB; font: 500 15px/1.4 var(--read); }
+    #dates { margin: auto; width: min(440px, 95vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); border: 1px solid var(--ux-line); font: 500 15px/1.4 var(--read); }
     #dates[open] { display: flex; flex-direction: column; }
     #dates::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
     .cal-head { background: #ffffff; color: rgb(var(--theme-navy)); padding: 18px 20px 14px; border-bottom: 1px solid #EEF0F4; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
@@ -519,7 +523,7 @@
     .cal-more-btn:hover { border-color: rgb(var(--theme-sage)); color: rgb(var(--theme-sage)); }
     .cal-footnote { font-size: 12px; color: var(--place-muted); text-align: center; padding: 0 18px 8px; margin: 0; flex: none; }
     /* === 7b. 프로토타입 스타일 타임라인 모달 (항공편 · KTX/SRT · 렌터카 공용) === */
-    #flight-editor-dialog, #train-editor-dialog, #rental-editor-dialog { margin: auto; width: min(520px, 95vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); border: 1px solid #E5E8EB; }
+    #flight-editor-dialog, #train-editor-dialog, #rental-editor-dialog { margin: auto; width: min(520px, 95vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); border: 1px solid var(--ux-line); }
     #flight-editor-dialog[open], #train-editor-dialog[open], #rental-editor-dialog[open] { display: flex; flex-direction: column; }
     #flight-editor-dialog::backdrop, #train-editor-dialog::backdrop, #rental-editor-dialog::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
     .fe-head { background: #ffffff; color: rgb(var(--theme-navy)); padding: 18px 20px 14px; border-bottom: 1px solid #EEF0F4; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
@@ -607,11 +611,11 @@
     .re-same-btn[hidden] { display: none !important; }
 
     /* === 8. 공통 다이얼로그 · 픽셀 AI 진행 모달 · API 공유 · 체험판 배너 === */
-    #updateProgress { border: 1px solid #E5E8EB; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); background: #ffffff; }
+    #updateProgress { border: 1px solid var(--ux-line); box-shadow: 0 24px 64px rgba(15, 23, 42, .18); background: #ffffff; }
     #updateProgress::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
     #updateProgress .up-clock:not([hidden]) { color: rgb(var(--theme-terracotta)); font-size: 13px; font-weight: 700; margin-top: 2px; }
     #updateProgress h2 { background: #ffffff; color: rgb(var(--theme-navy)); margin: -24px -24px 16px; padding: 20px 20px 14px; border-bottom: 1px solid #EEF0F4; font-size: 18px !important; font-weight: 800; letter-spacing: -0.025em; }
-    #updateProgress p { line-height: 1.6; word-break: keep-all; color: #4E5968; font-size: 14.5px !important; }
+    #updateProgress p { line-height: 1.6; word-break: keep-all; color: var(--ux-muted); font-size: 14.5px !important; }
     #updateProgress section button { font-size: 15px; min-height: 48px; }
     #updateProgress section button:disabled { opacity: .45; }
     /* 픽셀 여행자 AI 로딩 스테이지 */
@@ -622,11 +626,11 @@
     .px-chips-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; pointer-events: none; }
     .px-scene-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 9999px; background: rgba(15, 23, 42, .56); backdrop-filter: blur(6px); color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: -.01em; user-select: none; -webkit-user-select: none; }
     .px-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .px-step { text-align: center; padding: 5px 4px; border-radius: 9px; background: #F2F4F6; color: #8B95A1; font-size: 11.5px; font-weight: 700; transition: all .2s; white-space: nowrap; }
+    .px-step { text-align: center; padding: 5px 4px; border-radius: 9px; background: var(--ux-neutral); color: #8B95A1; font-size: 11.5px; font-weight: 700; transition: all .2s; white-space: nowrap; }
     .px-step.is-active { background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); }
     .px-step.is-done { background: rgb(var(--theme-sageLight)); color: rgb(var(--theme-sage)); }
     .px-bar-track { width: 100%; height: 6px; border-radius: 9999px; background: #EEF0F4; overflow: hidden; }
-    .px-bar-fill { height: 100%; width: 22%; border-radius: 9999px; background: linear-gradient(90deg, #3182F6, #60A5FA); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+    .px-bar-fill { height: 100%; width: 22%; border-radius: 9999px; background: rgb(var(--theme-terracotta)); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
     .dialog-choice { padding: 12px; border-radius: 12px; background: var(--dialog-neutral-bg); color: var(--dialog-neutral-fg); border: 1px solid transparent; font-weight: 700; cursor: pointer; min-height: 44px; }
     .dialog-choice.dialog-choice-primary { background: var(--dialog-primary-bg); color: var(--dialog-primary-fg); }
     .dialog-choice:not(:disabled):hover { filter: brightness(.96); }
@@ -652,12 +656,12 @@
     #family-modal [hidden], #trialBar[hidden] { display: none !important; }
     #trialBar { background: rgb(var(--theme-sageLight)); color: rgb(var(--theme-sage)); padding: 12px; text-align: center; font-size: 15px; }
     #trialBar button { text-decoration: underline; }
-    #shot-picker-dialog { margin: auto; width: min(460px, 94vw); max-height: 92dvh; overflow: auto; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); border: 1px solid #E5E8EB; }
+    #shot-picker-dialog { margin: auto; width: min(460px, 94vw); max-height: 92dvh; overflow: auto; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .18); border: 1px solid var(--ux-line); }
     #shot-picker-dialog::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
     .shot-picker-head { background: #ffffff; color: rgb(var(--theme-navy)); padding: 18px 20px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #EEF0F4; }
     .shot-picker-head h2 { font-size: 18px; font-weight: 800; line-height: 1.35; margin: 0; }
-    .shot-picker-close { width: 36px; height: 36px; min-height: 36px !important; border-radius: 9999px; background: #F2F4F6; color: #4E5968; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; transition: background .15s, color .15s; }
-    .shot-picker-close:hover { background: #E5E8EB; color: rgb(var(--theme-navy)); }
+    .shot-picker-close { width: 36px; height: 36px; min-height: 36px !important; border-radius: 9999px; background: var(--ux-neutral); color: var(--ux-muted); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; transition: background .15s, color .15s; }
+    .shot-picker-close:hover { background: var(--ux-line); color: rgb(var(--theme-navy)); }
     .shot-picker-body { padding: 18px; display: grid; gap: 12px; }
     #shot-drop-zone { border: 2px dashed rgb(var(--theme-sage)); background: white; border-radius: 18px; padding: 24px 16px; text-align: center; display: grid; gap: 8px; justify-items: center; transition: background .15s, border-color .15s, transform .15s; cursor: pointer; outline: none; }
     #shot-drop-zone:focus-visible, #shot-drop-zone.is-dragover { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); }
@@ -673,7 +677,7 @@
     /* === 9. 가족 공유 메모 · 크로스플랫폼 여행 아이콘 피커 === */
     .memo-icon-svg { width: 16px; height: 16px; flex: none; display: inline-block; vertical-align: -2px; }
     .memo-emoji-glyph { font-family: 'Tossface', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; font-size: 15px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
-    .memo-tag-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; min-height: 38px !important; border-radius: 9999px; border: 1px solid #E5E8EB; background: #F8FAFC; color: rgb(var(--theme-navy)); font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s; white-space: nowrap; }
+    .memo-tag-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; min-height: 38px !important; border-radius: 9999px; border: 1px solid var(--ux-line); background: #F8FAFC; color: rgb(var(--theme-navy)); font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s; white-space: nowrap; }
     .memo-tag-chip:hover { border-color: rgb(var(--theme-terracotta)); background: #FFFFFF; }
     .memo-tag-chip.is-active { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracotta)); color: #FFFFFF; box-shadow: 0 3px 10px rgb(var(--theme-terracotta) / .24); }
     .memo-dingbat-glyph { font-size: 16px; }
@@ -684,107 +688,338 @@
     .memo-tag-badge .memo-dingbat-glyph { font-size: 15px; }
     .memo-preset-groups { display: grid; gap: 10px; }
     .memo-preset-group { display: grid; gap: 5px; }
-    .memo-preset-glabel { font-size: 11.5px; font-weight: 700; color: #6B7684; letter-spacing: -.01em; }
+    .memo-preset-glabel { font-size: 11.5px; font-weight: 700; color: var(--ux-muted); letter-spacing: -.01em; }
     .memo-preset-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-    .memo-preset-btn { width: 38px; height: 38px; min-height: 38px !important; padding: 0; border-radius: 11px; border: 1px solid #E5E8EB; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all .14s; position: relative; }
-    .memo-preset-btn:hover { border-color: rgb(var(--theme-terracotta)); background: #F0F6FF; transform: translateY(-1px); }
+    .memo-preset-btn { width: 38px; height: 38px; min-height: 38px !important; padding: 0; border-radius: 11px; border: 1px solid var(--ux-line); background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all .14s; position: relative; }
+    .memo-preset-btn:hover { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); transform: translateY(-1px); }
     .memo-preset-btn.is-picked { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); box-shadow: 0 0 0 2px rgb(var(--theme-terracotta) / .22); }
     .memo-preset-btn .memo-icon-svg { width: 19px; height: 19px; }
     .memo-preset-btn .memo-emoji-glyph { font-size: 18px; }
     .memo-preset-btn .memo-dingbat-glyph { font-size: 19px; }
-    .memo-custom-wrap { padding-top: 10px; border-top: 1px solid #E5E8EB; display: grid; gap: 8px; }
+    .memo-custom-wrap { padding-top: 10px; border-top: 1px solid var(--ux-line); display: grid; gap: 8px; }
     .memo-custom-head { display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
-    .memo-custom-add-btn { padding: 5px 11px; min-height: 32px !important; border-radius: 10px; background: #FFFFFF; border: 1px solid #D6E7FF; color: rgb(var(--theme-terracotta)); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
+    .memo-custom-add-btn { padding: 5px 11px; min-height: 32px !important; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--ux-accent-edge); color: rgb(var(--theme-terracotta)); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
     .memo-custom-add-btn:hover { background: rgb(var(--theme-terracottaLight)); border-color: rgb(var(--theme-terracotta)); }
-    .memo-custom-del-btn { padding: 5px 10px; min-height: 32px !important; border-radius: 10px; background: #FFFFFF; border: 1px solid #E5E8EB; color: #6B7684; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+    .memo-custom-del-btn { padding: 5px 10px; min-height: 32px !important; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--ux-line); color: var(--ux-muted); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
     .memo-custom-del-btn:hover { background: #FFF5F5; border-color: #FECACA; color: #D92D20; }
     .memo-custom-del-btn.is-active { background: #D92D20; border-color: #D92D20; color: #FFFFFF; }
     .memo-custom-del-btn[hidden], .memo-preset-grid[hidden] { display: none !important; }
     .memo-custom-del-x { position: absolute; top: -5px; right: -5px; width: 17px; height: 17px; border-radius: 9999px; background: #D92D20; color: #FFFFFF; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #FFFFFF; }
-    .memo-tag-preview { width: 44px; height: 44px; min-height: 44px !important; flex: none; border-radius: 12px; border: 1.5px solid #D6E7FF; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .memo-tag-preview { width: 44px; height: 44px; min-height: 44px !important; flex: none; border-radius: 12px; border: 1.5px solid var(--ux-accent-edge); background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     .memo-tag-preview .memo-icon-svg { width: 20px; height: 20px; }
     .memo-tag-preview .memo-emoji-glyph { font-size: 20px; }
     .memo-tag-preview .memo-dingbat-glyph { font-size: 21px; }
     .memo-tag-preview.is-empty { border-style: dashed; border-color: #CBD5E1; color: #94A3B8; font-size: 12px; }
     /* 여기어때 잘난체 고딕 딩뱃 선택 모달 */
-    #dingbat-picker-dialog { margin: auto; width: min(520px, 95vw); max-height: 90dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .2); border: 1px solid #E5E8EB; }
+    #dingbat-picker-dialog { margin: auto; width: min(520px, 95vw); max-height: 90dvh; overflow: hidden; border-radius: 24px; background: #ffffff; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .2); border: 1px solid var(--ux-line); }
     #dingbat-picker-dialog[open] { display: flex; flex-direction: column; }
     #dingbat-picker-dialog::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
     .db-preview-bar { background: #F7F9FC; border-bottom: 1px solid #EEF0F4; padding: 13px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; flex: none; }
     .db-preview-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .db-preview-tile { width: 46px; height: 46px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #D6E7FF; display: inline-flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 2px 8px rgba(25, 31, 40, .05); }
+    .db-preview-tile { width: 46px; height: 46px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid var(--ux-accent-edge); display: inline-flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 2px 8px rgba(25, 31, 40, .05); }
     .db-preview-tile .jalnan-dingbat { font-size: 25px; }
     .db-preview-name { font-size: 14px; font-weight: 800; color: rgb(var(--theme-navy)); line-height: 1.3; }
-    .db-preview-sub { font-size: 12px; color: #6B7684; }
+    .db-preview-sub { font-size: 12px; color: var(--ux-muted); }
     .db-color-bar { padding: 11px 18px; border-bottom: 1px solid #EEF0F4; background: #FFFFFF; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: none; }
-    .db-color-label { font-size: 12px; font-weight: 700; color: #4E5968; margin-right: 2px; }
+    .db-color-label { font-size: 12px; font-weight: 700; color: var(--ux-muted); margin-right: 2px; }
     .db-swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .db-swatch { width: 26px; height: 26px; min-height: 26px !important; padding: 0; border-radius: 9999px; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px #D1D6DB; cursor: pointer; transition: transform .12s, box-shadow .12s; }
     .db-swatch:hover { transform: scale(1.1); }
     .db-swatch.is-active { box-shadow: 0 0 0 2.5px rgb(var(--theme-navy)); transform: scale(1.08); }
-    .db-color-custom { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; min-height: 28px; border-radius: 9999px; border: 1px solid #D1D6DB; background: #F8FAFC; font-size: 11.5px; font-weight: 700; color: #4E5968; cursor: pointer; }
+    .db-color-custom { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; min-height: 28px; border-radius: 9999px; border: 1px solid #D1D6DB; background: #F8FAFC; font-size: 11.5px; font-weight: 700; color: var(--ux-muted); cursor: pointer; }
     .db-color-custom input[type="color"] { width: 16px; height: 16px; min-height: 16px !important; border: 0; padding: 0; background: transparent; cursor: pointer; }
     .db-cat-bar { padding: 10px 18px 8px; background: #FFFFFF; display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: none; }
-    .db-cat-btn { flex: none; padding: 6px 13px; min-height: 36px !important; border-radius: 9999px; border: 1px solid #E5E8EB; background: #F8FAFC; color: #4E5968; font-size: 13px; font-weight: 700; cursor: pointer; transition: all .14s; white-space: nowrap; }
+    .db-cat-btn { flex: none; padding: 6px 13px; min-height: 36px !important; border-radius: 9999px; border: 1px solid var(--ux-line); background: #F8FAFC; color: var(--ux-muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: all .14s; white-space: nowrap; }
     .db-cat-btn:hover { border-color: rgb(var(--theme-terracotta)); color: rgb(var(--theme-navy)); }
     .db-cat-btn.is-active { background: rgb(var(--theme-navy)); border-color: rgb(var(--theme-navy)); color: #FFFFFF; }
     .db-grid-wrap { padding: 8px 18px 16px; overflow-y: auto; flex: 1 1 auto; min-height: 220px; max-height: 46dvh; }
     .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 7px; }
-    .db-item-btn { min-height: 62px !important; padding: 8px 4px 6px; border-radius: 13px; border: 1px solid #E5E8EB; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: all .14s; }
+    .db-item-btn { min-height: 62px !important; padding: 8px 4px 6px; border-radius: 13px; border: 1px solid var(--ux-line); background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; transition: all .14s; }
     .db-item-btn:hover { border-color: rgb(var(--theme-terracotta)); background: #F5F9FF; transform: translateY(-1px); }
     .db-item-btn.is-selected { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); box-shadow: 0 0 0 2px rgb(var(--theme-terracotta) / .22); }
     .db-item-btn .jalnan-dingbat { font-size: 22px; }
-    .db-item-lbl { font-size: 11px; font-weight: 600; color: #4E5968; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .db-empty-state { padding: 32px 14px; text-align: center; font-size: 13.5px; color: #6B7684; line-height: 1.6; }
+    .db-item-lbl { font-size: 11px; font-weight: 600; color: var(--ux-muted); line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .db-empty-state { padding: 32px 14px; text-align: center; font-size: 13.5px; color: var(--ux-muted); line-height: 1.6; }
     /* === 10. 여행 경비 정산 UX 개선 (4열 균등 멤버 카드 · 환율 바 · 사진/문자 추출 모달) === */
     .st-member-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 900px) { .st-member-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 480px) { .st-member-grid { grid-template-columns: 1fr; } }
-    .st-member-card { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 11px; min-height: 44px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E5E8EB; min-width: 0; transition: border-color .15s, box-shadow .15s; }
+    .st-member-card { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 11px; min-height: 44px; border-radius: 14px; background: #FFFFFF; border: 1px solid var(--ux-line); min-width: 0; transition: border-color .15s, box-shadow .15s; }
     .st-member-card.is-editing { border-color: #F59E0B; box-shadow: 0 0 0 2px rgba(245, 158, 11, .2); }
     .st-member-info { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; }
     .st-member-name { font-size: 13.5px; font-weight: 700; color: rgb(var(--theme-navy)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .st-member-badge { flex: none; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
     .st-member-acts { display: inline-flex; align-items: center; gap: 2px; flex: none; padding-left: 6px; border-left: 1px solid #EEF0F4; }
     .st-member-acts button { min-height: 28px !important; padding: 2px 5px; border-radius: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; background: transparent; white-space: nowrap; }
-    .st-member-acts .st-act-edit { color: #4E5968; }
-    .st-member-acts .st-act-edit:hover { background: #F2F4F6; color: rgb(var(--theme-navy)); }
+    .st-member-acts .st-act-edit { color: var(--ux-muted); }
+    .st-member-acts .st-act-edit:hover { background: var(--ux-neutral); color: rgb(var(--theme-navy)); }
     .st-member-acts .st-act-del { color: #DC2626; }
     .st-member-acts .st-act-del:hover { background: #FFF5F5; }
-    .st-extract-dialog { margin: auto; width: min(480px, 94vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #FFFFFF; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .2); border: 1px solid #E5E8EB; }
+    .st-extract-dialog { margin: auto; width: min(480px, 94vw); max-height: 92dvh; overflow: hidden; border-radius: 24px; background: #FFFFFF; color: rgb(var(--theme-navy)); padding: 0; box-shadow: 0 24px 64px rgba(15, 23, 42, .2); border: 1px solid var(--ux-line); }
     .st-extract-dialog[open] { display: flex; flex-direction: column; }
     .st-extract-dialog::backdrop { background: rgba(15, 23, 42, .45); backdrop-filter: blur(4px); }
     .st-drop-zone { border: 2px dashed #CBD5E1; border-radius: 18px; background: #F8FAFC; padding: 24px 16px; text-align: center; cursor: pointer; transition: all .15s; outline: none; }
     .st-drop-zone:hover, .st-drop-zone.is-dragover { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); }
     .st-flash-ring { animation: stFlash 1.2s ease-out; }
     @keyframes stFlash { 0% { box-shadow: 0 0 0 3px rgba(49, 130, 246, .45); } 100% { box-shadow: 0 0 0 0 rgba(49, 130, 246, 0); } }
+  
+    /* === 9. Deep Purple travel workspace — home, guide, timeline and compact actions ===
+       Semantic colors and all brand colors are defined in theme-palette above. */
+    body { color:rgb(var(--theme-navy)); background:rgb(var(--theme-ivory)); }
+    body > header { background:rgb(var(--theme-ivory)); border-color:var(--ux-line); box-shadow:none; backdrop-filter:none; }
+    body > header > div:first-child, #home-view, #guide-view { width:min(1110px,calc(100% - 56px)); max-width:none; margin-inline:auto; padding-inline:0; }
+    body > header > div:first-child { display:flex; flex-direction:row; align-items:center; justify-content:space-between; min-height:70px; padding-block:8px; gap:14px; }
+    body > header > div > div:last-child { display:flex; align-items:center; width:auto; gap:9px; }
+    body > header .brand-symbol { width:29px; height:29px; border-radius:7px; }
+    body > header .brand-symbol svg { width:19px; height:19px; }
+    body > header .font-title { font-size:23px; font-weight:800; }
+    body > header button.nav-btn { font-size:14px; min-height:44px; padding:8px 12px; border-radius:8px; font-weight:650; white-space:nowrap; }
+    body > header button.nav-btn svg { display:none; }
+    body > header button.nav-btn:not(:last-child) { background:transparent; color:rgb(var(--theme-navy)); }
+    body > header button.nav-btn:not(:last-child):hover { background:var(--ux-neutral); }
+    body > header button.nav-btn:last-child { color:white; background:rgb(var(--theme-terracotta)); box-shadow:none; }
+    .nav-api-short { display:none; }
+    .ux-button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:7px 15px; border:1px solid var(--ux-line); background:white; color:rgb(var(--theme-navy)); border-radius:8px; font-size:14px; font-weight:650; line-height:1.4; cursor:pointer; text-decoration:none; text-align:center; }
+    .ux-button:hover { border-color:var(--ux-accent-edge); background:var(--ux-neutral); }
+    .ux-primary { color:white; background:rgb(var(--theme-terracotta)); border-color:rgb(var(--theme-terracotta)); }
+    .ux-primary:hover { color:white; background:rgb(var(--theme-terracotta)); filter:brightness(.94); }
+    body button.text-action,.text-action { font-size:13px; color:var(--ux-muted); min-height:44px; padding:7px 8px; font-weight:650; background:transparent; text-decoration:none; cursor:pointer; }
+    .text-action:hover { color:rgb(var(--theme-terracotta)); }
+    .ux-danger { color:var(--place-delete-ink)!important; }
+    .ux-button:focus-visible,.text-action:focus-visible,.saved-book-main:focus-visible,.day-filter:focus-visible,.route-map-stop button:focus-visible { outline:2px solid var(--ux-focus); outline-offset:3px; }
+    #home-view { padding-block:32px 48px; }
+    .home-intro { padding-top:8px; max-width:720px; }
+    .home-intro h1.font-serif { font-size:clamp(28px,4vw,36px); margin-bottom:8px; }
+    .home-intro-copy { color:var(--ux-muted); font-size:15px; line-height:1.65; }
+    .home-create-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:18px; }
+    .home-library { margin-top:32px; }
+    .home-library-heading { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:14px; flex-wrap:wrap; }
+    #home-saved-heading { font-size:21px; }
+    .home-library .home-book-actions { margin-left:auto; width:auto; gap:7px; }
+    .home-library .home-book-actions button { background:transparent; color:var(--ux-muted); border:0!important; padding:7px 8px; font-size:13px; border-radius:7px; }
+    .home-library .home-book-actions button:hover { color:rgb(var(--theme-terracotta)); background:var(--ux-neutral); }
+    #saved-trips-grid { display:block; background:white; border:1px solid var(--ux-line); border-radius:12px; overflow:hidden; }
+    .saved-book { display:flex; align-items:center; gap:19px; min-width:0; padding:22px 24px; border-bottom:1px solid var(--ux-line); cursor:pointer; }
+    .saved-book:last-child { border-bottom:0; }
+    .saved-book:hover { background:rgb(var(--theme-ivory)); }
+    .saved-book-date { flex:0 0 100px; border-right:1px solid var(--ux-line); padding-right:13px; }
+    .saved-book-date strong { display:block; white-space:nowrap; color:rgb(var(--theme-terracotta)); font-size:26px; font-weight:800; letter-spacing:-.04em; line-height:1.25; font-variant-numeric:tabular-nums; }
+    .saved-book-date span { display:block; color:var(--ux-muted); font-size:12px; line-height:1.6; }
+    body button.saved-book-main { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; text-align:left; padding:0; border:0; background:transparent; }
+    .saved-book-kind,.saved-book-meta { display:block; color:var(--ux-muted); font-size:13px; font-weight:450; line-height:1.5; }
+    .saved-book-title { display:block; font-size:21px; line-height:1.4; font-weight:750; color:rgb(var(--theme-navy)); letter-spacing:-.025em; word-break:keep-all; overflow-wrap:anywhere; }
+    .saved-book .saved-guide-actions { flex:none; width:auto; margin:0; gap:6px; }
+    .saved-book .saved-guide-actions button { min-height:44px; padding:6px 10px; font-size:13px; font-weight:650; border-radius:7px; }
+    .saved-guide-share { background:var(--ux-success-bg); color:var(--ux-success); border-color:var(--ux-success-edge)!important; }
+    .saved-book-chevron { color:rgb(var(--theme-terracotta)); font-size:25px; font-weight:500; }
+    .home-empty { padding:32px 20px; text-align:center; }
+    .home-empty p,.home-storage-note { font-size:13px; color:var(--ux-muted); line-height:1.65; margin-top:12px; }
+    #guide-view { padding-block:21px 60px; }
+    .guide-header-card { padding:0 0 16px; background:none; border:none; box-shadow:none; }
+    .guide-back { display:inline-flex; align-items:center; padding-left:0!important; margin-bottom:10px; }
+    .guide-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; min-width:0; }
+    .guide-heading-main { flex:1 1 480px; min-width:0; }
+    .guide-heading-side { display:flex; flex-direction:column; align-items:flex-end; gap:7px; flex:none; max-width:100%; }
+    .guide-kicker { font-size:14px; font-weight:700; color:rgb(var(--theme-terracotta)); margin-bottom:5px; }
+    .guide-title-line { font-size:clamp(25px,3.8vw,32px)!important; align-items:baseline; gap:6px; margin:0; line-height:1.35; }
+    #edit-header-flag { flex:none; font-size:22px; }
+    body button.guide-title-text { font-weight:800; padding:0; line-height:1.35; font-size:inherit; text-align:left; letter-spacing:-.03em; }
+    .guide-meta { color:var(--ux-muted); font-size:14px; margin-top:9px; line-height:1.6; }
+    .guide-summary { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-top:11px; color:var(--ux-muted); font-size:13px; }
+    #header-wishlist-badge { color:rgb(var(--theme-terracotta)); font-weight:750; }
+    .guide-sync-row { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ux-muted); }
+    #live-sync-status { font-weight:600; }
+    .guide-actions { display:flex; flex-wrap:wrap; gap:7px; align-items:center; justify-content:flex-end; }
+    #guide-navigation { background:rgb(var(--theme-ivory)); border-bottom:1px solid var(--ux-line); box-shadow:none; padding:0 0 5px; }
+    #guide-main-tabs { display:flex; flex-wrap:nowrap; align-items:center; gap:24px; overflow-x:auto; scrollbar-width:none; -ms-overflow-style:none; }
+    #guide-main-tabs::-webkit-scrollbar { display:none; }
+    #guide-main-tabs .guide-tab-btn { flex:none; display:flex; flex-direction:row; align-items:center; min-height:48px; padding:11px 0 10px; font-size:15px; font-weight:650; color:var(--ux-muted); background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; box-shadow:none; white-space:nowrap; }
+    #guide-main-tabs .guide-tab-btn[aria-pressed="true"] { background:transparent; color:rgb(var(--theme-terracotta)); border-color:rgb(var(--theme-terracotta)); font-weight:800; box-shadow:none; }
+    #guide-main-tabs .guide-tab-btn:hover:not([aria-pressed="true"]) { border-color:var(--ux-accent-edge); color:rgb(var(--theme-terracotta)); }
+    #guide-main-tabs .guide-tab-full { display:inline; }
+    #guide-main-tabs .guide-tab-short,#guide-main-tabs .guide-tab-icon,#guide-main-tabs .guide-tab-svg { display:none; }
+    #guide-navigation .tripToolbar { border-top:0; margin:0; padding:8px 0 3px; }
+    .toolbarLabel { font-size:13px; color:var(--ux-muted); min-width:38px; font-weight:650; text-align:left; }
+    .day-filter, .pillStrip button { border-radius:7px; font-size:13px; padding:7px 12px; min-height:44px; font-weight:650; }
+    .day-filter { background:white; color:rgb(var(--theme-navy)); border:1px solid var(--ux-line); white-space:nowrap; }
+    .day-filter[aria-pressed=true] { color:white; background:rgb(var(--theme-terracotta)); border-color:rgb(var(--theme-terracotta)); font-weight:800; }
+    .tripToolbar .stripArrow { border-radius:7px; border-color:var(--ux-line); }
+    #tab-panel-timeline { padding-top:7px; }
+    .day-section-heading { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .day-section-heading h2 { font-size:23px; line-height:1.35; font-weight:750; }
+    #timeline-day-date { color:var(--ux-muted); font-size:13px; }
+    .route-map-card { background:white; border:1px solid var(--ux-line); border-radius:12px; padding:13px 18px; }
+    .route-map-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .route-map-header h3 { font-size:16px; font-weight:750; }
+    .route-map-controls,.route-map-actions { display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:wrap; }
+    .route-map-controls button.ux-button,.route-map-actions a { font-size:13px; min-height:44px; padding:6px 10px; }
+    .route-map-stops { display:flex; align-items:center; gap:6px; overflow-x:auto; white-space:nowrap; padding:3px 0 0; font-size:13px; color:var(--ux-muted); scrollbar-width:none; }
+    .route-map-stop { display:inline-flex; flex:none; align-items:center; gap:3px; }
+    .route-map-stop button { min-height:44px; padding:5px 4px; font-size:13px; color:var(--ux-muted); }
+    .route-map-stop button > span:first-child { color:rgb(var(--theme-terracotta)); border:1px solid var(--ux-accent-edge); background:white; width:22px; height:22px; box-shadow:none; }
+    #day-route-map:not([hidden]) { height:300px; margin-top:8px; border-radius:8px; border:1px solid var(--ux-line); overflow:hidden; }
+    #day-route-map[hidden],.route-map-actions button[hidden] { display:none!important; }
+    .timeline-event { position:relative; display:grid; grid-template-columns:110px minmax(0,1fr); gap:23px; padding:0; background:transparent; }
+    .timeline-event::before { content:""; position:absolute; left:96px; top:14px; bottom:-26px; width:1px; background:var(--ux-accent-edge); pointer-events:none; }
+    .timeline-event:last-child::before { bottom:0; }
+    .event-time { position:relative; padding:8px 20px 0 0; min-width:0; font-size:14px; font-weight:800; line-height:1.55; color:rgb(var(--theme-navy)); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; word-break:normal; }
+    .event-time::after { content:""; position:absolute; left:91px; top:11px; width:11px; height:11px; border:2px solid rgb(var(--theme-terracotta)); border-radius:50%; background:rgb(var(--theme-ivory)); }
+    .event-content { border-bottom:1px solid var(--ux-line); padding:0 0 20px; min-width:0; }
+    .event-card-header { align-items:center; flex-wrap:wrap; gap:5px 10px; }
+    .event-title-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; min-width:0; flex:1; }
+    #timeline-events-container .event-title-row h3 { font-size:20px; line-height:1.4; font-weight:750; min-width:0; letter-spacing:-.025em; }
+    .event-kind { font-size:12px; border-radius:5px; padding:3px 6px; line-height:1.45; }
+    .event-wishlist-count { color:rgb(var(--theme-terracotta)); font-weight:700; font-size:12px; }
+    .event-actions { gap:4px; align-self:flex-start; }
+    .event-actions .event-edit-button,.event-actions .event-collapse-button { min-height:44px; padding:6px 8px; font-size:13px; line-height:1.4; border-radius:6px; border:0; background:transparent; color:var(--ux-muted); }
+    .event-actions .event-edit-button { color:rgb(var(--theme-terracotta)); background:rgb(var(--theme-terracottaLight)); }
+    .event-actions .event-edit-button:hover { background:rgb(var(--theme-terracotta)); color:white; }
+    .event-description { color:var(--ux-muted); margin-top:5px; font-size:14px!important; line-height:1.65!important; }
+    .event-details { display:flex; flex-direction:column; gap:10px; }
+    .event-details.hidden { display:none!important; }
+    .event-transit { margin-top:8px; font-size:13px; color:var(--ux-muted); line-height:1.65; }
+    .event-transit-meta { display:flex; align-items:center; flex-wrap:wrap; gap:6px; color:rgb(var(--theme-terracotta)); }
+    .event-transit-meta svg { width:17px; height:17px; flex:none; }
+    .event-transit-meta span { color:var(--ux-muted); }
+    .event-transit-route { padding-left:23px; }
+    .event-note { font-size:13px; color:var(--ux-muted); border-left:2px solid var(--ux-accent-edge); padding:5px 10px; margin-top:5px; line-height:1.65; }
+    .event-more-button,.event-details > button { border:1px dashed var(--ux-accent-edge); color:rgb(var(--theme-terracotta)); background:transparent; border-radius:8px; padding:9px 12px; min-height:44px; font-size:14px; font-weight:650; }
+    .event-more-button:hover,.event-details > button:hover { background:rgb(var(--theme-terracottaLight)); }
+    .place-group { margin-top:10px; }
+    .place-group-title { font-size:15px; font-weight:750; color:var(--place-ink); margin-bottom:10px; }
+    .place-card { border-radius:12px; background:var(--place-bg); padding:15px 16px; gap:9px; box-shadow:none; }
+    .place-card:hover { box-shadow:none; }
+    .place-card-main,.place-card-actions { gap:7px; }
+    .place-rating { padding:3px 0; color:var(--ux-muted); background:transparent; border-radius:0; font-weight:700; }
+    .place-kind { font-size:12px; font-weight:750; border-radius:5px; }
+    .place-card-title { font-size:17px; font-weight:750; align-items:center; justify-content:space-between; }
+    .place-card-title > span:first-child { flex:1; }
+    .place-search-icon { height:36px; width:36px; border-radius:7px; }
+    .place-info { display:flex; align-items:flex-start; flex-wrap:wrap; gap:4px 11px; font-size:13px; }
+    .place-info-row { gap:4px; }
+    .place-description { font-size:14px!important; line-height:1.65!important; }
+    .place-tip { background:transparent; border:0; border-left:2px solid var(--ux-accent-edge); border-radius:0; padding:5px 10px; font-size:13px; color:var(--ux-muted); }
+    .place-card-actions .place-actions-row { display:flex; align-items:center; justify-content:flex-end; gap:6px; }
+    .place-card-actions .place-actions-row .swapPlace { border:0; color:var(--ux-muted); background:transparent; width:auto; padding:6px 8px; font-size:12px; min-height:44px; text-decoration:none; }
+    .place-card-actions .place-actions-row .place-delete { color:var(--place-delete-ink); }
+    .place-card-actions .place-actions-row .swapPlace:hover { background:var(--ux-neutral); }
+    .place-map-actions { display:grid; grid-template-columns:1fr; gap:7px; }
+    .place-map-actions:has(> .place-navi-link) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .place-navi-link,.place-map-link { font-size:13px; min-height:44px; border-radius:8px; padding:7px; line-height:1.45; }
+    .place-navi-link { background:rgb(var(--theme-terracotta)); color:white; }
+    .place-map-link { background:white; color:rgb(var(--theme-navy)); border:1px solid var(--ux-line); }
+    .place-map-link:hover { filter:none; background:var(--ux-neutral); }
+    .place-map-actions button { border-radius:8px; }
+    .place-category-box { background:transparent; border:1px solid var(--place-edge); border-radius:12px; box-shadow:none; }
+    .place-category-header { background:var(--place-chip); padding-block:9px; }
+    .place-category-header button { font-size:13px; padding:5px 8px; min-height:44px; border-radius:6px; background:transparent; }
+    .ux-hub-header { background:transparent; border-bottom:1px solid var(--ux-line); padding:12px 0; color:rgb(var(--theme-navy)); }
+    .ux-hub-header .font-serif { font-size:22px; }
+    .hub-base-line { font-size:13px; color:var(--ux-muted); }
+    .hub-count-badge { font-size:12px; color:var(--ux-muted); background:var(--ux-neutral); padding:3px 7px; border-radius:5px; }
+    .hub-collapse-button,.hub-delete-button { border-radius:7px; }
+    .hub-add-button,[data-cuisine] { border-radius:7px; }
+    .hub-recommend-button { border-radius:8px; }
+    #trialBar { color:rgb(var(--theme-terracotta)); background:rgb(var(--theme-terracottaLight)); }
+    #wiz-step1-ai-status-text.text-sage { color:var(--ux-success); }
+    .px-bar-fill { background:rgb(var(--theme-terracotta)); }
+    /* Preserve the user's colored navigator brands, award icons and custom memo tag colors. */
+    @media(max-width:900px) {
+      .guide-heading { align-items:flex-start; flex-direction:column; gap:10px; }
+      .guide-heading-main { flex:auto; width:100%; }
+      .guide-heading-side { align-items:flex-start; width:100%; flex:auto; }
+      .guide-actions { justify-content:flex-start; }
+      #guide-main-tabs { gap:19px; }
+    }
+    @media(max-width:700px) {
+      body > header > div:first-child,#home-view,#guide-view { width:calc(100% - 32px); }
+      body > header > div:first-child { min-height:58px; gap:5px; flex-direction:row; align-items:center; padding-block:4px; }
+      body > header > div > div:last-child { display:flex; gap:1px; width:auto; flex:none; }
+      body > header .brand-symbol { width:25px; height:25px; }
+      body > header .font-title { font-size:18px; white-space:nowrap; }
+      body > header button.nav-btn { font-size:12px; min-height:44px; padding:5px 7px; flex-wrap:nowrap; }
+      .nav-api-long { display:none; } .nav-api-short { display:inline; }
+      #home-view { padding-block:23px 42px; }
+      .home-library { margin-top:24px; }
+      .home-library-heading { gap:5px; }
+      .home-library .home-book-actions { width:auto; }
+      .saved-book { padding:15px 13px; flex-wrap:wrap; align-items:flex-start; gap:11px; }
+      .saved-book-date { flex-basis:80px; padding-right:8px; }
+      .saved-book-date strong { font-size:21px; }
+      .saved-book-date span { font-size:11px; }
+      .saved-book-title { font-size:18px; }
+      .saved-book-kind,.saved-book-meta { font-size:12px; }
+      .saved-book .saved-guide-actions { width:100%; justify-content:flex-end; gap:5px; margin-top:-3px; }
+      .saved-book .saved-guide-actions button { font-size:12px; padding:5px 9px; }
+      .saved-book-chevron { display:none; }
+      #guide-view { padding-block:12px 45px; }
+      .guide-heading-side { gap:3px; }
+      .guide-actions { gap:5px; }
+      .guide-actions .ux-button,.guide-actions .text-action { font-size:12px; padding:6px 9px; }
+      .guide-back { margin-bottom:4px; }
+      .guide-meta { font-size:13px; }
+      .guide-summary { font-size:12px; gap:6px 10px; }
+      #guide-main-tabs { gap:19px; }
+      #guide-main-tabs .guide-tab-btn { padding:10px 0 8px; font-size:14px; }
+      .day-section-heading h2 { font-size:21px; }
+      .route-map-card { padding:11px 12px; }
+      .route-map-controls button.ux-button { font-size:12px; }
+      .route-map-header { gap:6px; }
+      .route-map-stops { font-size:12px; }
+      .timeline-event { grid-template-columns:minmax(0,1fr); gap:4px; padding-left:15px; }
+      .timeline-event::before { left:2px; top:10px; bottom:-26px; }
+      .timeline-event:last-child::before { bottom:0; }
+      .event-time { padding:1px 0; font-size:13px; line-height:1.5; }
+      .event-time::after { left:-17px; top:6px; width:10px; height:10px; }
+      .event-content { padding-bottom:16px; }
+      #timeline-events-container .event-title-row h3 { font-size:18px; }
+      .event-card-header { align-items:flex-start; gap:2px 7px; }
+      .event-actions { margin-left:auto; }
+      .event-actions .event-edit-button,.event-actions .event-collapse-button { font-size:12px; padding:5px 6px; }
+      .event-description { font-size:13px!important; }
+      .place-card { padding:13px; }
+      .place-search-icon { width:42px; height:42px; }
+      .place-card-title { font-size:16px; }
+      .place-map-actions:has(> .place-navi-link) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .place-map-link,.place-navi-link { font-size:12px; }
+      #day-route-map:not([hidden]) { height:260px; }
+      .ux-hub-header .font-serif { font-size:19px; }
+      .hub-header-actions { width:auto; justify-content:flex-end; }
+    }
+    @media(max-width:359px) {
+      body > header > div:first-child { flex-wrap:wrap; }
+      body > header > div > div:last-child { width:100%; justify-content:space-between; }
+      body > header button.nav-btn { flex:1; }
+      .event-actions .event-edit-button,.event-actions .event-collapse-button { font-size:11.5px; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 상단 네비게이션 (Minimal Clean Glass) -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-lg text-navy border-b border-gray-200/80">
+  <!-- 상단 네비게이션 -->
+  <header class="sticky top-0 z-30 bg-ivory text-navy border-b">
     <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <button type="button" onclick="showHomeView()" class="flex items-center gap-2.5 text-left group cursor-pointer">
-        <span class="w-9 h-9 rounded-xl bg-terracotta text-white flex items-center justify-center shadow-[0_4px_12px_rgba(49,130,246,0.28)] group-hover:scale-105 transition">
+        <span class="brand-symbol w-9 h-9 rounded-lg bg-terracotta text-white flex items-center justify-center">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
         </span>
         <div>
           <div class="font-title font-extrabold text-navy tracking-tight leading-tight">요기어때여</div>
-          <div class="text-[11px] text-[#6B7684] font-medium hidden sm:block">AI 맞춤 장소 추천 · 여행 가이드북</div>
+          
         </div>
       </button>
 
       <div class="grid grid-cols-3 sm:flex items-stretch gap-1.5 sm:gap-2 w-full sm:w-auto">
-        <button type="button" onclick="openApiModal()" class="nav-btn px-1.5 sm:px-3 min-h-[44px] rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1.5">
+        <button type="button" onclick="openApiModal()" class="nav-btn px-1.5 sm:px-3 min-h-[44px] rounded-xl bg-[var(--ux-neutral)] hover:bg-[var(--ux-line)] text-navy text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1.5">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-          <span>내 API키 등록</span>
+          <span class="nav-api-long">내 API 키 등록</span><span class="nav-api-short">API 키</span>
         </button>
-        <button type="button" onclick="openFamilyModal()" class="nav-btn px-1.5 sm:px-3 min-h-[44px] rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1.5">
+        <button type="button" onclick="openFamilyModal()" class="nav-btn px-1.5 sm:px-3 min-h-[44px] rounded-xl bg-[var(--ux-neutral)] hover:bg-[var(--ux-line)] text-navy text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1.5">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>API 함께쓰기</span>
         </button>
-        <button type="button" onclick="openWizard('international')" class="nav-btn px-2 sm:px-3.5 min-h-[44px] rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold shadow-[0_4px_12px_rgba(49,130,246,0.25)] transition cursor-pointer">
+        <button type="button" onclick="openWizard('international')" class="nav-btn px-2 sm:px-3.5 min-h-[44px] rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold transition cursor-pointer">
           + 새 여행
         </button>
       </div>
@@ -792,53 +1027,33 @@
   </header>
 <div id="trialBar" hidden><span id="trialText"></span> <button type="button" onclick="openApiModal()">내 API 키 등록</button></div>
 
-  <!-- ==================== 1. 랜딩 홈 화면 (Minimal Clean) ==================== -->
-  <main id="home-view" class="flex-1 w-full max-w-5xl mx-auto px-4 py-7 sm:py-11 space-y-9">
-    <section class="bg-white text-navy rounded-[28px] p-6 sm:p-10 border border-[#E5E8EB] shadow-[0_8px_30px_rgba(25,31,40,0.05)] relative overflow-hidden">
-      <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-terracotta/10 blur-3xl pointer-events-none"></div>
-      <div class="absolute right-20 -bottom-20 w-52 h-52 rounded-full bg-sage/10 blur-3xl pointer-events-none"></div>
-
-      <div class="relative z-10 max-w-2xl space-y-4">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracottaLight text-terracotta text-xs font-bold">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
-          AI 맞춤 여행 플래너
-        </span>
-        <h1 class="font-serif text-2xl sm:text-4xl font-extrabold text-navy leading-tight">
-          내 여행에 맞는 장소를<br />추천받아 보세요
-        </h1>
-        <p class="text-sm sm:text-base text-[#4E5968] leading-relaxed">
-          일정과 취향을 입력하면 AI가 동선에 맞는 맛집·명소를 추천해 나만의 여행 가이드북을 완성해 드립니다.
-        </p>
-
-        <div class="pt-2 flex flex-wrap gap-2.5">
-          <button type="button" onclick="openWizard('domestic')" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
-            <span>🇰🇷</span> 국내 여행 만들기
-          </button>
-          <button type="button" onclick="openWizard('international')" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-terracotta hover:bg-terracotta/90 text-white font-bold text-sm shadow-[0_6px_18px_rgba(49,130,246,0.28)] transition flex items-center justify-center gap-2 cursor-pointer">
-            <span>✈️</span> 국외 여행 만들기
-          </button>
-        </div>
+  <!-- ==================== 1. 내 여행 가이드북 ==================== -->
+  <main id="home-view" class="flex-1 w-full max-w-5xl mx-auto px-4">
+    <section class="home-intro">
+      <h1 class="font-serif font-extrabold text-navy">내 가이드북</h1>
+      <p class="home-intro-copy">일정과 취향을 입력하면 AI가 여행 동선에 맞는 맛집과 명소를 추천해 드립니다.</p>
+      <div class="home-create-actions">
+        <button type="button" onclick="openWizard('domestic')" class="ux-button">국내 여행 만들기</button>
+        <button type="button" onclick="openWizard('international')" class="ux-button">국외 여행 만들기</button>
       </div>
     </section>
-
-    <section class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="font-serif text-lg sm:text-xl font-bold text-navy flex items-center gap-2">
-            <span class="w-1.5 h-5 rounded-full bg-terracotta inline-block"></span>
-            내 기기에 저장된 여행 가이드북
-          </h2>
+    <section class="home-library">
+      <div class="home-library-heading">
+        <h2 class="font-serif font-bold text-navy" id="home-saved-heading">저장된 여행</h2>
+        <div class="home-book-actions">
+          <button id="share-all-guides" class="home-share-all" type="button" onclick="shareAllGuidebooks()">전체 공유</button>
+          <button class="home-import" type="button" onclick="document.getElementById('guidebook-file-input').click()">불러오기</button>
         </div>
-        <div class="home-book-actions"><button id="share-all-guides" class="home-share-all" type="button" onclick="shareAllGuidebooks()">내 가이드북 전체를 공유하기</button><button class="home-import" type="button" onclick="document.getElementById('guidebook-file-input').click()">가이드북 불러오기</button><input id="guidebook-file-input" type="file" class="hidden" accept=".json,application/json" onchange="importGuidebooks(event)"></div>
       </div>
-      <p class="text-xs text-gray-500 mt-0.5">가이드북은 현재 브라우저에 저장됩니다. 다른 브라우저·기기에서는 자동으로 보이지 않으며, 사이트 데이터 삭제 시 사라질 수 있습니다. 파일로 저장한 뒤 불러오거나 실시간 공유 링크를 이용할 수 있어요.</p>
-      <div id="saved-trips-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      <input id="guidebook-file-input" type="file" class="hidden" accept=".json,application/json" onchange="importGuidebooks(event)">
+      <div id="saved-trips-grid"></div>
+      <p class="home-storage-note">가이드북은 현재 브라우저에 저장됩니다. 다른 브라우저·기기에서는 자동으로 보이지 않으며, 사이트 데이터 삭제 시 사라질 수 있습니다. 파일을 저장해 불러오거나 실시간 공유를 이용하세요.</p>
     </section>
   </main>
 
   <!-- ==================== 2. 완성된 가이드북 뷰 ==================== -->
   <main id="guide-view" class="hidden flex-1 w-full max-w-5xl mx-auto px-4 py-6 space-y-6 pb-20">
-    <section id="guide-header-card" class="bg-white text-navy rounded-[28px] p-5 sm:p-7 border border-[#E5E8EB] shadow-[0_8px_28px_rgba(25,31,40,0.05)] space-y-4"></section>
+    <section id="guide-header-card" class="guide-header-card"></section>
 
     <div id="guide-navigation">
       <nav id="guide-main-tabs" aria-label="가이드북 메뉴">
@@ -856,20 +1071,17 @@
     <section id="tab-panel-timeline" class="guide-tab-panel space-y-5">
 
 
-      <div class="bg-white rounded-3xl border border-gray-200 shadow-2xs overflow-hidden">
-        <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-bold text-navy flex items-center gap-1.5">🗺️ 오늘의 루트 지도</div>
-            <div id="map-route-subtitle" class="text-[11px] text-gray-500" hidden></div>
-          </div>
-          <div id="map-header-actions" class="flex items-center gap-1.5">
-            <button type="button" onclick="resetMapBounds()" class="px-2.5 py-1 rounded-lg bg-ivory hover:bg-terracottaLight text-[11px] font-bold text-navy transition cursor-pointer">
-              전체 보기
-            </button>
+      <div class="day-section-heading"><h2 id="timeline-day-title" class="font-serif"></h2><span id="timeline-day-date"></span></div>
+      <div id="route-map-card" class="route-map-card">
+        <div class="route-map-header">
+          <div><h3>오늘의 루트 지도</h3><div id="map-route-subtitle" class="text-[11px] text-gray-500" hidden></div></div>
+          <div class="route-map-controls">
+            <div id="map-header-actions" class="route-map-actions"></div>
+            <button type="button" id="route-map-toggle" class="ux-button" aria-expanded="false" aria-controls="day-route-map" onclick="toggleGuideRouteMap()">지도 보기 ▾</button>
           </div>
         </div>
-        <div id="day-route-map" class="w-full h-60 sm:h-72 bg-ivory"></div>
-        <div id="map-stops-bar" class="px-4 py-2.5 bg-ivory/70 border-t border-gray-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
+        <div id="map-stops-bar" class="route-map-stops no-scrollbar"></div>
+        <div id="day-route-map" class="w-full h-60 sm:h-72 bg-ivory" hidden></div>
       </div>
 
       <div id="timeline-events-container" class="space-y-4"></div>
@@ -1073,16 +1285,16 @@
 
   <!-- ==================== 3. 6단계 여행 생성 위자드 모달 ==================== -->
   <div id="wizard-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-ivory w-full max-w-2xl rounded-[26px] border border-[#E5E8EB] shadow-[0_24px_64px_rgba(15,23,42,0.2)] overflow-hidden flex flex-col max-h-[92vh] animate-fade-up">
+    <div class="bg-ivory w-full max-w-2xl rounded-[26px] border border-[var(--ux-line)] shadow-[0_24px_64px_rgba(15,23,42,0.2)] overflow-hidden flex flex-col max-h-[92vh] animate-fade-up">
       <div class="bg-white text-navy px-5 py-4 flex items-center justify-between border-b border-gray-100">
         <div>
           <div class="flex items-center gap-2 mb-1">
             <span id="wiz-step-badge" class="px-2.5 py-0.5 rounded-full bg-terracotta text-white text-[11px] font-bold">STEP 1 / 6</span>
-            <span id="wiz-mode-badge" class="px-2.5 py-0.5 rounded-full bg-[#F2F4F6] text-[#4E5968] text-[11px] font-semibold">✈️ 국외 여행</span>
+            <span id="wiz-mode-badge" class="px-2.5 py-0.5 rounded-full bg-[var(--ux-neutral)] text-[var(--ux-muted)] text-[11px] font-semibold">✈️ 국외 여행</span>
           </div>
           <h2 id="wiz-step-title" class="font-serif text-lg sm:text-xl font-extrabold text-navy">1. 여행 기본 정보 & 테마</h2>
         </div>
-        <button type="button" onclick="closeWizard()" class="w-9 h-9 rounded-full bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] flex items-center justify-center text-base font-bold transition cursor-pointer">✕</button>
+        <button type="button" onclick="closeWizard()" class="w-9 h-9 rounded-full bg-[var(--ux-neutral)] hover:bg-[var(--ux-line)] text-[var(--ux-muted)] flex items-center justify-center text-base font-bold transition cursor-pointer">✕</button>
       </div>
 
       <div class="w-full h-1 bg-[#EEF0F4]">
@@ -1429,13 +1641,13 @@
 
   <!-- ==================== 4. API 키 모달 ==================== -->
   <div id="api-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-ivory w-full max-w-lg rounded-[26px] border border-[#E5E8EB] shadow-[0_24px_64px_rgba(15,23,42,0.2)] overflow-hidden flex flex-col max-h-[90dvh] animate-fade-up">
+    <div class="bg-ivory w-full max-w-lg rounded-[26px] border border-[var(--ux-line)] shadow-[0_24px_64px_rgba(15,23,42,0.2)] overflow-hidden flex flex-col max-h-[90dvh] animate-fade-up">
       <div class="bg-white text-navy px-5 py-4 flex items-center justify-between border-b border-gray-100">
         <div>
           <div class="text-[11px] text-terracotta font-bold">내 기기 자동 기억</div>
           <h3 class="font-serif text-lg font-extrabold text-navy">🔑 AI API 키 설정 & 발급 가이드</h3>
         </div>
-        <button type="button" onclick="closeApiModal()" class="w-8 h-8 rounded-full bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <button type="button" onclick="closeApiModal()" class="w-8 h-8 rounded-full bg-[var(--ux-neutral)] hover:bg-[var(--ux-line)] text-[var(--ux-muted)] font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto min-h-0">
@@ -1468,13 +1680,13 @@
 <div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><h2 id="live-share-title" class="text-lg font-title">가이드북 실시간 공유</h2><p id="live-share-message" class="text-sm">받은 사람이 여행을 읽고 수정할 수 있습니다. 신뢰하는 사람에게만 보내세요. 링크는 90일간 유효하며 이미 참여한 사람은 계속 이용할 수 있습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full dialog-choice" onclick="sendInvite('live-share-url',false)">링크 복사하기</button><button class="w-full dialog-choice" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
 
   <div id="family-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-ivory w-full max-w-lg rounded-[26px] border border-[#E5E8EB] shadow-[0_24px_64px_rgba(15,23,42,0.2)] overflow-hidden max-h-[90vh] flex flex-col animate-fade-up">
+    <div class="bg-ivory w-full max-w-lg rounded-[26px] border border-[var(--ux-line)] shadow-[0_24px_64px_rgba(15,23,42,0.2)] overflow-hidden max-h-[90vh] flex flex-col animate-fade-up">
       <div class="bg-white text-navy px-5 py-4 flex items-center justify-between border-b border-gray-100">
         <div>
           <div class="text-[11px] text-terracotta font-bold">API 키 안전 공유</div>
           <h3 class="font-serif text-lg font-extrabold text-navy">🔑 내 API 함께쓰기</h3>
         </div>
-        <button type="button" onclick="closeFamilyModal()" class="w-8 h-8 rounded-full bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <button type="button" onclick="closeFamilyModal()" class="w-8 h-8 rounded-full bg-[var(--ux-neutral)] hover:bg-[var(--ux-line)] text-[var(--ux-muted)] font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto text-xs">
@@ -1581,7 +1793,7 @@
   <!-- ==================== 8. 토스트 메시지 ==================== -->
   <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-navy text-white text-xs font-bold shadow-xl border border-white/15 max-w-[90vw] text-center"></div>
 
-  <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[#E5E8EB]">
+  <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
   </footer>
 
@@ -1751,6 +1963,19 @@
       naverMapOverlays = [];
     }
 
+    function setRouteMapExpanded(expanded){
+      const mapEl=document.getElementById('day-route-map'),btn=document.getElementById('route-map-toggle');
+      if(!mapEl||!btn)return;
+      mapEl.hidden=!expanded;
+      btn.setAttribute('aria-expanded',String(expanded));
+      btn.textContent=expanded?'지도 접기 ▴':'지도 보기 ▾';
+    }
+    function toggleGuideRouteMap(force){
+      const mapEl=document.getElementById('day-route-map');
+      if(!mapEl)return;
+      setRouteMapExpanded(typeof force==='boolean'?force:mapEl.hidden);
+      renderDayRouteMap(currentTripData?.timelineDays?.[currentDayIndex]);
+    }
     function renderDayRouteMap(dayObj) {
       const mapEl = document.getElementById('day-route-map');
       const subEl = document.getElementById('map-route-subtitle');
@@ -1770,7 +1995,7 @@
         const naverAllHref = firstStop ? `https://map.naver.com/p/search/${encodeURIComponent(firstStop.name || '')}` : 'https://map.naver.com/';
         actionsEl.innerHTML = `
           ${isDomestic ? `<a href="${naverAllHref}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#03C75A] hover:brightness-95 text-white text-[11px] font-extrabold transition">N 네이버 지도 열기 ↗</a>` : ''}
-          <button type="button" onclick="resetMapBounds()" class="px-2.5 py-1 rounded-lg bg-ivory hover:bg-terracottaLight text-[11px] font-bold text-navy transition cursor-pointer">
+          <button type="button" ${mapEl.hidden?'hidden':''} onclick="resetMapBounds()" class="ux-button text-xs">
             전체 보기
           </button>`;
       }
@@ -1778,7 +2003,7 @@
       barEl.innerHTML = stops.length ? stops.map((st, idx) => {
         const naverHref = `https://map.naver.com/p/search/${encodeURIComponent(st.name || '')}`;
         return `
-          <div class="shrink-0 inline-flex items-center rounded-lg bg-white border border-gray-200 overflow-hidden">
+          <div class="route-map-stop">
             <button type="button" onclick="focusMapStop(${st.lat}, ${st.lng})" class="inline-flex items-center gap-1 px-2.5 py-1 hover:bg-ivory text-navy font-semibold cursor-pointer">
               <span class="w-4 h-4 rounded-full bg-terracotta text-white text-[10px] font-bold inline-flex items-center justify-center">${st.order || idx + 1}</span>
               <span>${escapeHtml(st.name)}</span>
@@ -1788,6 +2013,8 @@
           ${idx < stops.length - 1 ? '<span class="text-gray-400">→</span>' : ''}
         `;
       }).join('') : '<span class="text-gray-400">표시할 지도 좌표가 없습니다.</span>';
+
+      if(mapEl.hidden)return;
 
       // 1. 국내 여행 & 네이버 지도 SDK 정상 로드 시 실제 네이버 지도 렌더링
       const canUseNaver = isDomestic && typeof naver !== 'undefined' && naver.maps && !window.__naverMapAuthFailed;
@@ -1893,8 +2120,9 @@
         mapEl.innerHTML = '';
       }
 
-      if (typeof L === 'undefined') return;
+      if (typeof L === 'undefined') {mapEl.textContent='지도를 불러오지 못했습니다. 위 거점 또는 장소별 지도 링크를 이용해 주세요.';return;}
       if (!leafletMap) {
+        mapEl.textContent='';
         leafletMap = L.map('day-route-map', { scrollWheelZoom: false });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(leafletMap);
         leafletLayerGroup = L.layerGroup().addTo(leafletMap);
@@ -1936,6 +2164,7 @@
     }
 
     function focusMapStop(lat, lng) {
+      if(document.getElementById('day-route-map')?.hidden)toggleGuideRouteMap(true);
       if (naverMapInstance && typeof naver !== 'undefined' && naver.maps) {
         naverMapInstance.morph(new naver.maps.LatLng(lat, lng), 15);
         return;
@@ -2050,40 +2279,39 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function savedTripStartDate(record) {
+      const raw=String(record.data?.planInput?.startDate||record.data?.tripMeta?.dateRange||'');
+      const m=raw.match(/(\d{4})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})/);
+      if(!m)return null;
+      const y=Number(m[1]),month=Number(m[2]),day=Number(m[3]),d=new Date(Date.UTC(y,month-1,day));
+      if(d.getUTCFullYear()!==y||d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return null;
+      return {label:String(month).padStart(2,'0')+'.'+String(day).padStart(2,'0'),weekday:new Intl.DateTimeFormat('ko-KR',{weekday:'long',timeZone:'UTC'}).format(d)};
+    }
     function renderSavedTripsHome() {
-      const grid = document.getElementById('saved-trips-grid');
-      const trips = getSavedTrips();
-      document.getElementById("share-all-guides").disabled=!trips.length;
-      if (!trips.length) {
-        grid.innerHTML = `
-          <div class="sm:col-span-2 bg-white rounded-3xl border border-dashed border-gray-300 p-8 text-center space-y-2">
-            <div class="text-2xl">🧳</div>
-            <div class="text-sm font-bold text-navy">아직 저장된 여행 가이드북이 없습니다</div>
-            <p class="text-xs text-gray-500">상단의 <b>[국내 여행 만들기]</b> 또는 <b>[국외 여행 만들기]</b> 버튼으로 첫 가이드북을 만들어 보세요!</p>
-          </div>`;
+      const grid=document.getElementById('saved-trips-grid'),trips=getSavedTrips();
+      document.getElementById('home-saved-heading').textContent='저장된 여행 '+trips.length+'개';
+      document.getElementById('share-all-guides').disabled=!trips.length;
+      if(!trips.length){
+        grid.innerHTML='<div class="home-empty"><strong>아직 저장된 여행 가이드북이 없습니다.</strong><p>국내 여행 또는 국외 여행을 선택해 첫 가이드북을 만들어 보세요.</p></div>';
         return;
       }
-
-      grid.innerHTML = trips.map(t => {
-        const meta = t.data?.tripMeta || {};
-        return `
-          <div data-trip-id="${escapeHtml(t.id)}" onclick="openSavedTrip(this.dataset.tripId)" class="bg-white rounded-[22px] p-5 border border-[#E5E8EB] hover:border-terracotta/60 shadow-[0_2px_10px_rgba(25,31,40,0.03)] hover:shadow-[0_10px_24px_rgba(25,31,40,0.08)] hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between gap-4">
-            <div class="space-y-2">
-              <div class="saved-card-header">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${t.mode === 'domestic' ? 'bg-sageLight text-sage' : 'bg-terracottaLight text-terracotta'}">
-                  ${escapeHtml(meta.countryFlag || (t.mode === 'domestic' ? '🇰🇷' : '✈️'))} ${t.mode === 'domestic' ? '국내 여행' : '국외 여행'}
-                </span>
-                <div class="saved-guide-actions">
-                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-delete" onclick="event.stopPropagation();deleteSavedTrip(this.dataset.tripId)">삭제</button>
-                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-edit" onclick="event.stopPropagation();openTripEditor(this.dataset.tripId)">수정</button>
-                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-file" onclick="event.stopPropagation();saveGuidebookFile(this.dataset.tripId)">파일로 저장</button>
-                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-share" onclick="event.stopPropagation();openGuidebookShare(this.dataset.tripId)">공유</button>
-                </div>
-              </div>
-              <h3 class="font-serif text-base sm:text-lg font-bold text-navy leading-snug">${escapeHtml(meta.title || '맞춤 여행 가이드북')}</h3>
-              <div class="text-xs text-gray-500">${escapeHtml(meta.dateRange || '')} · ${escapeHtml(meta.travelers || '')}</div>
-            </div>
-          </div>`;
+      grid.innerHTML=trips.map(t=>{
+        const meta=t.data?.tripMeta||{},start=savedTripStartDate(t),id=escapeHtml(t.id);
+        return `<article class="saved-book" data-trip-id="${id}" onclick="openSavedTrip(this.dataset.tripId)">
+          ${start?`<div class="saved-book-date"><strong>${escapeHtml(start.label)}</strong><span>${escapeHtml(start.weekday)} 출발</span></div>`:''}
+          <button class="saved-book-main" type="button" data-trip-id="${id}" onclick="event.stopPropagation();openSavedTrip(this.dataset.tripId)">
+            <span class="saved-book-kind">${escapeHtml(meta.countryFlag||(t.mode==='domestic'?'🇰🇷':'✈️'))} ${t.mode==='domestic'?'국내 여행':'국외 여행'}</span>
+            <span class="saved-book-title">${escapeHtml(meta.title||'맞춤 여행 가이드북')}</span>
+            <span class="saved-book-meta">${escapeHtml([meta.dateRange,meta.travelers].filter(Boolean).join(' · '))}</span>
+          </button>
+          <div class="saved-guide-actions">
+            <button type="button" data-trip-id="${id}" class="saved-guide-delete" onclick="event.stopPropagation();deleteSavedTrip(this.dataset.tripId)">삭제</button>
+            <button type="button" data-trip-id="${id}" class="saved-guide-edit" onclick="event.stopPropagation();openTripEditor(this.dataset.tripId)">수정</button>
+            <button type="button" data-trip-id="${id}" class="saved-guide-file" onclick="event.stopPropagation();saveGuidebookFile(this.dataset.tripId)">파일로 저장</button>
+            <button type="button" data-trip-id="${id}" class="saved-guide-share" onclick="event.stopPropagation();openGuidebookShare(this.dataset.tripId)">공유</button>
+          </div>
+          <span class="saved-book-chevron" aria-hidden="true">›</span>
+        </article>`;
       }).join('');
     }
 
@@ -6111,37 +6339,37 @@ setupTripToolbars();
       const wishCount = (rec?.wishlist || []).length;
 
       document.getElementById('guide-header-card').innerHTML = `
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="edit-header-meta" class="inline-flex items-center px-3 py-1 rounded-full bg-terracottaLight text-terracotta text-xs font-bold">${escapeHtml(meta.dateRange || '')} &nbsp;·&nbsp; ${escapeHtml(meta.travelers || '')}</span>
-            <div class="flex items-center gap-2">
-              <div id="live-sync-status" class="text-xs font-semibold text-sage" role="status">내 기기에 저장된 여행</div>
-              <button type="button" onclick="liveRetry()" id="live-retry-btn" class="hidden text-xs underline text-terracotta font-bold min-h-[32px]">다시 연결하기</button>
+        <button class="guide-back text-action" type="button" onclick="showHomeView()">← 내 가이드북</button>
+        <div class="guide-heading">
+          <div class="guide-heading-main">
+            <div class="guide-kicker">${rec?.mode==='domestic'?'국내 여행':'국외 여행'}</div>
+            <h1 class="guide-title-line font-serif font-extrabold">
+              <span id="edit-header-flag">${escapeHtml(meta.countryFlag||'🧭')}</span>
+              <button type="button" id="edit-header-title" class="guide-title-text" title="제목을 눌러 수정" aria-label="가이드북 제목 수정" onclick="beginGuideTitleEdit()">${escapeHtml(meta.title||'맞춤 여행 가이드북')}</button>
+              <input type="text" id="edit-header-title-input" class="guide-title-input" aria-label="가이드북 제목" maxlength="160" hidden onkeydown="guideTitleKey(event)" onblur="finishGuideTitleEdit(true)">
+            </h1>
+            <div id="edit-header-meta" class="guide-meta">${escapeHtml([meta.dateRange,meta.travelers].filter(Boolean).join(' · '))}</div>
+            <div class="guide-summary">
+              ${meta.mealRhythm?`<span>${escapeHtml(meta.mealRhythm)}</span>`:''}
+              ${meta.currency?`<span>${escapeHtml(meta.currency)}</span>`:''}
+              <span id="header-wishlist-badge">★ 찜한 곳 ${wishCount}개</span>
             </div>
           </div>
-          <h1 class="font-serif text-xl sm:text-3xl font-extrabold text-navy leading-snug guide-title-line">
-            <span id="edit-header-flag">${escapeHtml(meta.countryFlag || '🧭')}</span>
-            <button type="button" id="edit-header-title" class="guide-title-text" title="제목을 눌러 수정" aria-label="가이드북 제목 수정" onclick="beginGuideTitleEdit()">${escapeHtml(meta.title || '맞춤 여행 가이드북')}</button>
-            <input type="text" id="edit-header-title-input" class="guide-title-input" aria-label="가이드북 제목" maxlength="160" hidden onkeydown="guideTitleKey(event)" onblur="finishGuideTitleEdit(true)">
-          </h1>
-          <div class="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
-            ${meta.mealRhythm ? `<span class="px-3 py-1 rounded-full bg-[#F2F4F6] text-[#333D4B] font-semibold">🍽️ ${escapeHtml(meta.mealRhythm)}</span>` : ''}
-            ${meta.currency ? `<span class="px-3 py-1 rounded-full bg-[#F2F4F6] text-[#333D4B] font-semibold">💱 ${escapeHtml(meta.currency)}</span>` : ''}
-            <span id="header-wishlist-badge" class="px-3 py-1 rounded-full bg-terracotta text-white font-bold">★ 찜한 곳 ${wishCount}개</span>
-          </div>
-          <div class="pt-2 border-t border-[#F2F4F6] flex flex-wrap gap-2">
-            <button type="button" onclick="openTripEditor()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs sm:text-sm font-bold transition cursor-pointer">✏️ 여행 수정하기</button>
-            <button type="button" onclick="openTripHistory()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs sm:text-sm font-bold transition cursor-pointer">🕘 이전 버전 복구</button>
-            <button type="button" onclick="openGuidebookShare(currentTripId)" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs sm:text-sm font-bold shadow-[0_4px_12px_rgba(49,130,246,0.22)] transition cursor-pointer">
-              🔗 가이드북 공유
-            </button>
-            <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} px-3 py-2.5 rounded-xl bg-[#FFF5F5] text-[#D92D20] text-xs font-bold cursor-pointer">실시간 공유 해제</button>
-            <button type="button" onclick="showHomeView()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] text-xs font-bold transition cursor-pointer">
-              ← 내 목록
-            </button>
+          <div class="guide-heading-side">
+            <div class="guide-sync-row">
+              <div id="live-sync-status" role="status">내 기기에 저장된 여행</div>
+              <button type="button" onclick="liveRetry()" id="live-retry-btn" class="hidden text-action">다시 연결하기</button>
+            </div>
+            <div class="guide-actions">
+              <button type="button" onclick="openTripHistory()" class="text-action">이전 버전 복구</button>
+              <button type="button" onclick="openTripEditor()" class="ux-button">여행 수정</button>
+              <button type="button" onclick="openGuidebookShare(currentTripId)" class="ux-button ux-primary">가이드북 공유 ↗</button>
+              <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} text-action ux-danger">실시간 공유 해제</button>
+            </div>
           </div>
         </div>
       `;
+      setRouteMapExpanded(false);
 
       syncPhrasesTabForTripMode();
       switchGuideTab('timeline');
@@ -6159,6 +6387,9 @@ setupTripToolbars();
     function switchGuideTab(tabName) {
       const previous=document.querySelector('.guide-tab-btn[aria-pressed="true"]')?.dataset.tab;
       document.querySelectorAll('.guide-tab-btn').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.tab===tabName)));
+      const navTabs=document.getElementById('guide-main-tabs'),selectedTab=navTabs.querySelector('[aria-pressed="true"]');
+      if(selectedTab){const r=navTabs.getBoundingClientRect(),c=selectedTab.getBoundingClientRect();navTabs.scrollLeft+=c.left<r.left?c.left-r.left:Math.max(0,c.right-r.right);}
+
       document.getElementById('dateToolbar').hidden=tabName!=='timeline';
       document.getElementById('hubToolbar').hidden=tabName!=='food';
       document.querySelectorAll('.guide-tab-panel').forEach(p => {
@@ -6281,8 +6512,8 @@ function renderPlaceCard(item,raw,group,a,b,category,isDomestic){
    ${placeExtras(item)}
   </div>
   <div class="place-card-actions">
-   ${spotAction(item,raw,group,a,b)}
    ${placeMapActions(item,isDomestic)}
+   ${spotAction(item,raw,group,a,b)}
   </div>
  </div>`;
 }
@@ -6340,14 +6571,14 @@ function openTimelineEventEditor(dayIndex,eventIndex){
 
       const pillsEl = document.getElementById('day-selector-pills');
       pillsEl.innerHTML = days.map((d, idx) => `
-        <button type="button" onclick="selectTimelineDay(${idx})" class="shrink-0 px-4 py-2 rounded-2xl text-xs font-bold transition cursor-pointer ${
-          idx === currentDayIndex ? 'bg-navy text-white shadow-2xs' : 'bg-white text-navy border border-gray-200 hover:border-navy'
-        }">
+        <button type="button" onclick="selectTimelineDay(${idx})" class="day-filter" aria-pressed="${idx===currentDayIndex}">
           Day ${d.day || idx + 1} · ${escapeHtml(d.dateLabel || '')}
         </button>
       `).join('');
 
       const dayObj = days[currentDayIndex];
+      document.getElementById('timeline-day-title').textContent=dayObj.themeTitle||'Day '+(dayObj.day||currentDayIndex+1);
+      document.getElementById('timeline-day-date').textContent=dayObj.dateLabel||'';
       renderDayRouteMap(dayObj);
 
       const container = document.getElementById('timeline-events-container');
@@ -6375,48 +6606,40 @@ const dining=diningInfo({...ev,places});
           }
         }
 
-        const transitHtml = ev.transit && (ev.transit.route || ev.transit.mode) ? `
-          <div class="rounded-2xl bg-sky-50/80 border border-sky-200/80 p-3.5 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-sky-900">🚆 ${escapeHtml(ev.transit.mode || '이동 경로')}</span>
-              ${ev.transit.duration ? `<span class="px-2.5 py-0.5 rounded-full bg-white text-sky-800 border border-sky-200 text-[11px] font-bold">⏱️ ${escapeHtml(ev.transit.duration)}</span>` : ''}
+        const transitHtml=ev.transit&&(ev.transit.route||ev.transit.mode)?`
+          <div class="event-transit">
+            <div class="event-transit-meta">${placeInfoIcon('distance')} <strong>${escapeHtml(ev.transit.mode||'이동 경로')}</strong>
+              ${ev.transit.duration?`<span>· ${escapeHtml(ev.transit.duration)}</span>`:''}
             </div>
-            ${ev.transit.route ? `<div class="text-xs font-bold text-navy">${escapeHtml(ev.transit.route)}</div>` : ''}
-            ${ev.transit.tip ? `<div class="text-[11px] text-sky-900/80 bg-white/80 rounded-xl px-3 py-1.5">💡 ${escapeHtml(ev.transit.tip)}</div>` : ''}
+            ${ev.transit.route?`<div class="event-transit-route">${escapeHtml(ev.transit.route)}</div>`:''}
+            ${ev.transit.tip?`<div class="event-note">${escapeHtml(ev.transit.tip)}</div>`:''}
             ${carNaviBoxHtml}
-          </div>` : '';
-
-        const tipsHtml = (ev.tips || []).length ? `
-          <div class="rounded-2xl bg-amber-50/80 border border-amber-200/80 px-3.5 py-2.5 space-y-1 text-xs text-amber-950">
-            ${ev.tips.map(t => `<div>💡 ${escapeHtml(t)}</div>`).join('')}
-          </div>` : '';
-
+          </div>`:'';
+        const tipsHtml=(ev.tips||[]).length?`<div class="event-note">${ev.tips.map(t=>`<div>${escapeHtml(t)}</div>`).join('')}</div>`:'';
         const placesHtml = places.length ? renderTimelinePlaceGroups(places,ev,evIdx,isDomestic) : '';
         return `
-          <article class="bg-white rounded-3xl p-4 sm:p-6 border border-gray-200 shadow-2xs space-y-3.5">
-            <div class="event-card-header">
-              <div class="event-card-meta">
-                <span class="px-3 py-1 rounded-full bg-navy text-white text-xs font-extrabold">${escapeHtml(ev.time || '')}</span>
-                ${renderEventKind(ev)}
-                ${wishInEv > 0 ? `<span class="px-2.5 py-1 rounded-full bg-terracotta text-white text-xs font-extrabold">★ 찜 ${wishInEv}</span>` : ''}
+          <article class="timeline-event">
+            <div class="event-time"><span>${escapeHtml(ev.time||'')}</span></div>
+            <div class="event-content">
+              <div class="event-card-header">
+                <div class="event-title-row">
+                  <h3 class="font-serif">${escapeHtml(ev.title||'')}</h3>
+                  ${renderEventKind(ev)}
+                  ${wishInEv>0?`<span class="event-wishlist-count">★ 찜 ${wishInEv}</span>`:''}
+                </div>
+                <div class="event-actions">
+                  <button type="button" class="event-edit-button" onclick="openTimelineEventEditor(${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+' 수정하기')}">이 일정 수정</button>
+                  <button type="button" class="event-collapse-button" onclick="toggleEventCollapse(${evIdx})" aria-expanded="true" aria-controls="ev-body-${evIdx}" id="ev-toggle-btn-${evIdx}">접기 ▴</button>
+                </div>
               </div>
-              <div class="event-actions">
-                <button type="button" class="event-edit-button" onclick="openTimelineEventEditor(${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+' 수정하기')}">✎ 이 일정 수정</button>
-                <button type="button" class="event-collapse-button" onclick="toggleEventCollapse(${evIdx})" aria-expanded="true" aria-controls="ev-body-${evIdx}" id="ev-toggle-btn-${evIdx}">접기 ▲</button>
+              ${ev.desc?`<p class="event-description">${escapeHtml(ev.desc)}</p>`:''}
+              <div id="ev-body-${evIdx}" class="event-details">
+                ${transitHtml}
+                ${tipsHtml}
+                ${placesHtml}
+                ${poolLink(ev,dining)}
+                ${dining.restaurants||dining.cafes?'<button type="button" class="event-more-button" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button>':''}
               </div>
-            </div>
-
-            <div class="space-y-1">
-              <h3 class="font-serif text-base sm:text-lg font-bold text-navy">${escapeHtml(ev.title || '')}</h3>
-              ${ev.desc ? `<p class="text-xs sm:text-sm text-gray-600 leading-relaxed">${escapeHtml(ev.desc)}</p>` : ''}
-            </div>
-
-            <div id="ev-body-${evIdx}" class="space-y-3.5">
-              ${transitHtml}
-              ${tipsHtml}
-              ${placesHtml}
-              ${poolLink(ev,dining)}
-              ${dining.restaurants||dining.cafes?'<button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button>':''}
             </div>
           </article>`;
       }).join('');
@@ -6587,7 +6810,7 @@ function toggleHubCollapse(id,button){
       ];
       pillsEl.innerHTML = hubButtons.map(b => `
         <button type="button" data-hub-id="${escapeHtml(b.id)}" aria-pressed="${currentFoodHub===b.id}" onclick="selectFoodHub(this.dataset.hubId)" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold transition cursor-pointer ${
-          currentFoodHub === b.id ? 'bg-navy text-white shadow-2xs' : 'bg-white text-navy border border-gray-200 hover:border-navy'
+          currentFoodHub === b.id ? 'bg-terracotta text-white' : 'bg-white text-navy border border-gray-200 hover:border-terracotta'
         }">
           ${b.icon ? `${b.icon} ` : ''}${escapeHtml(b.label)}
         </button>
@@ -6617,7 +6840,7 @@ function toggleHubCollapse(id,button){
 
         const summaryBadgesHtml = PLACE_CATEGORIES.map(c => {
           const cnt = (catMap[c.key] || []).length;
-          return cnt ? `<span class="px-2 py-0.5 rounded-lg bg-white/15 text-white/95 text-[11px] font-semibold">${c.icon} ${cnt}</span>` : '';
+          return cnt ? `<span class="hub-count-badge">${c.icon} ${cnt}</span>` : '';
         }).filter(Boolean).join('');
 
         const categoryBoxesHtml = activeCats.map(catMeta => {
@@ -6667,11 +6890,11 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
 
         return `
           <div class="space-y-4">
-            <div class="bg-navy text-white rounded-3xl p-4 sm:p-5 hub-section-header shadow-sm">
+            <div class="hub-section-header ux-hub-header">
               <div class="space-y-1 min-w-0 break-words">
                 <div class="font-serif text-base sm:text-lg font-bold">${escapeHtml(h.icon || '📍')} ${escapeHtml(h.hubName || '')} 인근 가볼만한 곳</div>
-                <div class="text-xs text-amber-300 font-semibold">📌 기준점: ${escapeHtml(formatHubBasePoint(h.basePoint))}</div>
-                ${h.summary ? `<div class="text-xs text-white/75">${escapeHtml(h.summary)}</div>` : ''}
+                <div class="hub-base-line">기준점: ${escapeHtml(formatHubBasePoint(h.basePoint))}</div>
+                ${h.summary ? `<div class="hub-base-line">${escapeHtml(h.summary)}</div>` : ''}
               </div>
               <div class="hub-header-actions">
                 <div class="flex flex-wrap gap-1.5">${summaryBadgesHtml}</div>
