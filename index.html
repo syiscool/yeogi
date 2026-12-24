@@ -1873,7 +1873,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v35</div>
+    <div class="mt-2" aria-label="앱 버전">v36</div>
   </footer>
 
   <script>
@@ -9900,15 +9900,17 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
 
     function editHourSelectHtml(kind,i,j,selected){
       const maxH=kind==='start'?23:24;
+      const partKey=kind==='start'?'sh':'eh';
       const opts=['<option value="">시</option>'];
       for(let h=0;h<=maxH;h++){
         const v=String(h).padStart(2,'0');
         opts.push(`<option value="${v}" ${v===selected?'selected':''}>${v}시</option>`);
       }
-      return `<select aria-label="${kind==='start'?'시작 시':'종료 시'}" onchange="editTimePartChange(${i},${j},'${kind}','h',this.value)">${opts.join('')}</select>`;
+      return `<select data-time-part="${partKey}" aria-label="${kind==='start'?'시작 시':'종료 시'}" onchange="editTimePartChange(${i},${j},'${kind}','h',this)">${opts.join('')}</select>`;
     }
 
     function editMinSelectHtml(kind,i,j,selected){
+      const partKey=kind==='start'?'sm':'em';
       const mins=Array.from({length:12},(_,k)=>String(k*5).padStart(2,'0'));
       const opts=['<option value="">분</option>'];
       if(selected&&!mins.includes(selected)&&/^\d{2}$/.test(selected)&&Number(selected)<60){
@@ -9917,25 +9919,56 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       mins.forEach(v=>{
         opts.push(`<option value="${v}" ${v===selected?'selected':''}>${v}분</option>`);
       });
-      return `<select aria-label="${kind==='start'?'시작 분':'종료 분'}" onchange="editTimePartChange(${i},${j},'${kind}','m',this.value)">${opts.join('')}</select>`;
+      return `<select data-time-part="${partKey}" aria-label="${kind==='start'?'시작 분':'종료 분'}" onchange="editTimePartChange(${i},${j},'${kind}','m',this)">${opts.join('')}</select>`;
     }
 
     function editTimePickerHtml(e,i,j){
-      const parts=parseTimeRangeParts(e.time);
+      const parts=e._timeParts?{...e._timeParts}:parseTimeRangeParts(e.time);
       return `<div class="space-y-1"><span class="block text-sm font-semibold">시간</span><div class="edit-time-picker"><div class="edit-time-group">${editHourSelectHtml('start',i,j,parts.sh)}${editMinSelectHtml('start',i,j,parts.sm)}</div><span class="edit-time-sep">~</span><div class="edit-time-group">${editHourSelectHtml('end',i,j,parts.eh)}${editMinSelectHtml('end',i,j,parts.em)}</div></div></div>`;
     }
 
-    function editTimePartChange(i,j,kind,unit,val){
+    function editTimePartChange(i,j,kind,unit,el){
       const e=tripEditDraft?.timelineDays?.[i]?.events?.[j];if(!e)return;
-      const parts=parseTimeRangeParts(e.time);
-      if(kind==='start'){if(unit==='h')parts.sh=val;else parts.sm=val;}
-      else{if(unit==='h')parts.eh=val;else parts.em=val;}
-      if(parts.sh&&!parts.sm)parts.sm='00';
-      if(parts.eh&&!parts.em)parts.em='00';
-      if(parts.eh==='24')parts.em='00';
+      const wrap=el?.closest?.('.edit-time-picker');
+      const shEl=wrap?.querySelector('[data-time-part="sh"]');
+      const smEl=wrap?.querySelector('[data-time-part="sm"]');
+      const ehEl=wrap?.querySelector('[data-time-part="eh"]');
+      const emEl=wrap?.querySelector('[data-time-part="em"]');
+      const parts=wrap?{sh:shEl?.value||'',sm:smEl?.value||'',eh:ehEl?.value||'',em:emEl?.value||''}:(e._timeParts?{...e._timeParts}:parseTimeRangeParts(e.time));
+      if(kind==='start'&&unit==='h'&&parts.sh&&!parts.sm){parts.sm='00';if(smEl)smEl.value='00';}
+      if(kind==='end'&&unit==='h'&&parts.eh&&!parts.em){parts.em='00';if(emEl)emEl.value='00';}
+      if(parts.eh==='24'&&parts.em&&parts.em!=='00'){parts.em='00';if(emEl)emEl.value='00';}
+      e._timeParts=parts;
       e.time=(parts.sh&&parts.sm&&parts.eh&&parts.em)?`${parts.sh}:${parts.sm} ~ ${parts.eh}:${parts.em}`:'';
       editSavedEventKeys.delete(`${i}_${j}`);
       editStatus('');
+    }
+
+    function syncVisibleEditTimes(){
+      const body=document.getElementById('trip-edit-body');
+      if(!body||!tripEditDraft)return;
+      body.querySelectorAll('[data-edit-day]').forEach(dayEl=>{
+        const di=Number(dayEl.dataset.editDay);
+        const day=tripEditDraft.timelineDays?.[di];
+        if(!day)return;
+        dayEl.querySelectorAll('[data-edit-event]').forEach(evEl=>{
+          const ej=Number(evEl.dataset.editEvent);
+          const ev=day.events?.[ej];
+          if(!ev)return;
+          const wrap=evEl.querySelector('.edit-time-picker');
+          if(!wrap)return;
+          const sh=wrap.querySelector('[data-time-part="sh"]')?.value||'';
+          const sm=wrap.querySelector('[data-time-part="sm"]')?.value||'';
+          const eh=wrap.querySelector('[data-time-part="eh"]')?.value||'';
+          const em=wrap.querySelector('[data-time-part="em"]')?.value||'';
+          if(sh||sm||eh||em){
+            ev._timeParts={sh,sm,eh,em:eh==='24'?'00':em};
+            if(sh&&sm&&eh&&ev._timeParts.em){
+              ev.time=`${sh}:${sm} ~ ${eh}:${ev._timeParts.em}`;
+            }
+          }
+        });
+      });
     }
 
     function openTimelineInsert(dayIndex,index){
@@ -10093,6 +10126,7 @@ if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비�
 
     async function persistTripEditDraft(options={}){
       if(tripEditBusy||!tripEditDraft)return false;
+      syncVisibleEditTimes();
       const p=editClone(tripEditDraft);
       if(!p.title.trim()||!p.timelineDays.length||p.timelineDays.some(d=>(d.events||[]).some(e=>!String(e.title||'').trim())||(d.mapStops||[]).some(m=>!String(m.name||'').trim()||!Number.isFinite(m.lat)||!Number.isFinite(m.lng)||Math.abs(m.lat)>90||Math.abs(m.lng)>180))){
         const msg='일정 제목 및 지도 좌표를 확인해 주세요.';
@@ -10101,7 +10135,7 @@ if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비�
       const conflicts=newEventConflicts(p);
       if(conflicts.length){editStatus(conflicts[0]);showToast(conflicts[0],true);return false;}
       const hadNewEvent=tripEditDraft.timelineDays.some(d=>(d.events||[]).some(e=>e._newEvent));
-      p.timelineDays.forEach((d,idx)=>{d.day=idx+1;(d.events||[]).forEach(e=>delete e._newEvent);(d.mapStops||[]).forEach((m,k)=>m.order=k+1);});
+      p.timelineDays.forEach((d,idx)=>{d.day=idx+1;(d.events||[]).forEach(e=>{delete e._newEvent;delete e._timeParts;});(d.mapStops||[]).forEach((m,k)=>m.order=k+1);});
       if(liveEqual(p,tripEditBase)){
         if(options.closeOnNoChange)closeTripEditor();
         else{editStatus('변경된 내용이 없거나 이미 저장되어 있습니다.');showToast('이미 최신 상태입니다.');}
@@ -10120,8 +10154,9 @@ if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비�
         }else{
           await editCommit(id,tripEditBase,p);
         }
-        tripEditDraft.timelineDays.forEach(d=>(d.events||[]).forEach(e=>delete e._newEvent));
-        tripEditBase=editProjection(p);
+        tripEditDraft.timelineDays.forEach(d=>(d.events||[]).forEach(e=>{delete e._newEvent;delete e._timeParts;}));
+        const savedRec=getSavedTrips().find(t=>t.id===id);
+        tripEditBase=savedRec?editProjection(savedRec.data):editClone(p);
         if(typeof options.savedDay==='number'&&typeof options.savedEvent==='number'){
           editSavedEventKeys.add(`${options.savedDay}_${options.savedEvent}`);
         }
