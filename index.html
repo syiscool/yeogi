@@ -767,6 +767,12 @@
     .st-drop-zone:hover, .st-drop-zone.is-dragover { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); }
     .st-flash-ring { animation: stFlash 1.2s ease-out; }
     @keyframes stFlash { 0% { box-shadow: 0 0 0 3px rgba(49, 130, 246, .45); } 100% { box-shadow: 0 0 0 0 rgba(49, 130, 246, 0); } }
+    /* 추천 장소 선정 기준 안내 (카드와 추가 추천 버튼 사이) */
+    .place-criteria-note { font-size: 12px !important; line-height: 1.45; color: #8B95A1 !important; text-align: center; margin: 2px 0 0; }
+    /* 준비물 카테고리·항목 [수정] / [삭제] 인라인 편집 UI */
+    .chk-act-btn { min-height: 32px !important; padding: 4px 10px; border-radius: 9px; font-size: 12px !important; font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+    .chk-item-btn { min-height: 28px !important; padding: 3px 8px; border-radius: 8px; font-size: 11.5px !important; font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+    .chk-inline-input { min-height: 34px !important; padding: 4px 10px; border-radius: 10px; font-size: 13.5px !important; line-height: 1.4; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -4250,6 +4256,7 @@ async function resolveAvailableGeminiModels(){return ['gemini-3.5-flash-lite']}
 // Large schemas are for local checks only. Avoid expanding place fields in every nested list.
 function geminiConfig(kind,limit){
  const config={responseMimeType:'application/json',maxOutputTokens:limit};
+ if(['dining','hubs','items'].includes(kind))config.temperature=0.1;
  if(['translation','wiz-flight','wiz-dom-train','wiz-dom-bus','wiz-rental','wiz-hotel','booking','st-receipt'].includes(kind))config.responseJsonSchema=guideSchema(kind);
  return config;
 }
@@ -4753,9 +4760,9 @@ function spotKeys(x){
 function overlapsSpot(x,items){
  const ids=new Set(items.flatMap(spotKeys));return spotKeys(x).some(k=>ids.has(k));
 }
-function candidatePlaces(items,p,cat,ev,existing=[]){
+function candidatePlaces(items,p,cat,ev,existing=[],relaxed=false){
  const picked=[];
- for(const x of rankPlaces(items,p,cat,ev,true)){
+ for(const x of rankPlaces(items,p,cat,ev,true,relaxed)){
   const name=x.name.trim(),localName=typeof x.localName==='string'?x.localName.trim():'';
   const localArea=typeof x.localArea==='string'?x.localArea.trim():'';
   const branch=typeof x.branch==='string'?x.branch.trim():'';
@@ -4787,6 +4794,7 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
   if(!commonTitle(item))continue;
   if(placeText(x.cuisine))item.cuisine=x.cuisine.trim().slice(0,14);
   
+  if(relaxed)item.relaxed=true;
   item.mapQuery=placeQuery(item);
   if(overlapsSpot(item,existing)||overlapsSpot(item,picked))continue;
   picked.push(item);
@@ -4992,9 +5000,11 @@ function placeProfile(data){
  const p=data.planInput||{};
  return {...p,mode:p.mode||(isCurrentTripDomestic()?'domestic':'international'),guestText:p.guestText||data.tripMeta?.travelers||'',destination:p.destination||data.tripMeta?.title};
 }
-function placeRules(p){
+function placeRules(p,relaxed=false){
  const domestic=p.mode==='domestic';
- return '실재와 지점이 확실한 곳만 known:true. 한글 통용명 name, 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 chain:true와 branch. 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 인증 추측 금지. areaKo는 실제 동네·역·거리 위치만, distance는 기준점에서 도보/대중교통/차량으로 이동하는 소요시간(예: 도보 약 5분), hours는 아는 영업시간만. 모르는 소요시간·영업시간은 생략, 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
+ const minRating=relaxed?'3.8':'4.0';
+ const radiusRule=relaxed?'기준점에서 이동 30분 이내 또는 인근 역·인접 상권까지 반경을 넓혀 탐색한다.':'기준점에서 이동 20분 이내(도보 우선) 범위에서 탐색한다.';
+ return '실재와 지점명이 확실한 곳만 known:true로 작성한다. 조건에 맞는 확실한 곳이 없으면 절대 상호를 지어내거나 억지로 개수를 채우지 말고 빈 배열([])이나 확실한 1~2곳만 반환한다. 한글 통용명 name, 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 chain:true와 branch. '+radiusRule+' 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 인증 추측 금지. areaKo는 실제 동네·역·거리 위치만, distance는 기준점에서 도보/대중교통/차량으로 이동하는 소요시간(예: 도보 약 5분), hours는 아는 영업시간만. 모르는 소요시간·영업시간은 생략, 추측 금지. '+(domestic?'국내 카카오맵 '+minRating+' 이상 우선'+(relaxed?'(조건 완화 · 인근 상권 포함). ':'(식당 리뷰 100개+, 카페 50개+ 우대). ')+'네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점 '+minRating+' 이상 우선'+(relaxed?'(조건 완화 · 인근 역·상권 포함). ':'(유명·대표 매장 우선). ')+'rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
 }
 function placeType(x,ev={}){
  const s=x.tag||x.type||ev.badge||'';
@@ -5078,7 +5088,7 @@ function domesticRatingEntries(x){
  return out;
 }
 
-function rankPlaces(items,p,category,ev={},incoming=false){
+function rankPlaces(items,p,category,ev={},incoming=false,relaxed=false){
  const dom=p.mode==='domestic',infant=p.guests?.infant>0||/영유아\s*[1-9]/.test(p.guestText);
  const child=infant||p.guests?.child>0||/아동\s*[1-9]/.test(p.guestText)||/아이와/.test(p.themes);
  const ranked=[];
@@ -5093,15 +5103,15 @@ function rankPlaces(items,p,category,ev={},incoming=false){
   if(infant&&(has('counterOnly','noStroller')||/(?:다찌|닷지|카운터|바)\s*석?\s*(?:전용|만|뿐)|유모차 (?:진입|입장) 불가|영유아 입장 불가/.test(text)))continue;
   const facts=dom?domesticPlaceFacts(x):null;
   const [score,n]=dom?[facts.kakaoRating||0,facts.kakaoReviewCount||0]:placeScore(x);
+  const isRelaxed=relaxed||x.relaxed===true;
   const [min,limit]=dom?([ 'food','cafe'].includes(cat)?[4,cat==='food'?100:50]:[0,0]):placeLimits[cat];
   const [, ,floor=4,reviews=50]=placeLimits[cat]||[];
-  if(x.ratingSource!=='manual'&&score&&score<(dom?4:floor)&&min&&(!dom||incoming))continue;
-  if(x.ratingSource!=='manual'&&!dom&&n&&n<reviews&&!/소도시|외곽|농촌/.test([p.destination,p.specialNotes].join(' ')))continue;
+  const scoreFloor=isRelaxed?3.8:(dom?4:floor);
+  const reviewFloor=isRelaxed?15:reviews;
+  if(x.ratingSource!=='manual'&&score&&score<scoreFloor&&min&&(!dom||incoming||isRelaxed))continue;
+  if(x.ratingSource!=='manual'&&!dom&&n&&n<reviewFloor&&!/소도시|외곽|농촌/.test([p.destination,p.specialNotes].join(' ')))continue;
   const notes=[];
-  if(!dom){
-   if(!score||!n)notes.push('영업 여부는 방문 전 확인하세요');
-   else if(score<min||n<limit)notes.push('추천 기준 완화');
-  }
+  if(isRelaxed||(score&&min&&score<min)||(!dom&&n&&limit&&n<limit))notes.push('추천 기준 완화');
   if(infant&&['food','cafe'].includes(cat))notes.push('테이블석·아기의자 확인');
   if(/효도/.test(p.themes)&&has('stairs','steep'))notes.push('계단·경사 주의');
   if(/렌터카/.test(p.transports)&&has('noParking'))notes.push('주차 불가');
@@ -5209,6 +5219,7 @@ const placeExample='{"name":"한국어 통용명","localName":"현지 상호","l
 async function recommendDining(data,p,key,ui,mode,target=null){
  const jobs=[];
  const retry=mode==='shortage';
+ const relaxed=mode==='relaxed'||retry;
  for(const {e,info,request} of mealSlots(data,p)){
   if(target&&e!==target)continue;
   if(retry&&(info.meal?info.food>=2:info.coffee>0))continue;
@@ -5220,8 +5231,8 @@ async function recommendDining(data,p,key,ui,mode,target=null){
  let added=0,error;
  for(let i=0;i<jobs.length;i+=3){
   const batch=jobs.slice(i,i+3);
-  ui.show(retry?'추천이 부족한 시간대를 한 번 더 확인하고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요',batch.map(j=>j.request.title).join(' · ')+' ('+(1+i/3)+' / '+Math.ceil(jobs.length/3)+')');
-  const prompt=placeRules(p)+(retry?' 해당 지역에서 지점명이 분명한 곳을 우선하고 필요하면 인근 역까지 범위를 넓힌다.':'')+' 각 id의 시간·동선에 가까운 식당(food)과 카페(cafe)를 요청 수만큼 같은 형식으로. 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
+  ui.show(retry?'추천이 부족한 시간대를 1회 재확인하고 있어요':(relaxed?'조건을 완화하여 식당과 카페를 더 찾고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요'),batch.map(j=>j.request.title).join(' · ')+' ('+(1+i/3)+' / '+Math.ceil(jobs.length/3)+')');
+  const prompt=placeRules(p,relaxed)+' 각 id의 시간·동선에 맞는 식당(food)과 카페(cafe)를 최대 요청 수 이내로 작성한다. 조건에 맞는 확실한 곳이 없으면 0개(빈 배열 [])를 허용하며 절대 억지로 채우지 않는다. 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
   try{
    const rows=await requestRecommendations(key,ui,'dining',prompt,batch.map(j=>j.request));
    for(const {e,request:q} of batch){
@@ -5230,7 +5241,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
     const list=e.places||=[];
     for(const k of ['food','cafe']){
      if(!q[k])continue;
-     const picks=candidatePlaces(row[k],p,k,e,list).slice(0,q[k]);
+     const picks=candidatePlaces(row[k],p,k,e,list,relaxed).slice(0,q[k]);
      for(const x of picks){list.push({...x,tag:k==='food'?'식당':'카페'});added++}
     }
    }
@@ -5239,7 +5250,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
  if(error&&!added)throw error;
  return {added,error};
 }
-async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
+async function recommendPools(data,p,key,ui,mode,onlyHub,cat,relaxed=false){
  if(mode==='food'||mode==='gap')return recommendDining(data,p,key,ui,mode);
  const hubs=data.hubPlacesData=inputHubs(p,data.hubPlacesData);
  if(!hubs.length&&mode==='place')throw Error('여행지별 가볼만한 곳에서 거점을 추가하거나 희망 장소 또는 숙소를 먼저 저장해 주세요.');
@@ -5254,15 +5265,15 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
  let added=0,error;
  for(let i=0;i<jobs.length;i+=2){
   const batch=jobs.slice(i,i+2);
-  ui.show('선택한 거점 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(i/2+1)+' / '+Math.ceil(jobs.length/2)+')');
-  const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 목표 수. food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
+  ui.show(relaxed?'조건을 완화하여 주변 장소를 더 찾고 있어요':'선택한 거점 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(i/2+1)+' / '+Math.ceil(jobs.length/2)+')');
+  const prompt=placeRules(p,relaxed)+' count는 분류별 최대 수이며 조건에 맞는 곳이 없으면 0개(빈 배열 [])를 허용한다. 억지로 채우거나 지어내지 말 것. food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
   try{
    const rows=await requestRecommendations(key,ui,'hubs',prompt,batch.map(j=>j.request));
    for(const {h,request} of batch){
     const row=rows.find(x=>diningName(x.hubName)===diningName(h.hubName))||rows.find(x=>x.hubId===h.hubId&&!x.hubName);
     if(!row)continue;
     for(const [k,n] of Object.entries(request.count)){
-     const list=h.categories[k],picks=candidatePlaces(row.categories[k],p,k,{},list).slice(0,n);
+     const list=h.categories[k],picks=candidatePlaces(row.categories[k],p,k,{},list,relaxed).slice(0,n);
      list.push(...picks);added+=picks.length;
     }
    }
@@ -5291,15 +5302,19 @@ async function addDiningToTrip(dayIndex=null,eventIndex=null){
  try{
   const day=data.timelineDays[dayIndex],target=day?.events?.[eventIndex];
   if(dayIndex!==null&&(!target||!liveEqual(currentTripData?.timelineDays?.[dayIndex]?.events?.[eventIndex],target)))return showToast('일정이 바뀌었어요. 다시 열어 주세요.',true);
-  const scope=target?'Day '+(dayIndex+1)+' · '+(target.time||'')+' '+target.title+'에만 부족한 추천을 추가해요. ':'전체 일정에서 부족한 곳만 추가합니다. ';
-  if(await ui.ask(target?'이 일정에서만 더 찾을까요?':'전체 일정에서 더 찾을까요?',scope+'기존 추천과 찜은 유지됩니다. '+(trial?'저장하면 체험 1회가 차감됩니다.':'추가 AI 요청이 발생할 수 있습니다.')+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 참여자에게도 반영됩니다.':''),[['ok','추천 장소 추가'],['no','취소']])!=='ok')return;
+  const ratingOrg=placeProfile(data).mode==='domestic'?'카카오맵':'Google';
+  const scope=target?'Day '+(dayIndex+1)+' · '+(target.time||'')+' '+target.title+' 일정에서 '+ratingOrg+' 평점 3.8 이상·인근 역/상권까지 반경을 넓혀 추가 후보를 찾아요. ':'전체 부족한 일정에서 '+ratingOrg+' 평점 3.8 이상·인근 역/상권까지 반경을 넓혀 추가 후보를 찾아요. ';
+  if(await ui.ask(target?'조건을 완화하여 더 찾아볼까요?':'부족한 일정을 조건 완화해 더 찾아볼까요?',scope+'기존 추천과 찜은 유지됩니다. '+(trial?'저장하면 체험 1회가 차감됩니다.':'추가 AI 요청이 발생할 수 있습니다.')+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 참여자에게도 반영됩니다.':''),[['ok','조건 완화해 찾아보기'],['no','취소']])!=='ok')return;
   let result;
-  try{result=await recommendDining(data,placeProfile(data),key,ui,'gap',target)}
+  try{result=await recommendDining(data,placeProfile(data),key,ui,'relaxed',target)}
   catch(err){
    if(!err.guideStopped)await ui.ask('식당·카페를 더 찾지 못했어요',wizardError(err)+' 기존 일정과 추천은 그대로예요.',[['ok','확인']],err.diagnostic);
    return;
   }
-  if(!result.added){showToast('새로 추가된 장소가 없습니다.');return}
+  if(!result.added){
+   await ui.ask('조건에 맞는 장소를 찾지 못했어요',ratingOrg+' 평점 3.8 이상과 반경 확장 조건으로 찾아보았지만 추가할 만한 새로운 식당·카페를 찾지 못했습니다. 기존 목록은 그대로 유지됩니다.',[['ok','확인']]);
+   return;
+  }
   ui.show('추천 장소를 저장하고 있어요','기존 일정과 함께 저장합니다.');
   await saveSpot(rec,{group:'day'},null,data);
   if(trial)localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));
@@ -5862,20 +5877,19 @@ if(!manual){
  if(!dining.error&&!prior){
   try{
    const extra=await recommendDining(guideJson,payload,apiKey,statusUI,'shortage');
+   dining.added=(dining.added||0)+(extra.added||0);
    dining.error=extra.error;
   }catch(err){if(err.guideStopped)throw err;dining.error=err}
  }
- if(dining.error&&(edit||!dining.added))throw dining.error;
+ if(dining.error&&edit)throw dining.error;
  const slots=mealSlots(guideJson,payload);
  const missing=slots.filter(x=>x.info.meal?!x.info.food:!x.info.coffee);
  const meals=slots.filter(x=>x.info.meal);
  if(!slots.length&&guideJson.timelineDays.length>1&&!guideJson.timelineDays.some(d=>d.events.some(fixedMeal)))
   throw Error('AI가 식사 시간을 빠뜨려 저장하지 않았어요. 여행 조건은 그대로예요.');
- if((meals.length&&meals.every(x=>!x.info.food))||(slots.length&&missing.length===slots.length))
-  throw Error('일정에 넣을 식당·카페를 확인하지 못해 저장하지 않았어요. 입력한 조건은 그대로예요.');
  if(prior&&mealSlots(prior,placeProfile(prior)).some(x=>x.info.food)&&!meals.some(x=>x.info.food))
   throw Error('조정된 일정에 식당 추천이 없어 기존 가이드북을 유지했어요.');
- if(missing.length)poolWarning=missing.length+'개 식사·간식 일정에 추천이 없어요. 일정에서 더 찾을 수 있어요. ';
+ if(missing.length)poolWarning=missing.length+'개 식사·간식 일정에 조건에 맞는 추천 장소가 없어요. 각 일정에서 조건을 완화해 더 찾아볼 수 있어요. ';
  const hubSource=prior?.hubPlacesData||(edit?visibleHubs(edit.record.data).filter(h=>h.manualHub).map(h=>({...h,categories:normalizeHubCategories({})})):[]);
  guideJson.hubPlacesData=inputHubs(payload,hubSource);
  const outcome=dining.error?dining:await recommendPools(guideJson,payload,apiKey,statusUI,'build');
@@ -5999,10 +6013,15 @@ async function loadMoreCategoryPlaces(hubIdx,catKey=null){
  const data=editClone(rec.data),h=visibleHubs(data)[hubIdx],quota=trialActive()?trialQuota():null;
  if(!h||(catKey!==null&&!Object.hasOwn(placeLimits,catKey)))return;
  if(quota&&quota.count>=10)return showToast('이번 체험 횟수를 모두 사용했어요.',true);
+ const relaxed=catKey!==null;
+ const ratingOrg=placeProfile(data).mode==='domestic'?'카카오맵':'Google';
  const ui=wizardProgress(placeProfile(data));working=true;
  try{
-  const result=await recommendPools(data,placeProfile(data),key,ui,'single',h,catKey);
-  if(!result.added)return showToast('새로 추가할 장소가 없어요. 기존 목록은 그대로예요.');
+  const result=await recommendPools(data,placeProfile(data),key,ui,'single',h,catKey,relaxed);
+  if(!result.added){
+   await ui.ask('조건에 맞는 장소를 찾지 못했어요',relaxed?ratingOrg+' 평점 3.8 이상과 반경 확장 조건으로 찾아보았지만 추가할 만한 새로운 장소를 찾지 못했습니다. 기존 목록은 그대로 유지됩니다.':'현재 조건에 맞는 주변 장소를 찾지 못했습니다. 각 카테고리에서 조건을 완화해 다시 찾아볼 수 있습니다.',[['ok','확인']]);
+   return;
+  }
   await saveSpot(rec,{group:'hub'},null,data);
   if(quota){localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));paintTrial()}
   if(currentTripId===rec.id){currentTripData=getCurrentTripRecord().data;renderFoodHubTab()}
@@ -6189,6 +6208,8 @@ function scrollGuidePanelStart(force=false){
 setupTripToolbars();
     function renderGuidebookView(initialTab = 'timeline', initialDay = 0) {
       titleEditId=null;
+      editingChecklistCatIdx=null;
+      editingChecklistItem=null;
       liveStop();
       document.getElementById('home-view').classList.add('hidden');
       document.getElementById('guide-view').classList.remove('hidden');
@@ -6470,7 +6491,7 @@ function openTimelineEventEditor(dayIndex,eventIndex){
 const userOnly = isTripUserMode();
 const gapCount=userOnly?0:diningGaps(currentTripData).length;
 
-container.innerHTML=(gapCount?'<p class="text-sm text-sage font-bold p-2">일부 일정에 식당이나 카페를 충분히 추천하지 못했어요. 아래 버튼으로 더 찾아볼 수 있어요.</p><button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage font-bold" onclick="addDiningToTrip()">전체 일정에서 부족한 곳 채우기 · '+gapCount+'개 일정</button>':'')+events.map((ev, evIdx) => {
+container.innerHTML=(gapCount?'<p class="text-sm text-sage font-bold p-2">일부 일정에 조건에 맞는 식당이나 카페가 부족해요. 조건을 완화해 더 찾아볼 수 있어요.</p><button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage font-bold" onclick="addDiningToTrip()">조건을 완화하여 부족한 일정 더 찾아보기 · '+gapCount+'개 일정</button>':'')+events.map((ev, evIdx) => {
  const places=rankPlaces(ev.places,placeProfile(currentTripData),null,ev);
 const dining=diningInfo({...ev,places});
         const wishInEv = places.filter(p => isSpotWishlisted((p.name || '').trim())).length;
@@ -6528,9 +6549,10 @@ const dining=diningInfo({...ev,places});
             <div id="ev-body-${evIdx}" class="space-y-3.5">
               ${transitHtml}
               ${tipsHtml}
-              ${placesHtml}
+              ${placesHtml || ((dining.meal || dining.cafe) ? '<div class="rounded-2xl p-4 text-center text-xs text-gray-500 bg-ivory/70 border border-dashed border-gray-300">현재 선정 기준에 맞는 추천 장소를 찾지 못했습니다.</div>' : '')}
               ${poolLink(ev,dining)}
-              ${!userOnly&&(dining.restaurants||dining.cafes)?'<button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button>':''}
+              ${(places.length || dining.meal || dining.cafe) ? '<p class="place-criteria-note">선정 기준: '+(isDomestic?'카카오맵':'Google')+' 평점 4.0 이상 · 반경 20분 거리 이내</p>' : ''}
+              ${!userOnly&&(dining.restaurants||dining.cafes)?'<button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage font-bold" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">조건을 완화하여 더 찾아보기</button>':''}
             </div>
           </article>`;
       }).join('');
@@ -6772,10 +6794,11 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
                     ${userOnly ? '이 카테고리에는 추천된 장소가 없습니다.' : '이 카테고리에는 아직 추천된 장소가 없습니다. 아래 버튼으로 근처 장소를 찾아보세요!'}
                   </div>`}
 
+                ${currentFoodHub !== 'WISHLIST' ? `<p class="place-criteria-note">선정 기준: ${isDomestic ? '카카오맵' : 'Google'} 평점 4.0 이상 · 반경 20분 거리 이내</p>` : ''}
                 ${!userOnly && currentFoodHub !== 'WISHLIST' ? `
                   <div class="pt-1 flex justify-center">
                     <button type="button" id="more-btn-${realHubIdx}-${catMeta.key}" onclick="loadMoreCategoryPlaces(${realHubIdx}, '${catMeta.key}')" class="px-4 py-2 rounded-xl bg-white hover:bg-terracotta hover:text-white text-navy border border-gray-300 hover:border-terracotta text-xs font-bold shadow-2xs transition cursor-pointer">
-                      ✨ + ${catMeta.label} 추가 추천받기
+                      조건을 완화하여 ${catMeta.shortLabel} 더 찾아보기
                     </button>
                   </div>` : ''}
               </div>
@@ -8041,6 +8064,9 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       };
     }
 
+    let editingChecklistCatIdx = null;
+    let editingChecklistItem = null;
+
     function renderChecklistTab() {
       const container = document.getElementById('checklist-container');
       if (!container) return;
@@ -8048,32 +8074,65 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const checked = rec?.checkedItems || [];
       const groups = currentTripData?.checklistData || [];
 
+      if (editingChecklistCatIdx !== null && !groups[editingChecklistCatIdx]) editingChecklistCatIdx = null;
+      if (editingChecklistItem !== null && groups[editingChecklistItem.gIdx]?.items?.[editingChecklistItem.iIdx] === undefined) editingChecklistItem = null;
+
       if (!groups.length) {
         container.innerHTML = '<div class="bg-white rounded-3xl p-6 border border-dashed border-gray-300 text-center text-xs text-gray-400">등록된 준비물이 없습니다. 위에서 카테고리를 직접 추가해 보세요!</div>';
         return;
       }
 
-      container.innerHTML = groups.map((g, gIdx) => `
-        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-gray-200 space-y-3 shadow-2xs">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="text-xs sm:text-sm font-extrabold text-terracotta flex items-center gap-1.5">
-              <span>🎒</span> ${escapeHtml(g.category || '준비물')}
-              <span class="px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta text-[10px] font-bold">${(g.items || []).length}</span>
+      container.innerHTML = groups.map((g, gIdx) => {
+        const isEditingCat = editingChecklistCatIdx === gIdx;
+        const catHeaderHtml = isEditingCat ? `
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 w-full">
+            <span class="shrink-0">🎒</span>
+            <input id="checklist-edit-cat-input-${gIdx}" type="text" value="${escapeHtml(g.category || '')}" maxlength="60" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditChecklistCategory(${gIdx});}else if(event.key==='Escape'){event.preventDefault();cancelEditChecklistCategory();}" class="chk-inline-input flex-1 min-w-[140px] bg-ivory border border-terracotta text-navy font-bold focus:outline-none" />
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="saveEditChecklistCategory(${gIdx})" class="chk-act-btn bg-terracotta text-white hover:bg-terracotta/90">저장</button>
+              <button type="button" onclick="cancelEditChecklistCategory()" class="chk-act-btn bg-ivory hover:bg-gray-200 text-navy">취소</button>
+            </div>
+          </div>` : `
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h4 class="text-xs sm:text-sm font-extrabold text-terracotta flex items-center gap-1.5 min-w-0">
+              <span>🎒</span> <span class="break-words">${escapeHtml(g.category || '준비물')}</span>
+              <span class="px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta text-[10px] font-bold shrink-0">${(g.items || []).length}</span>
             </h4>
-            <button type="button" onclick="deleteChecklistCategory(${gIdx})" class="text-[11px] text-gray-400 hover:text-red-500 font-semibold cursor-pointer">카테고리 삭제</button>
-          </div>
+            <div class="flex items-center gap-1 shrink-0 ml-auto">
+              <button type="button" onclick="startEditChecklistCategory(${gIdx})" class="chk-act-btn bg-ivory hover:bg-gray-200 text-navy">수정</button>
+              <button type="button" onclick="deleteChecklistCategory(${gIdx})" class="chk-act-btn bg-ivory hover:bg-red-50 text-gray-500 hover:text-red-600">삭제</button>
+            </div>
+          </div>`;
+
+        return `
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-gray-200 space-y-3 shadow-2xs">
+          ${catHeaderHtml}
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${(g.items || []).map((item, iIdx) => {
               const keys = checklistItemKeys(g, gIdx, item);
               const isChecked = checked.includes(keys.stable) || checked.includes(keys.legacy);
+              const isEditingItem = editingChecklistItem && editingChecklistItem.gIdx === gIdx && editingChecklistItem.iIdx === iIdx;
+              if (isEditingItem) {
+                return `
+                  <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 p-2 rounded-xl bg-amber-50/70 border border-terracotta">
+                    <input id="checklist-edit-item-input-${gIdx}-${iIdx}" type="text" value="${escapeHtml(item)}" maxlength="120" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditChecklistItem(${gIdx}, ${iIdx});}else if(event.key==='Escape'){event.preventDefault();cancelEditChecklistItem();}" class="chk-inline-input flex-1 min-w-[120px] bg-white border border-gray-300 text-navy font-semibold focus:outline-none focus:border-terracotta" />
+                    <div class="flex items-center gap-1 shrink-0 ml-auto">
+                      <button type="button" onclick="saveEditChecklistItem(${gIdx}, ${iIdx})" class="chk-item-btn bg-terracotta text-white hover:bg-terracotta/90">저장</button>
+                      <button type="button" onclick="cancelEditChecklistItem()" class="chk-item-btn bg-white border border-gray-200 hover:bg-gray-100 text-navy">취소</button>
+                    </div>
+                  </div>`;
+              }
               return `
                 <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-ivory border border-gray-200/80 hover:border-terracotta transition">
                   <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
                     <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleChecklistItem(${gIdx}, ${iIdx})" class="w-4 h-4 accent-terracotta rounded cursor-pointer shrink-0" />
-                    <span class="text-xs truncate ${isChecked ? 'line-through text-gray-400' : 'text-navy font-semibold'}">${escapeHtml(item)}</span>
+                    <span class="text-xs break-words leading-snug ${isChecked ? 'line-through text-gray-400' : 'text-navy font-semibold'}">${escapeHtml(item)}</span>
                   </label>
-                  <button type="button" onclick="deleteChecklistItem(${gIdx}, ${iIdx})" class="shrink-0 w-6 h-6 rounded-lg text-gray-400 hover:text-red-500 text-xs font-bold cursor-pointer" title="항목 삭제">✕</button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="startEditChecklistItem(${gIdx}, ${iIdx})" class="chk-item-btn bg-white border border-gray-200/80 hover:bg-gray-100 text-navy">수정</button>
+                    <button type="button" onclick="deleteChecklistItem(${gIdx}, ${iIdx})" class="chk-item-btn bg-white border border-gray-200/80 hover:bg-red-50 text-gray-500 hover:text-red-600">삭제</button>
+                  </div>
                 </div>`;
             }).join('')}
           </div>
@@ -8082,8 +8141,98 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
             <input id="checklist-add-item-${gIdx}" type="text" placeholder="이 카테고리에 준비물 추가" onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItem(${gIdx});}" class="flex-1 rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
             <button type="button" onclick="addChecklistItem(${gIdx})" class="shrink-0 px-3 py-1.5 rounded-xl bg-sageLight hover:bg-sage hover:text-white text-sage text-xs font-bold transition cursor-pointer">+ 항목 추가</button>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
+    }
+
+    function startEditChecklistCategory(gIdx) {
+      editingChecklistCatIdx = gIdx;
+      editingChecklistItem = null;
+      renderChecklistTab();
+      const inp = document.getElementById(`checklist-edit-cat-input-${gIdx}`);
+      if (inp) { inp.focus(); inp.select(); }
+    }
+
+    function cancelEditChecklistCategory() {
+      editingChecklistCatIdx = null;
+      renderChecklistTab();
+    }
+
+    function saveEditChecklistCategory(gIdx) {
+      const inp = document.getElementById(`checklist-edit-cat-input-${gIdx}`);
+      const newName = (inp?.value || '').trim();
+      if (!newName) { showToast('카테고리 이름을 입력해 주세요.', true); inp?.focus(); return; }
+      const rec = getCurrentTripRecord();
+      const group = currentTripData?.checklistData?.[gIdx];
+      if (!rec || !group) return;
+      const oldName = String(group.category || '').trim();
+      if (newName === oldName) { cancelEditChecklistCategory(); return; }
+
+      // Migrate checked keys if this category has no stable id yet.
+      if (!group.id && Array.isArray(rec.checkedItems)) {
+        const nextChecked = new Set(rec.checkedItems);
+        (group.items || []).forEach(item => {
+          const oldKeys = checklistItemKeys(group, gIdx, item);
+          if (nextChecked.has(oldKeys.stable) || nextChecked.has(oldKeys.legacy)) {
+            nextChecked.delete(oldKeys.stable);
+            nextChecked.delete(oldKeys.legacy);
+            nextChecked.add(`cat:${newName}::${item}`);
+          }
+        });
+        rec.checkedItems = [...nextChecked];
+      }
+
+      group.category = newName;
+      rec.data = currentTripData;
+      editingChecklistCatIdx = null;
+      upsertTrip(rec);
+      renderChecklistTab();
+      showToast(`🎒 카테고리 이름을 '${newName}'(으)로 수정했습니다.`);
+    }
+
+    function startEditChecklistItem(gIdx, iIdx) {
+      editingChecklistCatIdx = null;
+      editingChecklistItem = { gIdx, iIdx };
+      renderChecklistTab();
+      const inp = document.getElementById(`checklist-edit-item-input-${gIdx}-${iIdx}`);
+      if (inp) { inp.focus(); inp.select(); }
+    }
+
+    function cancelEditChecklistItem() {
+      editingChecklistItem = null;
+      renderChecklistTab();
+    }
+
+    function saveEditChecklistItem(gIdx, iIdx) {
+      const inp = document.getElementById(`checklist-edit-item-input-${gIdx}-${iIdx}`);
+      const newVal = (inp?.value || '').trim();
+      if (!newVal) { showToast('준비물 이름을 입력해 주세요.', true); inp?.focus(); return; }
+      const rec = getCurrentTripRecord();
+      const group = currentTripData?.checklistData?.[gIdx];
+      if (!rec || !Array.isArray(group?.items) || group.items[iIdx] === undefined) return;
+      const oldVal = group.items[iIdx];
+      if (newVal === oldVal) { cancelEditChecklistItem(); return; }
+
+      const oldKeys = checklistItemKeys(group, gIdx, oldVal);
+      const newKeys = checklistItemKeys(group, gIdx, newVal);
+      const checkedSet = new Set(Array.isArray(rec.checkedItems) ? rec.checkedItems : []);
+      const wasChecked = checkedSet.has(oldKeys.stable) || checkedSet.has(oldKeys.legacy);
+
+      group.items[iIdx] = newVal;
+      if (wasChecked) {
+        if (!group.items.includes(oldVal)) {
+          checkedSet.delete(oldKeys.stable);
+          checkedSet.delete(oldKeys.legacy);
+        }
+        checkedSet.add(newKeys.stable);
+        rec.checkedItems = [...checkedSet];
+      }
+
+      rec.data = currentTripData;
+      editingChecklistItem = null;
+      upsertTrip(rec);
+      renderChecklistTab();
+      showToast('준비물 항목을 수정했습니다.');
     }
 
     function addChecklistCategory() {
@@ -8106,6 +8255,8 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const rec = getCurrentTripRecord();
       const groups = currentTripData?.checklistData;
       if (!rec || !Array.isArray(groups) || !groups[gIdx]) return;
+      editingChecklistCatIdx = null;
+      editingChecklistItem = null;
       const nextChecked = new Set(Array.isArray(rec.checkedItems) ? rec.checkedItems : []);
       // Migrate legacy index-based keys on surviving categories before removing gIdx.
       groups.forEach((grp, idx) => {
@@ -8145,6 +8296,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const rec = getCurrentTripRecord();
       const group = currentTripData?.checklistData?.[gIdx];
       if (!rec || !Array.isArray(group?.items)) return;
+      editingChecklistItem = null;
       const [removed] = group.items.splice(iIdx, 1);
       if (removed !== undefined && !group.items.includes(removed) && Array.isArray(rec.checkedItems)) {
         const keys = checklistItemKeys(group, gIdx, removed);
@@ -9057,7 +9209,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     function liveRefresh() {
       if(!liveRefreshPending || document.getElementById('guide-view').classList.contains('hidden')) return;
       const active=document.activeElement;
-      if(editingMemoId || isBookingFormOpen || editingBookingId || editingExpenseId || editingMemberId || (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
+      if(editingMemoId || isBookingFormOpen || editingBookingId || editingExpenseId || editingMemberId || editingChecklistCatIdx !== null || editingChecklistItem !== null || (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
       liveRefreshPending=false; updateHeaderWishlistBadge(); refreshEditHeader();
       const panel=[...document.querySelectorAll('.guide-tab-panel')].find(p=>!p.classList.contains('hidden'));
       if(panel) switchGuideTab(panel.id.replace('tab-panel-',''));
