@@ -1907,7 +1907,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v38</div>
+    <div class="mt-2" aria-label="앱 버전">v39</div>
   </footer>
 
   <script>
@@ -7263,10 +7263,10 @@ const dining=diningInfo({...ev,places});
         const transitHtml=renderEventTransitHtml(ev,isDomestic);
         const overlapWarn=detectEventOverlapWarning(events,evIdx);
         const timePair=parseEventTimePair(ev.time);
-        const isInlineEditing=isEditable&&inlineEditingKey===`${currentDayIndex}_${evIdx}`&&inlineEditDraft;
+        const isInlineEditing=mayEditGuide()&&inlineEditingKey===`${currentDayIndex}_${evIdx}`&&inlineEditDraft;
         const tipsHtml=(ev.tips||[]).length?`<ul class="event-note" aria-label="일정 팁">${ev.tips.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul>`:'';
         const placesHtml = places.length ? renderTimelinePlaceGroups(places,ev,evIdx,isDomestic) : '';
-        const timeColumnHtml = isEditable
+        const timeColumnHtml = mayEditGuide()
           ? `<div class="event-time">
               <button type="button" class="event-time-btn" onclick="openTimelineTimeDirect(${currentDayIndex},${evIdx},'start')" title="시작 시간 변경">${escapeHtml(timePair.start)}</button>
               <span class="event-time-sep">~</span>
