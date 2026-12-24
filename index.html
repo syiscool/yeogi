@@ -235,15 +235,6 @@
     .guide-title-line { display: flex; align-items: baseline; gap: .3em; min-width: 0; }
     .guide-title-text { font: inherit; text-align: left; word-break: break-word; min-width: 0; border: 1px solid transparent; border-radius: 8px; padding: 2px 4px; color: inherit; cursor: text; }
     .guide-title-text:hover, .guide-title-text:focus-visible { border-color: #D1D6DB; background: #F2F4F6; outline: none; }
-    .guide-title-text.is-readonly { cursor: default; }
-    .guide-title-text.is-readonly:hover, .guide-title-text.is-readonly:focus-visible { border-color: transparent; background: transparent; }
-    .share-compare-box { text-align: left; display: grid; gap: 8px; margin-top: 12px; }
-    .share-compare-card { background: #F8FAFC; border: 1px solid #E5E8EB; border-radius: 14px; padding: 10px 12px; display: grid; gap: 3px; }
-    .share-compare-card strong { font-size: 13.5px; color: rgb(var(--theme-navy)); }
-    .share-compare-card span { font-size: 12.5px; color: #4E5968; line-height: 1.5; }
-    .share-role-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; }
-    .share-role-badge.is-user { background: rgb(var(--theme-sageLight)); color: rgb(var(--theme-sage)); }
-    .share-role-badge.is-editor { background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); }
     .guide-title-input { flex: 1; min-width: 0; width: 100%; font: inherit; line-height: inherit; color: rgb(var(--theme-navy)); border: 1.5px solid rgb(var(--theme-terracotta)); border-radius: 10px; padding: 2px 8px; background: white; outline: 3px solid rgb(var(--theme-terracotta) / .14); }
     .guide-title-text[hidden], .guide-title-input[hidden], .dom-ticket[hidden] { display: none !important; }
     .event-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -767,12 +758,6 @@
     .st-drop-zone:hover, .st-drop-zone.is-dragover { border-color: rgb(var(--theme-terracotta)); background: rgb(var(--theme-terracottaLight)); }
     .st-flash-ring { animation: stFlash 1.2s ease-out; }
     @keyframes stFlash { 0% { box-shadow: 0 0 0 3px rgba(49, 130, 246, .45); } 100% { box-shadow: 0 0 0 0 rgba(49, 130, 246, 0); } }
-    /* 추천 장소 선정 기준 안내 (카드와 추가 추천 버튼 사이) */
-    .place-criteria-note { font-size: 12px !important; line-height: 1.45; color: #8B95A1 !important; text-align: center; margin: 2px 0 0; }
-    /* 준비물 카테고리·항목 [수정] / [삭제] 인라인 편집 UI */
-    .chk-act-btn { min-height: 32px !important; padding: 4px 10px; border-radius: 9px; font-size: 12px !important; font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
-    .chk-item-btn { min-height: 28px !important; padding: 3px 8px; border-radius: 8px; font-size: 11.5px !important; font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
-    .chk-inline-input { min-height: 34px !important; padding: 4px 10px; border-radius: 10px; font-size: 13.5px !important; line-height: 1.4; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -846,10 +831,7 @@
         </div>
         <div class="home-book-actions"><button id="share-all-guides" class="home-share-all" type="button" onclick="shareAllGuidebooks()">내 가이드북 전체를 공유하기</button><button class="home-import" type="button" onclick="document.getElementById('guidebook-file-input').click()">가이드북 불러오기</button><input id="guidebook-file-input" type="file" class="hidden" accept=".json,application/json" onchange="importGuidebooks(event)"></div>
       </div>
-      <div class="rounded-2xl bg-white border border-[#E5E8EB] p-3.5 text-xs text-[#4E5968] leading-relaxed space-y-1">
-        <div>💾 <b>파일로 저장:</b> 완성된 가이드북 사본만 저장합니다(<b>API 키 제외</b>). 받은 사람은 본인 API 키로 자유롭게 수정할 수 있어요.</div>
-        <div>🔗 <b>실시간 공유:</b> <b>👤 사용자</b>(일정 고정 · 메모/지출/준비물/번역기) 또는 <b>✏️ 편집자</b>(내 API 키로 전체 편집) 권한을 선택해 링크를 만들 수 있어요.</div>
-      </div>
+      <p class="text-xs text-gray-500 mt-0.5">가이드북은 현재 브라우저에 저장됩니다. 다른 브라우저·기기에서는 자동으로 보이지 않으며, 사이트 데이터 삭제 시 사라질 수 있습니다. 파일로 저장한 뒤 불러오거나 실시간 공유 링크를 이용할 수 있어요.</p>
       <div id="saved-trips-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </section>
   </main>
@@ -1020,7 +1002,7 @@
         </div>
         <div class="flex items-center gap-2">
           <span id="family-memo-total-badge" class="px-3 py-1.5 rounded-full bg-white border border-gray-200 text-xs font-bold text-navy shadow-2xs">총 0개</span>
-          <button type="button" id="memo-share-btn" onclick="shareCurrentTripWithFamily()" class="px-3 py-1.5 rounded-full bg-terracottaLight hover:bg-terracotta hover:text-white text-terracotta text-xs font-bold transition cursor-pointer">
+          <button type="button" onclick="shareCurrentTripWithFamily()" class="px-3 py-1.5 rounded-full bg-terracottaLight hover:bg-terracotta hover:text-white text-terracotta text-xs font-bold transition cursor-pointer">
             🔗 가족 초대 링크
           </button>
         </div>
@@ -1387,7 +1369,7 @@
             <div class="space-y-1">
               <h3 class="font-bold text-navy">💾 가이드북 저장 및 공유 안내</h3>
               <p>가이드북은 기본적으로 지금 사용하는 브라우저의 저장 공간에 보관됩니다. 다른 브라우저나 기기에서는 자동으로 보이지 않으며, 사이트 데이터를 삭제하면 사라질 수 있습니다.</p>
-              <p><b>파일로 저장</b>은 완성된 가이드북 사본만 저장하며 <b>API 키는 포함되지 않습니다</b>(받은 사람은 본인 키로 수정 가능). <b>실시간 공유</b>는 <b>사용자</b>(메모·지출·준비물·번역기)와 <b>편집자</b>(내 API 키로 전체 편집) 권한을 선택해 공유할 수 있습니다.</p>
+              <p>다른 브라우저나 기기에서도 사용하려면 <b>파일로 저장</b>한 뒤 <b>가이드북 불러오기</b>를 이용하세요. 변경사항을 함께 반영하려면 <b>실시간 공유</b> 링크를 만들어 이용하세요.</p>
             </div>
             <div class="pt-3 border-t border-gray-200 space-y-1">
               <h3 class="font-bold text-terracotta">⚠️ AI 추천 장소 확인 안내</h3>
@@ -1395,7 +1377,7 @@
             </div>
             <div class="pt-3 border-t border-gray-200 space-y-1">
               <h3 class="font-bold text-navy">🤖 AI 이용 요금 안내</h3>
-              <p>Gemini API는 무료·유료 등급 모두 이용 가능합니다. 등록한 API 키의 프로젝트 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다. 사용량과 결제 여부는 Google AI Studio에서 확인해 주세요.</p>
+              <p>Gemini API는 무료 등급 이용을 권장합니다. 등록한 API 키의 프로젝트 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다. 사용량과 결제 여부는 Google AI Studio에서 확인해 주세요.</p>
             </div>
           </aside>
 
@@ -1416,8 +1398,8 @@
 
             <div>
               <label id="wiz-apikey-label" class="block text-xs font-bold text-navy mb-1.5">Google Gemini API Key</label>
-              <input id="wiz-apikey-input" type="password" placeholder="발급받은 Google Gemini API 키를 붙여넣으세요" oninput="syncWizardApiKeyToStorage()" class="w-full rounded-xl bg-ivory border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
-              <div id="wiz-apikey-saved-msg" class="text-[11px] text-gray-500 mt-1.5">API 키를 1번만 입력하면 이 브라우저에 자동 기억됩니다.</div>
+              <input id="wiz-apikey-input" type="password" placeholder="발급받은 Google Gemini API 키를 붙여넣으세요" oninput="updateWizardApiKeyDraft()" class="w-full rounded-xl bg-ivory border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
+              <div id="wiz-apikey-saved-msg" class="text-[11px] text-gray-500 mt-1.5">API 키를 등록하면 이 브라우저에 저장됩니다.</div><p id="wiz-trial-key-notice" hidden class="text-xs mt-2 text-navy leading-relaxed">개인 API 키를 등록하면 체험판이 종료되고, 12시간당 50회 제한 없이 본인 API 키로 앱의 모든 기능을 자유롭게 사용할 수 있습니다. 키를 잘못 입력하면 등록되지 않으며 체험판은 유지됩니다. 등록 후 키를 삭제해도 체험판으로 복귀하지 않습니다.</p>
             </div>
           </div>
 
@@ -1469,21 +1451,21 @@
             <button type="button" onclick="clearCurrentProviderKey()" class="text-[11px] text-red-500 font-semibold hover:underline cursor-pointer">저장된 키 삭제</button>
           </div>
           <input id="api-modal-input" type="password" placeholder="발급받은 Google Gemini API 키를 붙여넣으세요" class="w-full rounded-xl bg-ivory border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta" />
-          <p class="text-[11px] text-gray-500">키는 이 브라우저에 저장되며 요청할 때 선택한 AI 서비스로 전송됩니다.</p>
+          <p class="text-[11px] text-gray-500">키는 이 브라우저에 저장되며 요청할 때 선택한 AI 서비스로 전송됩니다.</p><p id="api-trial-key-notice" hidden class="text-xs text-navy leading-relaxed">개인 API 키를 등록하면 체험판이 종료되고, 12시간당 50회 제한 없이 본인 API 키로 앱의 모든 기능을 자유롭게 사용할 수 있습니다. 키를 잘못 입력하면 등록되지 않으며 체험판은 유지됩니다. 등록 후 키를 삭제해도 체험판으로 복귀하지 않습니다.</p><p id="api-modal-status" role="status" aria-live="polite" class="text-xs text-navy"></p>
         </div>
-<section id="gemini-tier-notice" class="p-4 rounded-2xl bg-sageLight text-sm text-navy"><b>무료·유료 등급 모두 이용 가능합니다.</b><p>프로젝트 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다. 앱에서는 결제 상태를 확인할 수 없어요. API 한도에 도달하면 요청이 중단됩니다. 자동 검색과 지도 검색 API는 사용하지 않습니다.</p><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" class="underline">Google AI Studio에서 등급 확인 ↗</a></section>
+<section id="gemini-tier-notice" class="p-4 rounded-2xl bg-sageLight text-sm text-navy"><b>Gemini 무료 등급 이용을 권장합니다.</b><p>프로젝트 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다. 앱에서는 결제 상태를 확인할 수 없어요. API 한도에 도달하면 요청이 중단됩니다. 자동 검색과 지도 검색 API는 사용하지 않습니다.</p><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" class="underline">Google AI Studio에서 등급 확인 ↗</a></section>
         <div id="api-guide-box" class="bg-white p-4 rounded-2xl border border-gray-200 text-xs text-gray-600 space-y-1.5 leading-relaxed"></div>
       </div>
 
       <div class="px-5 py-3.5 bg-white border-t border-gray-200 flex justify-end gap-2">
         <button type="button" onclick="closeApiModal()" class="px-4 dialog-choice text-xs">닫기</button>
-        <button type="button" onclick="saveApiModalSettings()" class="px-5 dialog-choice dialog-choice-primary text-xs">저장하기</button>
+        <button type="button" id="api-modal-save" onclick="saveApiModalSettings()" class="px-5 dialog-choice dialog-choice-primary text-xs">저장하기</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== 5. 가족 전용 AES-256 암호화 링크 모달 ==================== -->
-<div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><h2 id="live-share-title" class="text-lg font-title">가이드북 실시간 공유</h2><span id="live-share-role-badge" class="share-role-badge is-editor" hidden></span></div><p id="live-share-message" class="text-sm leading-relaxed">받은 사람이 여행을 읽고 수정할 수 있습니다. 신뢰하는 사람에게만 보내세요. 링크는 90일간 유효하며 이미 참여한 사람은 계속 이용할 수 있습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full dialog-choice" onclick="sendInvite('live-share-url',false)">링크 복사하기</button><button class="w-full dialog-choice" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
+<div id="live-share-dialog" class="hidden fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-4"><div class="bg-ivory rounded-3xl p-5 w-full max-w-lg space-y-4"><h2 id="live-share-title" class="text-lg font-title">가이드북 실시간 공유</h2><p id="live-share-message" class="text-sm">받은 사람이 여행을 읽고 수정할 수 있습니다. 신뢰하는 사람에게만 보내세요. 링크는 90일간 유효하며 이미 참여한 사람은 계속 이용할 수 있습니다.</p><input id="live-share-url" readonly class="w-full rounded-xl border p-3 text-sm"/><button class="w-full dialog-choice" onclick="sendInvite('live-share-url',false)">링크 복사하기</button><button class="w-full dialog-choice" onclick="document.getElementById('live-share-dialog').classList.add('hidden')">닫기</button></div></div>
 
   <div id="family-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-ivory w-full max-w-lg rounded-[26px] border border-[#E5E8EB] shadow-[0_24px_64px_rgba(15,23,42,0.2)] overflow-hidden max-h-[90vh] flex flex-col animate-fade-up">
@@ -1513,10 +1495,10 @@
             <ul>
               <li>체험 기간: 링크 제작일로부터 60일</li>
               <li>참여: 최대 200개 브라우저 (200명과 같지는 않음)</li>
-              <li>AI 작업: 한 브라우저에서 12시간마다 가이드북 5~10개 정도 생성 가능. (수정 횟수에 따라 달라짐 · 한국 시간 0시·12시 초기화)</li>
-              <li>개인 API 키 등록 시 개인 키 우선 사용 (체험판 횟수 제한 미적용). 체험 종료 후에도 저장한 여행 열기와 직접 수정 가능</li>
+              <li>AI 작업: 12시간마다 가이드북 5~10개 정도 생성 가능. (수정 횟수에 따라 달라짐 · 한국 시간 0시·12시 초기화)</li><li>가이드북 생성·수정 및 장소 AI 추가·교체 저장 최대 50회. 번역·예약 및 영수증 사진 자동 입력은 체험 횟수에 포함되지 않습니다.</li>
+              <li>개인 API 키를 등록하면 체험판이 종료되고, 12시간당 50회 제한 없이 본인 API 키로 앱의 모든 기능을 자유롭게 사용할 수 있습니다. 체험 종료 후에도 저장한 여행 열기와 직접 수정은 가능합니다.</li>
             </ul>
-            <p class="rounded-xl bg-amber-50 p-3 text-amber-900">체험자의 AI 요청은 배포자의 API 할당량을 사용합니다. 앱의 횟수 제한은 실제 API 요청 수나 토큰 수를 보장하지 않고, 브라우저 제한을 우회할 수도 있습니다. 키가 참여자 브라우저에 전달되므로 별도 무료 등급 프로젝트의 체험용 키만 사용하고 AI Studio에서 사용량을 확인하세요. 종료일 또는 문제가 생기면 키를 직접 폐기하세요. 체험판 자체로 가이드북이 공유되지는 않습니다.</p>
+            <p class="rounded-xl bg-amber-50 p-3 text-amber-900">체험자의 AI 요청은 배포자의 API 할당량을 사용합니다. 앱의 횟수 제한은 실제 API 요청 수나 토큰 수를 보장하지 않고, 브라우저 제한을 우회할 수도 있습니다. 키가 참여자 브라우저에 전달되므로 별도 키 사용을 권장합니다. 현재 사용 중인 키를 공유하면 본인과 체험자의 사용량·비용이 함께 집계됩니다. AI Studio에서 사용량을 확인하세요. 종료일 이후 이미 전달된 키는 자동 폐기되지 않습니다. 키를 직접 폐기하면 본인도 해당 키로 사용할 수 없습니다. 체험판 자체로 가이드북이 공유되지는 않습니다.</p>
           </div>
           <div class="grid grid-cols-2 gap-2 api-share-menu">
             <button id="api-share-send-btn" type="button" aria-pressed="false" onclick="selectApiShareAction('send')">배포하기</button>
@@ -1529,7 +1511,7 @@
           <h3 class="font-bold">체험판 배포하기</h3>
           <div id="sentTrial" hidden><strong id="tryEnd"></strong><input id="tryURL" readonly aria-label="체험판 링크"><button onclick="sendInvite('tryURL',false)">체험판 링크 복사하기</button></div>
           <p>한 번 만든 링크를 여러 사람에게 보내세요. 새 체험판을 만들면 별도 60일 기간·참여 한도가 시작됩니다.</p>
-          <label for="tryKey">내가 사용 중인 Gemini API 키</label><input type="password" id="tryKey" autocomplete="off" placeholder="체험용 키 입력"><button onclick="makeTrial(this)">체험판 링크 만들기</button>
+          <label for="tryKey">내가 사용하고 있는 Gemini API 키</label><input type="password" id="tryKey" autocomplete="off" placeholder="공유할 Gemini API 키 입력"><button onclick="makeTrial(this)">체험판 링크 만들기</button>
         </section>
         <section id="api-family-send" hidden class="api-share-sub space-y-3">
           <h3 class="font-bold">가족·동료 API 배포하기</h3>
@@ -1621,7 +1603,7 @@
           <div class="font-bold text-navy">✨ Google Gemini API 키 발급 방법</div>
           <div>1. <a href="https://aistudio.google.com/apikey" target="_blank" class="text-terracotta underline font-bold">Google AI Studio ↗</a>에 구글 계정으로 로그인합니다.</div>
           <div>2. <b>[Create API key]</b> 버튼을 눌러 새 키를 생성하고 복사합니다.</div>
-          <div>3. 무료·유료 등급 모두 이용 가능합니다. 프로젝트의 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다.</div>`
+          <div>3. 무료 등급(Free Tier) 프로젝트 이용을 권장합니다. 프로젝트의 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다.</div>`
       },
       openai: {
         label: 'OpenAI ChatGPT API Key (gpt-4o-mini)',
@@ -2059,57 +2041,12 @@
     // =========================================================================
     // 2. 홈 화면 & 저장된 여행 관리
     // =========================================================================
-    // SPA 브라우저 히스토리 (뒤로가기·앞으로가기 시 앱 내부 화면/탭/날짜 유지)
-    let __navFromPop = false;
-    function syncAppHistory(mode = 'push', stateOverride = null) {
-      if (__navFromPop) return;
-      try {
-        const isGuide = !document.getElementById('guide-view')?.classList.contains('hidden') && !!currentTripId;
-        const activeTab = document.querySelector('.guide-tab-btn[aria-pressed="true"]')?.dataset.tab || 'timeline';
-        const state = stateOverride || (isGuide
-          ? { view: 'guide', tripId: currentTripId, tab: activeTab, day: currentDayIndex }
-          : { view: 'home' });
-        const cur = history.state;
-        if (mode === 'push' && cur && cur.view === state.view && cur.tripId === state.tripId && cur.tab === state.tab && cur.day === state.day) {
-          return;
-        }
-        const base = window.location.pathname + window.location.search;
-        if (mode === 'replace') history.replaceState(state, '', base);
-        else history.pushState(state, '', base);
-      } catch (e) {}
-    }
-
-    window.addEventListener('popstate', (event) => {
-      const st = event.state;
-      __navFromPop = true;
-      try {
-        if (st && st.view === 'guide' && st.tripId) {
-          const rec = getSavedTrips().find(t => t.id === st.tripId);
-          if (rec) {
-            if (currentTripId !== rec.id || document.getElementById('guide-view').classList.contains('hidden')) {
-              currentTripId = rec.id;
-              currentTripData = rec.data;
-              renderGuidebookView(st.tab || 'timeline', Number.isInteger(st.day) ? st.day : 0);
-            } else {
-              if (Number.isInteger(st.day)) currentDayIndex = st.day;
-              switchGuideTab(st.tab || 'timeline');
-            }
-            return;
-          }
-        }
-        showHomeView();
-      } finally {
-        __navFromPop = false;
-      }
-    });
-
     function showHomeView() {
       if(titleEditId)finishGuideTitleEdit(true);
       liveStop();
       document.getElementById('guide-view').classList.add('hidden');
       document.getElementById('home-view').classList.remove('hidden');
       renderSavedTripsHome();
-      syncAppHistory('push', { view: 'home' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2129,26 +2066,18 @@
 
       grid.innerHTML = trips.map(t => {
         const meta = t.data?.tripMeta || {};
-        const shareRole = getTripShareRole(t.id);
-        const userOnly = shareRole === 'user';
-        const roleChip = userOnly
-          ? '<span class="share-role-badge is-user">👤 사용자</span>'
-          : (shareRole === 'editor' ? '<span class="share-role-badge is-editor">✏️ 편집자</span>' : '');
         return `
           <div data-trip-id="${escapeHtml(t.id)}" onclick="openSavedTrip(this.dataset.tripId)" class="bg-white rounded-[22px] p-5 border border-[#E5E8EB] hover:border-terracotta/60 shadow-[0_2px_10px_rgba(25,31,40,0.03)] hover:shadow-[0_10px_24px_rgba(25,31,40,0.08)] hover:-translate-y-0.5 transition cursor-pointer flex flex-col justify-between gap-4">
             <div class="space-y-2">
               <div class="saved-card-header">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${t.mode === 'domestic' ? 'bg-sageLight text-sage' : 'bg-terracottaLight text-terracotta'}">
-                    ${escapeHtml(meta.countryFlag || (t.mode === 'domestic' ? '🇰🇷' : '✈️'))} ${t.mode === 'domestic' ? '국내 여행' : '국외 여행'}
-                  </span>
-                  ${roleChip}
-                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${t.mode === 'domestic' ? 'bg-sageLight text-sage' : 'bg-terracottaLight text-terracotta'}">
+                  ${escapeHtml(meta.countryFlag || (t.mode === 'domestic' ? '🇰🇷' : '✈️'))} ${t.mode === 'domestic' ? '국내 여행' : '국외 여행'}
+                </span>
                 <div class="saved-guide-actions">
                   <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-delete" onclick="event.stopPropagation();deleteSavedTrip(this.dataset.tripId)">삭제</button>
-                  ${userOnly ? '' : `<button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-edit" onclick="event.stopPropagation();openTripEditor(this.dataset.tripId)">수정</button>`}
-                  ${userOnly ? '' : `<button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-file" onclick="event.stopPropagation();saveGuidebookFile(this.dataset.tripId)">파일로 저장</button>`}
-                  ${userOnly ? '' : `<button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-share" onclick="event.stopPropagation();openGuidebookShare(this.dataset.tripId)">공유</button>`}
+                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-edit" onclick="event.stopPropagation();openTripEditor(this.dataset.tripId)">수정</button>
+                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-file" onclick="event.stopPropagation();saveGuidebookFile(this.dataset.tripId)">파일로 저장</button>
+                  <button type="button" data-trip-id="${escapeHtml(t.id)}" class="saved-guide-share" onclick="event.stopPropagation();openGuidebookShare(this.dataset.tripId)">공유</button>
                 </div>
               </div>
               <h3 class="font-serif text-base sm:text-lg font-bold text-navy leading-snug">${escapeHtml(meta.title || '맞춤 여행 가이드북')}</h3>
@@ -2164,14 +2093,15 @@ const BACKUP_FIELDS=['id','mode','createdAt','data','wishlist','checkedItems','m
 const BACKUP_DATA_FIELDS=['tripMeta','planInput','timelineDays','hubPlacesData','reservations','phrases','checklistData'];
 function backupClean(value,depth=0){
  if(depth>50)throw Error('가이드북 데이터 형식이 올바르지 않습니다.');
- if(value===null||typeof value==='boolean'||typeof value==='string')return value;
+ if(typeof value==='string')return value.replace(/AIza[0-9A-Za-z_-]{35}/g,'[API 키 제외]');
+ if(value===null||typeof value==='boolean')return value;
  if(typeof value==='number'){if(!Number.isFinite(value))throw Error('숫자 데이터가 올바르지 않습니다.');return value}
  if(Array.isArray(value)){if(value.length>20000)throw Error('목록이 너무 큽니다.');return value.map(v=>backupClean(v,depth+1))}
  if(typeof value!=='object'||!value)throw Error('가이드북 데이터 형식이 올바르지 않습니다.');
  const out={};
  for(const [k,v] of Object.entries(value)){
   if(['__proto__','constructor','prototype'].includes(k))throw Error('지원하지 않는 데이터 형식입니다.');
-  if(/^(?:api[-_]?keys?|geminiApiKey|openaiApiKey|claudeApiKey|secret|accessToken|refreshToken|liveRoom|liveRooms|trialSession)$/i.test(k))continue;
+  if(/^(?:(?:gemini|openai|claude|personal|family|trial)?api(?:key|keys)|(?:backup|file|share|family|live|room|encryption)?passwords?|passphrase|secret|accessToken|refreshToken|room|roomId|roomSecret|liveRoom|liveRooms|liveRoomId|liveRoomSecret|liveSession|liveConfig|firebaseConfig|liveToken|liveInvite|liveShare|inviteCode|trialSession|trialKey|trialCode|trialStore|trialEnded|yeogitryv1|yeogitryendedv1)$/i.test(k.replace(/[^a-z0-9]/gi,'')))continue;
   if(v===undefined)continue;
   if(['id','hubId','payerId'].includes(k)&&v!=null&&v!==''&&(typeof v!=='string'||!/^[A-Za-z0-9_-]{1,180}$/.test(v)))throw Error('가이드북 식별자 형식이 올바르지 않습니다.');
   if(['day','order','lat','lng'].includes(k)&&v!==null&&v!==''&&(typeof v==='number'||typeof v==='string')){
@@ -2202,25 +2132,17 @@ async function backupKey(password,salt){
  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function makeGuideBackup(trips,password){
- const records=trips.map(backupRecord),plainStr=JSON.stringify({records}),plain=new TextEncoder().encode(plainStr);
+ const records=trips.map(backupRecord),plain=new TextEncoder().encode(JSON.stringify({records}));
  if(plain.length>BACKUP_LIMIT*.7)throw Error('가이드북 파일이 너무 큽니다.');
- if(!password){
-  return JSON.stringify({format:'yeogi-guidebooks',version:1,encrypted:false,records});
- }
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const key=await backupKey(password,salt);
  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode('yeogi-backup-v1')},key,plain);
- return JSON.stringify({format:'yeogi-guidebooks',version:1,encrypted:true,salt:bytesToBase64Url(salt),iv:bytesToBase64Url(iv),cipher:bytesToBase64Url(new Uint8Array(cipher))});
+ return JSON.stringify({format:'yeogi-guidebooks',version:1,salt:bytesToBase64Url(salt),iv:bytesToBase64Url(iv),cipher:bytesToBase64Url(new Uint8Array(cipher))});
 }
 async function readGuideBackup(text,password){
  if(typeof text!=='string'||text.length>BACKUP_LIMIT)throw Error('지원하는 파일 크기를 초과했어요.');
  let p;try{p=JSON.parse(text)}catch{throw Error('요기어때여에서 저장한 가이드북 파일을 선택해 주세요.')}
- if(p?.format!=='yeogi-guidebooks'||p.version!==1)throw Error('지원하는 가이드북 파일이 아닙니다.');
- if(p.encrypted===false||Array.isArray(p.records)){
-  if(!Array.isArray(p.records)||!p.records.length||p.records.length>2000)throw Error('가이드북 목록이 올바르지 않아요.');
-  return p.records.map(backupRecord);
- }
- if(!['salt','iv','cipher'].every(k=>typeof p[k]==='string'&&/^[A-Za-z0-9_-]+$/.test(p[k])))throw Error('지원하는 가이드북 파일이 아닙니다.');
+ if(p?.format!=='yeogi-guidebooks'||p.version!==1||!['salt','iv','cipher'].every(k=>typeof p[k]==='string'&&/^[A-Za-z0-9_-]+$/.test(p[k])))throw Error('지원하는 가이드북 파일이 아닙니다.');
  const salt=base64UrlToBytes(p.salt),iv=base64UrlToBytes(p.iv),cipher=base64UrlToBytes(p.cipher);
  if(salt.length!==16||iv.length!==12||cipher.length<16)throw Error('파일이 손상되었어요.');
  const key=await backupKey(password,salt);
@@ -2230,100 +2152,32 @@ async function readGuideBackup(text,password){
  return payload.records.map(backupRecord);
 }
 async function backupPassword(ui,creating){
- const answer=ui.ask(
-  creating?'가이드북 파일 암호 설정':'가이드북 파일 불러오기',
-  creating?'저장 파일에는 여행 정보와 예약·메모·정산 등 개인 기록이 포함됩니다. 비밀번호 없이 만들거나, 8자 이상 입력해 암호화 파일로 만들 수 있습니다.':'본인 또는 신뢰할 수 있는 사람이 저장한 가이드북 파일만 불러오세요. 암호화된 파일이면 저장할 때 정한 비밀번호를 입력하세요.',
-  [['ok',creating?'비밀번호 없이 만들기':'내용 확인',true],['cancel','취소']]
- );
+ const answer=ui.ask(creating?'가이드북 파일 암호 설정':'가이드북 파일 불러오기',creating?'저장 파일에는 여행 정보와 예약·메모·정산 등 개인 기록이 포함됩니다. 파일을 열 때 사용할 비밀번호를 정해 주세요. 비밀번호는 따로 보관하세요.':'본인 또는 신뢰할 수 있는 사람이 저장한 가이드북 파일만 불러오세요. 파일을 저장할 때 정한 비밀번호를 입력하세요.',[['ok',creating?'암호화 파일 만들기':'내용 확인',true],['cancel','취소']]);
  const box=document.createElement('div');box.className='spotPreview hub-add-form';
- box.innerHTML='<label for="backup-password">비밀번호'+(creating?' (선택 · 8자 이상 입력 시 암호화)':'')+'</label><input id="backup-password" type="password" autocomplete="'+(creating?'new-password':'current-password')+'" maxlength="256">'+(creating?'<label for="backup-confirm-password">비밀번호 확인</label><input id="backup-confirm-password" type="password" autocomplete="new-password" maxlength="256">':'')+'<small role="status"></small>';
+ box.innerHTML='<label for="backup-password">비밀번호'+(creating?' (12자 이상 권장, 최소 8자)':'')+'</label><input id="backup-password" type="password" autocomplete="'+(creating?'new-password':'current-password')+'" maxlength="256">'+(creating?'<label for="backup-confirm-password">비밀번호 확인</label><input id="backup-confirm-password" type="password" autocomplete="new-password" maxlength="256">':'')+'<small role="status"></small>';
  document.querySelector('#updateProgress [role=status]').append(box);
  const input=box.querySelector('input'),confirm=box.querySelector('#backup-confirm-password'),button=document.querySelector('#updateProgress section button');
- const warn=box.querySelector('small');
  const validate=()=>{
-  if(!creating){
-   button.disabled=false;
-   button.textContent=input.value?'내용 확인':'암호 없는 파일 열기';
-   warn.textContent='';
-   return;
-  }
-  const pw=input.value;
-  if(!pw){
-   button.disabled=false;
-   button.textContent='비밀번호 없이 만들기';
-   warn.textContent='';
-   return;
-  }
-  if(pw.length<8){
-   button.disabled=true;
-   button.textContent='암호화 파일 만들기';
-   warn.textContent='비밀번호는 8자 이상 입력해 주세요. (비우면 비밀번호 없이 저장)';
-   return;
-  }
-  if(confirm&&confirm.value!==pw){
-   button.disabled=true;
-   button.textContent='암호화 파일 만들기';
-   warn.textContent=confirm.value?'비밀번호가 일치하지 않습니다.':'비밀번호 확인을 입력해 주세요.';
-   return;
-  }
-  button.disabled=false;
-  button.textContent='암호화 파일 만들기';
-  warn.textContent='';
+  button.disabled=creating?input.value.length<8||input.value!==confirm.value:!input.value;
+  box.querySelector('small').textContent=creating&&confirm.value&&input.value!==confirm.value?'비밀번호가 일치하지 않습니다.':'';
  };
  box.addEventListener('input',validate);box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!button.disabled){e.preventDefault();button.click()}});
  validate();input.focus();
- const res=await answer;
- return res==='ok'?input.value:null;
+ return await answer==='ok'?input.value:null;
 }
 function downloadGuideBackup(file){
  const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 function shareAllGuidebooks(){return openGuidebookShare(null)}
-function saveGuidebookFile(id){if(id!=null&&isTripUserMode(id)){showToast('사용자 권한에서는 파일로 저장할 수 없습니다.',true);return;}return exportGuidebooks(id,'save')}
-function buildShareCompareElement(all=false, hasApiKey=false){
- const wrap=document.createElement('div');
- wrap.className='share-compare-box';
- wrap.innerHTML=`
-  <div class="share-compare-card">
-   <strong>📦 파일로 저장 · 공유 (API 키 미포함)</strong>
-   <span>완성된 가이드북 사본만 전달합니다. 자동 동기화되지 않으며, 받은 사람은 <b>본인 API 키</b>를 등록해 자유롭게 수정할 수 있습니다.</span>
-  </div>
-  <div class="share-compare-card">
-   <strong>👤 실시간 공유 · 사용자 권한 (일정 고정 + 기록·번역)</strong>
-   <span>여행 일정·장소·예약은 수정할 수 없도록 잠그고, <b>메모·지출(정산)·준비물·찜·실시간 번역기</b>를 함께 사용할 수 있습니다.${hasApiKey?' (번역기·영수증 추출에 내 API 키 사용)':' (현재 등록된 내 API 키가 없어 AI 기능은 제외됨)'}</span>
-  </div>
-  <div class="share-compare-card">
-   <strong>✏️ 실시간 공유 · 편집자 권한 (내 API 키로 전체 편집)</strong>
-   <span>${hasApiKey?'내 Gemini API 키가 함께 연결되어, ':'등록된 내 API 키가 있으면 함께 연결되어, '}상대방도 일정 수정·AI 추천·장소 교체·예약 관리 등 <b>가이드북의 모든 항목</b>을 실시간으로 편집할 수 있습니다.</span>
-  </div>`+(all?'<div class="text-[12px] text-[#6B7684] px-1">※ 전체 실시간 공유는 현재 포함된 여행(사용자 권한 여행 제외)만 공유되며, 이후 새로 만드는 여행은 자동 공개되지 않습니다.</div>':'');
- return wrap;
-}
+function saveGuidebookFile(id){return exportGuidebooks(id,'save')}
 async function openGuidebookShare(id=null){
  if(working||liveSharing)return;
- if(id!==null&&isTripUserMode(id)){showToast('사용자 권한으로 공유받은 가이드북은 다시 공유할 수 없습니다.',true);return;}
  const trips=id===null?getSavedTrips():getSavedTrips().filter(t=>t.id===id);
  if(!trips.length)return showToast('저장된 가이드북이 없어요.',true);
  const all=id===null,title=all?'내 가이드북 전체를 공유하기':'가이드북 공유';
- const shareableTrips=all?trips.filter(t=>!isTripUserMode(t.id)):trips;
- const hasKey=!!shareableOwnerKey(id);
- const ui=wizardProgress();
- let action='cancel';
- try{
-  const choices=[
-   ...(shareableTrips.length?[['live-user','👤 실시간 공유 · 사용자 링크 만들기'],['live-editor','✏️ 실시간 공유 · 편집자 링크 만들기']]:[]),
-   ['file','📦 파일로 공유 (API 키 제외)'],
-   ...(all?[['save','💾 전체 파일로 저장 (API 키 제외)']]:[]),
-   ['cancel','취소']
-  ];
-  const pending=ui.ask(title,(all?trips.length+'개 가이드북 중 공유 방식을 선택하세요.':'원하는 공유 방식과 권한을 선택하세요. (권한은 링크 생성 시 고정됩니다)'),choices);
-  document.querySelector('#updateProgress [role=status]')?.append(buildShareCompareElement(all,hasKey));
-  action=await pending;
- }finally{ui.close()}
+ const action=await wizardQuestion(title,(all?trips.length+'개 가이드북을 대상으로 합니다. ':'')+'파일로 공유는 현재 내용만 전달하며 자동 동기화하지 않습니다. 실시간 공유는 상대방도 읽고 수정할 수 있으며 가이드북을 열면 변경사항이 동기화됩니다.'+(all?' 개인정보 보호를 위해 공유 시점에 포함된 여행만 공유되며, 이후 새로 만드는 여행은 자동으로 공개되지 않습니다.':''),[['file','파일로 공유'],['live','실시간 공유'],...(all?[['save','전체 파일로 저장']]:[]),['cancel','취소']]);
  if(action==='file'||action==='save')return exportGuidebooks(id,action==='save'?'save':'share');
- if(action==='live-user'||action==='live-editor'){
-  const role=action==='live-user'?'user':'editor';
-  return all?shareGuidebookBundle(shareableTrips.map(t=>t.id),role):shareCurrentTripWithFamily(id,role);
- }
+ if(action==='live')return all?shareGuidebookBundle(trips.map(t=>t.id)):shareCurrentTripWithFamily(id);
 }
 async function exportGuidebooks(id=null,method='share'){
  if(working||liveSharing)return;
@@ -2332,13 +2186,12 @@ async function exportGuidebooks(id=null,method='share'){
  working=true;const ui=wizardProgress();
  try{
   const password=await backupPassword(ui,true);if(password===null)return;
-  const encrypted=!!password;
-  ui.show(encrypted?'가이드북을 암호화하고 있어요':'가이드북 파일을 만들고 있어요','등록한 API 키와 공유방 연결 정보는 포함하지 않습니다.');
+  ui.show('가이드북을 암호화하고 있어요','등록한 API 키와 공유방 연결 정보는 포함하지 않습니다.');
   const content=await makeGuideBackup(trips,password);
   const file=new File([content],(id===null?'yeogi-guidebooks-':'yeogi-guidebook-')+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
   if(method==='save'){downloadGuideBackup(file);showToast('가이드북 파일 저장을 시작했어요.');return}
   let canShare=false;try{canShare=!!navigator.share&&!!navigator.canShare?.({files:[file]})}catch{}
-  const action=await ui.ask('가이드북 파일이 준비되었어요',trips.length+'개 여행의 완성된 사본 파일입니다. API 키와 공유방 연결 정보는 포함되지 않으며, 받은 사람은 본인 API 키로 자유롭게 수정할 수 있어요.'+(encrypted?' 비밀번호는 별도로 알려주세요.':' 비밀번호 없이 저장된 파일입니다.'),[...(canShare?[['share','파일 공유하기']]:[]),['download','기기에 파일 저장'],['cancel','닫기']]);
+  const action=await ui.ask('가이드북 파일이 준비되었어요',trips.length+'개 여행의 암호화 사본입니다. 다른 브라우저에서 [가이드북 불러오기]를 누르면 열 수 있어요. 받은 사람에게 비밀번호를 별도로 알려주세요.',[...(canShare?[['share','파일 공유하기']]:[]),['download','기기에 파일 저장'],['cancel','닫기']]);
   if(action==='download'){downloadGuideBackup(file);showToast('가이드북 파일 저장을 시작했어요.')}
   if(action==='share'){
    try{await navigator.share({files:[file],title:'요기어때여 여행 가이드북'});}
@@ -2363,12 +2216,9 @@ async function importGuidebooks(e){
  const ui=wizardProgress();working=true;
  try{
   if(file.size>BACKUP_LIMIT)throw Error('파일이 너무 커요.');
-  const rawText=await file.text();
-  let parsedMeta=null;try{parsedMeta=JSON.parse(rawText)}catch{}
-  const isPlain=parsedMeta?.format==='yeogi-guidebooks'&&parsedMeta?.version===1&&(parsedMeta?.encrypted===false||Array.isArray(parsedMeta?.records));
-  const password=isPlain?'':await backupPassword(ui,false);if(password===null)return;
-  ui.show('가이드북 파일을 열고 있어요',isPlain?'파일 내용을 확인하고 있어요.':'입력한 비밀번호로 복호화합니다.');
-  const records=await readGuideBackup(rawText,password);
+  const password=await backupPassword(ui,false);if(password===null)return;
+  ui.show('가이드북 파일을 열고 있어요','입력한 비밀번호로 복호화합니다.');
+  const records=await readGuideBackup(await file.text(),password);
   const preview=mergeGuideBackups(getSavedTrips(),records);
   if(!preview.count){await ui.ask('이미 불러온 가이드북이에요','기존에 저장된 내용과 동일하여 추가하지 않았습니다.',[['ok','확인']]);return}
   if(await ui.ask('가이드북을 불러올까요?',preview.count+'개 여행을 새 사본으로 추가합니다. 기존 여행을 덮어쓰지 않으며 가족 실시간 공유방에는 연결되지 않습니다.',[['ok','불러오기',true],['cancel','취소']])!=='ok')return;
@@ -2556,7 +2406,7 @@ function collectWizardPayload(){
  p.area=p.hotels.filter(h=>h.areaOnly).map(h=>h.name+' ('+h.checkIn+'~'+h.checkOut+')').join(', ');
  return p
 }
-function openTripEditor(id){const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(!r)return;if(isTripUserMode(r.id)){showToast('사용자 권한에서는 여행 일정을 수정할 수 없습니다.',true);return;}openWizard(r.mode,1,r)}
+function openTripEditor(id){const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(r)openWizard(r.mode,1,r)}
 function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.endDate)-Date.parse(p.startDate))/86400000)+'박 '+(1+(Date.parse(p.endDate)-Date.parse(p.startDate))/86400000)+'일'}
 
     function startWizard(mode = 'international', startStep = 1) {
@@ -2577,15 +2427,12 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
       const box = document.getElementById('wiz-step1-ai-status');
       const txt = document.getElementById('wiz-step1-ai-status-text');
       if (!box || !txt) return;
-      const savedKey = availableKey(updating ? 'trip-edit' : 'global', updating?.id);
-      const usingSharedEditorKey = !getSavedApiKeys()[selectedProvider] && !trialActive() && !!getTripSharedKey(updating?.id, 'trip-edit');
+      const savedKey = availableKey();
       const provName = selectedProvider === 'gemini' ? 'Gemini' : (selectedProvider === 'openai' ? 'ChatGPT' : 'Claude');
       if (savedKey) {
         box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-sageLight/70 border-sage/30';
         txt.className = 'font-bold text-sage';
-        txt.textContent = usingSharedEditorKey
-          ? `✅ 편집자 공유 키 연결됨 (${provName}) · 이 가이드북의 AI 수정·스크린샷 입력 사용 가능`
-          : `✅ AI 연결됨 (${provName}) · 2~3단계 예약 스크린샷 자동 입력 사용 가능`;
+        txt.textContent = `✅ AI 연결됨 (${provName}) · 2~3단계 예약 스크린샷 자동 입력 사용 가능`;
       } else {
         box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border-amber-200';
         txt.className = 'font-bold text-amber-900';
@@ -3975,28 +3822,32 @@ function domesticTicketInvalid(p){
         const saved = getSavedApiKeys()[provider] || '';
         inp.value = saved;
         if (msg) msg.textContent = saved ? '✅ 이 기기에 저장된 API 키가 자동으로 불러와졌습니다.' : 'API 키를 1번만 입력하면 이 브라우저에 자동 기억됩니다.';
-if(trialActive()){inp.placeholder='체험 중 · 입력하지 않아도 됩니다';if(msg)msg.textContent='체험용 Gemini를 사용합니다. 개인 키를 입력하면 개인 키를 우선합니다.'}
-else if(!saved&&updating&&getTripSharedKey(updating.id,'trip-edit')){inp.placeholder='편집자 공유 키 연결됨 · 입력하지 않아도 됩니다';if(msg)msg.textContent='공유받은 편집자 API 키로 이 가이드북을 수정할 수 있습니다. 개인 키를 입력하면 개인 키를 우선합니다.'}
+byInviteId('wiz-trial-key-notice').hidden=!liveRead(TRIAL_STORE).code;
+if(trialActive()){inp.placeholder='체험 중 · 입력하지 않아도 됩니다';if(msg)msg.textContent='체험용 Gemini를 사용합니다. 개인 키는 생성할 때 확인 후 등록됩니다.'}
       }
     }
 
-    function syncWizardApiKeyToStorage() {
-      setSavedApiKey(selectedProvider, document.getElementById('wiz-apikey-input').value);
-      updateStep1AiStatusBadge();
+    function updateWizardApiKeyDraft() {
+      const value=byInviteId('wiz-apikey-input').value.trim(),saved=getSavedApiKeys().gemini||'';
+      byInviteId('wiz-apikey-saved-msg').textContent=value&&value!==saved?'아직 등록되지 않았습니다. AI 작업 시작 시 키를 확인합니다.':saved?'저장된 API 키를 사용합니다.':trialActive()?'체험용 Gemini를 사용합니다.':'API 키를 등록해 주세요.';
     }
 
     function openApiModal() {
       apiModalProvider = selectedProvider;
       switchApiModalProvider(apiModalProvider);
+      byInviteId('api-modal-status').textContent='';
+      byInviteId('api-trial-key-notice').hidden=!liveRead(TRIAL_STORE).code;
       document.getElementById('api-modal').classList.remove('hidden');
     }
 
     function closeApiModal() {
+      if(personalKeyRegistrationBusy)return;
       document.getElementById('api-modal').classList.add('hidden');
     }
 
     function switchApiModalProvider(provider) {
-      apiModalProvider = provider;
+      if(personalKeyRegistrationBusy)return;
+      apiModalProvider = 'gemini';provider='gemini';
       ['gemini', 'openai', 'claude'].forEach(p => {
         const btn = document.getElementById(`api-tab-${p}`);
         if (!btn) return;
@@ -4013,22 +3864,37 @@ else if(!saved&&updating&&getTripSharedKey(updating.id,'trip-edit')){inp.placeho
     }
 
     function clearCurrentProviderKey() {
+      if(personalKeyRegistrationBusy)return;
       setSavedApiKey(apiModalProvider, '');
       document.getElementById('api-modal-input').value = '';
       if (apiModalProvider === selectedProvider) selectProviderInWizard(selectedProvider);
+      byInviteId('api-modal-status').textContent=localStorage.getItem(TRIAL_ENDED_STORE)?'체험판은 이미 종료되어 복귀하지 않습니다.':'';
+      if(liveRead(TRIAL_STORE).code&&!trialSession)restoreTrial();
       updateStep1AiStatusBadge();
       showToast('저장된 API 키를 삭제했습니다.');
     }
 
-    function saveApiModalSettings() {
-      const val = document.getElementById('api-modal-input').value.trim();
-      setSavedApiKey(apiModalProvider, val);
-      selectedProvider = apiModalProvider;
-      localStorage.setItem(STORAGE_KEYS.PROVIDER, selectedProvider);
-      selectProviderInWizard(selectedProvider);
-      updateStep1AiStatusBadge();
-      closeApiModal();
-      showToast('✅ API 키가 이 기기에 저장되었습니다!');
+    let personalKeyRegistrationBusy=false;
+    async function registerPersonalGeminiKey(key){
+      if(personalKeyRegistrationBusy)throw Error('이미 API 키를 확인하고 있습니다. 잠시 기다려 주세요.');
+      personalKeyRegistrationBusy=true;
+      try{
+        await validatePersonalGeminiKey(key);
+        setSavedApiKey('gemini',key);
+        return terminateTrialOnPersonalKey();
+      }finally{personalKeyRegistrationBusy=false}
+    }
+    async function saveApiModalSettings() {
+      const val=byInviteId('api-modal-input').value.trim(),btn=byInviteId('api-modal-save'),status=byInviteId('api-modal-status');
+      if(btn.disabled)return;
+      if(!val){status.textContent='Gemini API 키를 입력하세요. 키를 삭제하려면 저장된 키 삭제를 눌러 주세요.';return}
+      btn.disabled=true;status.textContent='Gemini API 키를 확인하고 있습니다…';
+      try{
+        const ended=await registerPersonalGeminiKey(val);
+        selectProviderInWizard('gemini');updateStep1AiStatusBadge();closeApiModal();
+        showToast(ended?'API 키 등록 완료. 체험판이 종료되었습니다. 키를 삭제해도 체험판으로 복귀하지 않습니다.':'✅ API 키가 이 브라우저에 저장되었습니다!');
+      }catch(e){status.textContent=wizardError(e)+' 기존 키와 체험판은 유지됩니다.'}
+      finally{btn.disabled=false}
     }
 
     function bytesToBase64Url(bytes) {
@@ -4164,8 +4030,9 @@ const obj=compact?{provider:decoded[0]==='G'?'gemini':familyProviders[Number(dec
         if(obj?.provider!=='gemini')throw Error('Gemini API 키만 사용할 수 있어요.');
         if (obj?.provider && obj?.apiKey) {
           const previous=getSavedApiKeys()[obj.provider];
-          if(previous&&previous!==obj.apiKey&&await wizardQuestion('등록된 API 키를 바꿀까요?','현재 브라우저에 등록된 Gemini API 키를 공유받은 키로 교체합니다. 기존 키는 별도로 보관해 주세요.',[['yes','공유받은 키 사용'],['no','기존 키 유지']])!=='yes')return;
-          setSavedApiKey(obj.provider, obj.apiKey);
+          if(previous&&previous!==obj.apiKey&&await wizardQuestion('등록된 API 키를 바꿀까요?','현재 브라우저에 등록된 Gemini API 키를 공유받은 키로 교체합니다. 기존 키는 별도로 보관해 주세요. 체험판을 쓰는 중이라면 등록 후 종료되며 복귀할 수 없습니다.',[['yes','공유받은 키 사용'],['no','기존 키 유지']])!=='yes')return;
+          if(liveRead(TRIAL_STORE).code&&await wizardQuestion('체험판을 종료하고 공유 API 키를 등록할까요?',TRIAL_PERSONAL_NOTICE+' 등록 후 키를 삭제해도 체험판으로 복귀하지 않습니다.',[['yes','등록하기'],['no','취소']])!=='yes')return;
+          try{await registerPersonalGeminiKey(obj.apiKey)}catch(e){showToast(wizardError(e)+' 기존 키와 체험판은 유지됩니다.',true);return}
           selectedProvider = obj.provider;
           localStorage.setItem(STORAGE_KEYS.PROVIDER, obj.provider);
           selectProviderInWizard(obj.provider);
@@ -4253,10 +4120,31 @@ function requireGeminiKey(provider,key){
  if(provider!=='gemini'||!String(key||'').trim())throw Error('Gemini API 키를 등록해 주세요.');
 }
 async function resolveAvailableGeminiModels(){return ['gemini-3.5-flash-lite']}
+async function validatePersonalGeminiKey(key){
+ requireGeminiKey('gemini',key);
+ const [model]=await resolveAvailableGeminiModels();
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model,{method:'GET',headers:{'x-goog-api-key':key},signal:controller.signal,cache:'no-store'});
+  const body=await r.json().catch(()=>null);
+  if(!r.ok)throw geminiRequestError(r.status,body,'key-check',model);
+  if(body?.name!=='models/'+model||(Array.isArray(body.supportedGenerationMethods)&&!body.supportedGenerationMethods.includes('generateContent')))throw Error('이 키로 사용할 Gemini 모델을 확인하지 못했습니다.');
+ }finally{clearTimeout(timer)}
+}
+function geminiRetryDelay(res,body){
+ const h=res.headers?.get('Retry-After'),d=body?.error?.details?.find(x=>String(x?.['@type']).endsWith('google.rpc.RetryInfo'))?.retryDelay;
+ const seconds=h&&/^[0-9]+(?:\.[0-9]+)?$/.test(h)?Number(h):h?(Date.parse(h)-Date.now())/1000:d&&/^\d+(?:\.\d+)?s$/.test(d)?parseFloat(d):60;
+ return Math.max(1000,Math.min(86400000,(Number.isFinite(seconds)?seconds:60)*1000));
+}
+function geminiCooldownError(kind,model,body){
+ const e=geminiRequestError(429,body||{error:{status:'RESOURCE_EXHAUSTED'}},kind,model);
+ const secs=Math.max(1,Math.ceil((limitedUntil-Date.now())/1000));
+ e.message+=' 최소 '+(secs<60?secs+'초':Math.ceil(secs/60)+'분')+' 후 다시 시도하세요. 일일 한도는 별도입니다.';
+ return e;
+}
 // Large schemas are for local checks only. Avoid expanding place fields in every nested list.
 function geminiConfig(kind,limit){
  const config={responseMimeType:'application/json',maxOutputTokens:limit};
- if(['dining','hubs','items'].includes(kind))config.temperature=0.1;
  if(['translation','wiz-flight','wiz-dom-train','wiz-dom-bus','wiz-rental','wiz-hotel','booking','st-receipt'].includes(kind))config.responseJsonSchema=guideSchema(kind);
  return config;
 }
@@ -4266,10 +4154,10 @@ function geminiRequestError(code,body,kind,model){
  const context=String(service.message||'')+' '+JSON.stringify(service.details||[]);
  const reason=['API_KEY_INVALID','API_KEY_SERVICE_BLOCKED','API_KEY_HTTP_REFERRER_BLOCKED','SERVICE_DISABLED','BILLING_DISABLED','API_KEY_EXPIRED'].find(k=>context.includes(k));
  let msg='Gemini가 요청을 처리하지 못했어요.';
- if(code===429)msg='Gemini 요청 한도에 도달했어요. 잠시 후 다시 시도해 주세요.';
+ if(code===429)msg='Google Gemini의 API 요청 또는 토큰 한도에 도달했어요. 앱의 체험 50회 제한과는 별개입니다. '+(trialActive()?'체험판은 배포자의 API 사용량을 확인해 주세요.':'Google AI Studio에서 프로젝트 사용량을 확인해 주세요.');
  else if(code===503||code===500)msg='Gemini 서버가 일시적으로 응답하지 않아요. 잠시 후 다시 시도해 주세요.';
  else if(reason==='API_KEY_HTTP_REFERRER_BLOCKED')msg='이 키에 허용된 웹사이트 주소를 확인해 주세요.';
- else if(reason==='API_KEY_INVALID'||reason==='API_KEY_EXPIRED'||/api key (not valid|expired|invalid)/i.test(context))msg='저장된 Gemini 키가 올바르지 않거나 만료됐어요. 내 API키 등록에서 확인해 주세요.';
+ else if(reason==='API_KEY_INVALID'||reason==='API_KEY_EXPIRED'||/api key (not valid|expired|invalid)/i.test(context))msg=kind==='key-check'?'입력한 Gemini API 키가 올바르지 않거나 만료됐어요. 키를 다시 확인해 주세요.':'저장된 Gemini 키가 올바르지 않거나 만료됐어요. 내 API키 등록에서 확인해 주세요.';
  else if(code===403||code===401||reason==='API_KEY_SERVICE_BLOCKED'||reason==='SERVICE_DISABLED')msg='이 키로 Gemini를 사용할 권한이 없어요. 키와 프로젝트의 서비스 설정을 확인해 주세요.';
  else if(code===404||/model .*not (found|supported)/i.test(context))msg='현재 프로젝트에서 이 Gemini 모델을 사용할 수 없어요.';
  else if(code===400){
@@ -4281,7 +4169,7 @@ function geminiRequestError(code,body,kind,model){
  }
  const e=new Error(msg+' ('+code+')');
  e.httpStatus=code;
- const title=({timeline:'전체 여행 일정',dining:'식당·카페',hubs:'거점별 장소',items:'개별 장소',translation:'회화 번역'})[kind]||'예약 사진';
+ const title=({timeline:'전체 여행 일정',dining:'식당·카페',hubs:'거점별 장소',items:'개별 장소',translation:'회화 번역','key-check':'API 키 확인'})[kind]||'예약 사진';
  // Do not echo raw provider messages, inputs, credentials, or arbitrary server fields.
  const field=context.match(/\b(responseJsonSchema|response_json_schema|responseSchema|responseMimeType|generationConfig|maxOutputTokens|inlineData|contents|temperature)\b/i)?.[0];
  e.diagnostic=[title,model,'HTTP '+code,status,reason,field].filter(Boolean).join(' · ');
@@ -4399,14 +4287,14 @@ function checkGuideShape(text,kind){
 
 async function requestGemini(provider,key,parts,limit,kind){
  requireGeminiKey(provider,key);
- if(key===limitedKey&&Date.now()<limitedUntil)throw Error('Gemini 한도에 도달했어요. 잠시 후 다시 시도해 주세요.');
  const [model]=await resolveAvailableGeminiModels();
+ if(key===limitedKey&&Date.now()<limitedUntil)throw geminiCooldownError(kind,model);
  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
  method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
  body:JSON.stringify({contents:[{parts}],generationConfig:geminiConfig(kind,limit)})});
  if(!res.ok){
-  if(res.status===429){limitedKey=key;limitedUntil=Date.now()+60000}
   let body;try{body=await res.json()}catch{}
+  if(res.status===429){limitedKey=key;limitedUntil=Date.now()+geminiRetryDelay(res,body);throw geminiCooldownError(kind,model,body)}
   throw geminiRequestError(res.status,body,kind,model);
  }
  const data=await res.json().catch(()=>{throw responseIssue('AI 응답 본문을 읽을 수 없어요.')}),candidate=data.candidates?.[0];
@@ -4542,9 +4430,7 @@ async function callSelectedAiVisionApi(provider,apiKey,prompt,base64Data,mimeTyp
     }
 
     function triggerScreenshotExtract(targetType) {
-      if (targetType === 'tab-booking' && isTripUserMode()) { showToast('사용자 권한에서는 예약 현황을 수정할 수 없습니다.', true); return; }
-      const shotScope = (targetType === 'tab-booking' || updating) ? 'trip-edit' : 'global';
-      const apiKey = availableKey(shotScope, updating?.id || currentTripId);
+      const apiKey = availableKey();
       if (!apiKey) {
         showToast('스크린샷 자동 입력을 사용하려면 먼저 AI API 키를 등록해 주세요!', true);
         openApiModal();
@@ -4584,9 +4470,7 @@ async function callSelectedAiVisionApi(provider,apiKey,prompt,base64Data,mimeTyp
     async function processScreenshotFile(file, targetType, extraCtx = {}) {
       const fileInput = extraCtx.fileInput || null;
       if (!file) return;
-      if (targetType === 'tab-booking' && isTripUserMode()) { if (fileInput) fileInput.value = ''; showToast('사용자 권한에서는 예약 현황을 수정할 수 없습니다.', true); return; }
-      const shotScope = (targetType === 'tab-booking' || updating) ? 'trip-edit' : 'global';
-      const apiKey = availableKey(shotScope, updating?.id || currentTripId);
+      const apiKey = availableKey();
       if (!apiKey) { if (fileInput) fileInput.value = ''; openApiModal(); return; }
 
       const btnMap = {
@@ -4760,9 +4644,9 @@ function spotKeys(x){
 function overlapsSpot(x,items){
  const ids=new Set(items.flatMap(spotKeys));return spotKeys(x).some(k=>ids.has(k));
 }
-function candidatePlaces(items,p,cat,ev,existing=[],relaxed=false){
+function candidatePlaces(items,p,cat,ev,existing=[]){
  const picked=[];
- for(const x of rankPlaces(items,p,cat,ev,true,relaxed)){
+ for(const x of rankPlaces(items,p,cat,ev,true)){
   const name=x.name.trim(),localName=typeof x.localName==='string'?x.localName.trim():'';
   const localArea=typeof x.localArea==='string'?x.localArea.trim():'';
   const branch=typeof x.branch==='string'?x.branch.trim():'';
@@ -4794,7 +4678,6 @@ function candidatePlaces(items,p,cat,ev,existing=[],relaxed=false){
   if(!commonTitle(item))continue;
   if(placeText(x.cuisine))item.cuisine=x.cuisine.trim().slice(0,14);
   
-  if(relaxed)item.relaxed=true;
   item.mapQuery=placeQuery(item);
   if(overlapsSpot(item,existing)||overlapsSpot(item,picked))continue;
   picked.push(item);
@@ -4808,7 +4691,6 @@ function searchSpotLinks(item,area,dom){
  return '<div class="spotLinks"><a href="'+escapeHtml(dom?u.naverSearch:u.search)+'" target="_blank" rel="noopener noreferrer">지도에서 확인 ↗</a></div>';
 }
 function spotAction(item,raw,group,a,b){
- if(isTripUserMode())return '';
  const index=raw.findIndex(x=>x.name===item.name&&x.localName===item.localName&&x.mapQuery===item.mapQuery);
  if(index<0)return '';
  return '<div class="place-actions-row"><button class="swapPlace" type="button" data-group="'+group+'" data-a="'+a+'" data-b="'+b+'" data-index="'+index+'" data-name="'+escapeHtml(item.name)+'" onclick="replaceSpot(this)">다른 장소로 교체</button><button class="swapPlace place-delete" type="button" onclick="removeSpot(this)">삭제</button></div>';
@@ -4865,7 +4747,6 @@ async function removeSpot(button){
  if(working)return;
  const rec=getCurrentTripRecord(),ref={...button.previousElementSibling.dataset};
  if(!rec)return;
- if(isTripUserMode(rec.id)){showToast('사용자 권한에서는 장소를 삭제할 수 없습니다.',true);return;}
  const old=spotList(rec.data,ref)?.[ref.index];if(!old||old.name!==ref.name)return showToast('목록이 변경됐어요. 다시 열어 주세요.',true);
  const ui=wizardProgress();working=true;
  try{
@@ -4948,21 +4829,21 @@ async function saveSpot(rec,ref,choice,bulk=null){
  if(live)await editCommit(rec.id,base,next);
  else{latest.data=editApply(latest.data,next);upsertTrip(latest)}
 }
-async function replaceSpot(button){
+async function replaceSpot(button){return withTrialWork(()=>replaceSpotUnlocked(button))}
+async function replaceSpotUnlocked(button){
  if(working)return;
  const rec=getCurrentTripRecord(),ref={...button.dataset};
  if(!rec)return;
- if(isTripUserMode(rec.id)){showToast('사용자 권한에서는 장소를 교체할 수 없습니다.',true);return;}
  const items=spotList(rec.data,ref),old=items?.[ref.index];
  if(!old||old.name!==ref.name){showToast('목록이 변경되었습니다. 다시 열어 주세요.',true);return}
  const p=placeProfile(rec.data),day=ref.group==='day'?rec.data.timelineDays[ref.a]:null;
  const ev=day?.events[ref.b],cat=ev?placeType(old,ev):ref.b;
- const key=availableKey('trip-edit',rec.id),trial=trialActive(),quota=trial?trialQuota():null;
+ const key=availableKey(),trial=trialActive(),quota=trial?trialQuota():null;
  const ui=wizardProgress(p);working=true;
  try{
   const actions=[['direct','직접 입력'],['cancel','취소']];
-  if(key&&(!trial||quota.count<50))actions.unshift(['ai','AI로 다른 장소 찾기']);
-  const mode=await ui.ask(old.name+' 교체','이 추천 카드 한 곳만 바뀝니다. 일정 제목, 지도 경유지, 찜, 예약은 유지됩니다. '+(liveRead(LIVE_ROOMS)[rec.id]?'공유 참여자에게도 반영됩니다. ':'')+(trial?'AI 교체 저장 시 체험 1회 차감.':key?'AI 요청 시 이용료가 발생할 수 있습니다.':'AI 추천은 키 등록 후 가능합니다.'),actions);
+  if(key&&(!trial||quota.count<TRIAL_LIMIT))actions.unshift(['ai','AI로 다른 장소 찾기']);
+  const mode=await ui.ask(old.name+' 교체','이 추천 카드 한 곳만 바뀝니다. 일정 제목, 지도 경유지, 찜, 예약은 유지됩니다. '+(liveRead(LIVE_ROOMS)[rec.id]?'공유 참여자에게도 반영됩니다. ':'')+(trial?(quota.count>=TRIAL_LIMIT?TRIAL_LIMIT_MESSAGE:'AI 교체 저장 시 체험 1회 차감.'):key?'AI 요청 시 이용료가 발생할 수 있습니다.':'AI 추천은 키 등록 후 가능합니다.'),actions);
   if(mode==='cancel')return;
   let list=[];
   if(mode==='direct'){
@@ -4984,7 +4865,7 @@ async function replaceSpot(button){
    if(result==='skip')continue;
    ui.show('추천 장소를 저장하고 있어요','잠시만 기다려 주세요.');
    await saveSpot(rec,ref,choice);
-   if(mode==='ai'&&trial){localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));paintTrial()}
+   if(mode==='ai'&&trial){recordTrialUse(quota)}
    if(currentTripId===rec.id){
     currentTripData=getCurrentTripRecord().data;
     if(ev)renderDaySelectorAndTimeline();else renderFoodHubTab();
@@ -5000,11 +4881,9 @@ function placeProfile(data){
  const p=data.planInput||{};
  return {...p,mode:p.mode||(isCurrentTripDomestic()?'domestic':'international'),guestText:p.guestText||data.tripMeta?.travelers||'',destination:p.destination||data.tripMeta?.title};
 }
-function placeRules(p,relaxed=false){
+function placeRules(p){
  const domestic=p.mode==='domestic';
- const minRating=relaxed?'3.8':'4.0';
- const radiusRule=relaxed?'기준점에서 이동 30분 이내 또는 인근 역·인접 상권까지 반경을 넓혀 탐색한다.':'기준점에서 이동 20분 이내(도보 우선) 범위에서 탐색한다.';
- return '실재와 지점명이 확실한 곳만 known:true로 작성한다. 조건에 맞는 확실한 곳이 없으면 절대 상호를 지어내거나 억지로 개수를 채우지 말고 빈 배열([])이나 확실한 1~2곳만 반환한다. 한글 통용명 name, 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 chain:true와 branch. '+radiusRule+' 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 인증 추측 금지. areaKo는 실제 동네·역·거리 위치만, distance는 기준점에서 도보/대중교통/차량으로 이동하는 소요시간(예: 도보 약 5분), hours는 아는 영업시간만. 모르는 소요시간·영업시간은 생략, 추측 금지. '+(domestic?'국내 카카오맵 '+minRating+' 이상 우선'+(relaxed?'(조건 완화 · 인근 상권 포함). ':'(식당 리뷰 100개+, 카페 50개+ 우대). ')+'네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점 '+minRating+' 이상 우선'+(relaxed?'(조건 완화 · 인근 역·상권 포함). ':'(유명·대표 매장 우선). ')+'rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
+ return '실재와 지점이 확실한 곳만 known:true. 한글 통용명 name, 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 chain:true와 branch. 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 인증 추측 금지. areaKo는 실제 동네·역·거리 위치만, distance는 기준점에서 도보/대중교통/차량으로 이동하는 소요시간(예: 도보 약 5분), hours는 아는 영업시간만. 모르는 소요시간·영업시간은 생략, 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
 }
 function placeType(x,ev={}){
  const s=x.tag||x.type||ev.badge||'';
@@ -5088,7 +4967,7 @@ function domesticRatingEntries(x){
  return out;
 }
 
-function rankPlaces(items,p,category,ev={},incoming=false,relaxed=false){
+function rankPlaces(items,p,category,ev={},incoming=false){
  const dom=p.mode==='domestic',infant=p.guests?.infant>0||/영유아\s*[1-9]/.test(p.guestText);
  const child=infant||p.guests?.child>0||/아동\s*[1-9]/.test(p.guestText)||/아이와/.test(p.themes);
  const ranked=[];
@@ -5103,15 +4982,15 @@ function rankPlaces(items,p,category,ev={},incoming=false,relaxed=false){
   if(infant&&(has('counterOnly','noStroller')||/(?:다찌|닷지|카운터|바)\s*석?\s*(?:전용|만|뿐)|유모차 (?:진입|입장) 불가|영유아 입장 불가/.test(text)))continue;
   const facts=dom?domesticPlaceFacts(x):null;
   const [score,n]=dom?[facts.kakaoRating||0,facts.kakaoReviewCount||0]:placeScore(x);
-  const isRelaxed=relaxed||x.relaxed===true;
   const [min,limit]=dom?([ 'food','cafe'].includes(cat)?[4,cat==='food'?100:50]:[0,0]):placeLimits[cat];
   const [, ,floor=4,reviews=50]=placeLimits[cat]||[];
-  const scoreFloor=isRelaxed?3.8:(dom?4:floor);
-  const reviewFloor=isRelaxed?15:reviews;
-  if(x.ratingSource!=='manual'&&score&&score<scoreFloor&&min&&(!dom||incoming||isRelaxed))continue;
-  if(x.ratingSource!=='manual'&&!dom&&n&&n<reviewFloor&&!/소도시|외곽|농촌/.test([p.destination,p.specialNotes].join(' ')))continue;
+  if(x.ratingSource!=='manual'&&score&&score<(dom?4:floor)&&min&&(!dom||incoming))continue;
+  if(x.ratingSource!=='manual'&&!dom&&n&&n<reviews&&!/소도시|외곽|농촌/.test([p.destination,p.specialNotes].join(' ')))continue;
   const notes=[];
-  if(isRelaxed||(score&&min&&score<min)||(!dom&&n&&limit&&n<limit))notes.push('추천 기준 완화');
+  if(!dom){
+   if(!score||!n)notes.push('영업 여부는 방문 전 확인하세요');
+   else if(score<min||n<limit)notes.push('추천 기준 완화');
+  }
   if(infant&&['food','cafe'].includes(cat))notes.push('테이블석·아기의자 확인');
   if(/효도/.test(p.themes)&&has('stairs','steep'))notes.push('계단·경사 주의');
   if(/렌터카/.test(p.transports)&&has('noParking'))notes.push('주차 불가');
@@ -5219,7 +5098,6 @@ const placeExample='{"name":"한국어 통용명","localName":"현지 상호","l
 async function recommendDining(data,p,key,ui,mode,target=null){
  const jobs=[];
  const retry=mode==='shortage';
- const relaxed=mode==='relaxed'||retry;
  for(const {e,info,request} of mealSlots(data,p)){
   if(target&&e!==target)continue;
   if(retry&&(info.meal?info.food>=2:info.coffee>0))continue;
@@ -5231,8 +5109,8 @@ async function recommendDining(data,p,key,ui,mode,target=null){
  let added=0,error;
  for(let i=0;i<jobs.length;i+=3){
   const batch=jobs.slice(i,i+3);
-  ui.show(retry?'추천이 부족한 시간대를 1회 재확인하고 있어요':(relaxed?'조건을 완화하여 식당과 카페를 더 찾고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요'),batch.map(j=>j.request.title).join(' · ')+' ('+(1+i/3)+' / '+Math.ceil(jobs.length/3)+')');
-  const prompt=placeRules(p,relaxed)+' 각 id의 시간·동선에 맞는 식당(food)과 카페(cafe)를 최대 요청 수 이내로 작성한다. 조건에 맞는 확실한 곳이 없으면 0개(빈 배열 [])를 허용하며 절대 억지로 채우지 않는다. 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
+  ui.show(retry?'추천이 부족한 시간대를 한 번 더 확인하고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요',batch.map(j=>j.request.title).join(' · ')+' ('+(1+i/3)+' / '+Math.ceil(jobs.length/3)+')');
+  const prompt=placeRules(p)+(retry?' 해당 지역에서 지점명이 분명한 곳을 우선하고 필요하면 인근 역까지 범위를 넓힌다.':'')+' 각 id의 시간·동선에 가까운 식당(food)과 카페(cafe)를 요청 수만큼 같은 형식으로. 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
   try{
    const rows=await requestRecommendations(key,ui,'dining',prompt,batch.map(j=>j.request));
    for(const {e,request:q} of batch){
@@ -5241,7 +5119,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
     const list=e.places||=[];
     for(const k of ['food','cafe']){
      if(!q[k])continue;
-     const picks=candidatePlaces(row[k],p,k,e,list,relaxed).slice(0,q[k]);
+     const picks=candidatePlaces(row[k],p,k,e,list).slice(0,q[k]);
      for(const x of picks){list.push({...x,tag:k==='food'?'식당':'카페'});added++}
     }
    }
@@ -5250,7 +5128,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
  if(error&&!added)throw error;
  return {added,error};
 }
-async function recommendPools(data,p,key,ui,mode,onlyHub,cat,relaxed=false){
+async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
  if(mode==='food'||mode==='gap')return recommendDining(data,p,key,ui,mode);
  const hubs=data.hubPlacesData=inputHubs(p,data.hubPlacesData);
  if(!hubs.length&&mode==='place')throw Error('여행지별 가볼만한 곳에서 거점을 추가하거나 희망 장소 또는 숙소를 먼저 저장해 주세요.');
@@ -5265,15 +5143,15 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat,relaxed=false){
  let added=0,error;
  for(let i=0;i<jobs.length;i+=2){
   const batch=jobs.slice(i,i+2);
-  ui.show(relaxed?'조건을 완화하여 주변 장소를 더 찾고 있어요':'선택한 거점 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(i/2+1)+' / '+Math.ceil(jobs.length/2)+')');
-  const prompt=placeRules(p,relaxed)+' count는 분류별 최대 수이며 조건에 맞는 곳이 없으면 0개(빈 배열 [])를 허용한다. 억지로 채우거나 지어내지 말 것. food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
+  ui.show('선택한 거점 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(i/2+1)+' / '+Math.ceil(jobs.length/2)+')');
+  const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 목표 수. food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
   try{
    const rows=await requestRecommendations(key,ui,'hubs',prompt,batch.map(j=>j.request));
    for(const {h,request} of batch){
     const row=rows.find(x=>diningName(x.hubName)===diningName(h.hubName))||rows.find(x=>x.hubId===h.hubId&&!x.hubName);
     if(!row)continue;
     for(const [k,n] of Object.entries(request.count)){
-     const list=h.categories[k],picks=candidatePlaces(row.categories[k],p,k,{},list,relaxed).slice(0,n);
+     const list=h.categories[k],picks=candidatePlaces(row.categories[k],p,k,{},list).slice(0,n);
      list.push(...picks);added+=picks.length;
     }
    }
@@ -5288,36 +5166,31 @@ async function refreshLists(rec,food,p,key,ui){
  if(result.error)ui.partialWarning=wizardError(result.error);
  return result.added?data:null;
 }
-async function addDiningToTrip(dayIndex=null,eventIndex=null){
+async function addDiningToTrip(dayIndex=null,eventIndex=null){return withTrialWork(()=>addDiningToTripUnlocked(dayIndex,eventIndex))}
+async function addDiningToTripUnlocked(dayIndex=null,eventIndex=null){
  if(working)return;
- const rec=getCurrentTripRecord();
+ const rec=getCurrentTripRecord(),key=availableKey();
  if(!rec)return;
- if(isTripUserMode(rec.id)){showToast('사용자 권한에서는 일정 장소를 추가할 수 없습니다.',true);return;}
- const key=availableKey('trip-edit',rec.id);
  if(!key){openApiModal();return}
  const trial=trialActive(),quota=trial?trialQuota():null;
- if(trial&&quota.count>=50){showToast('체험 횟수를 모두 사용했습니다.',true);return}
+ if(trial&&quota.count>=TRIAL_LIMIT){showToast(TRIAL_LIMIT_MESSAGE,true);return}
  const data=editClone(rec.data);
  const ui=wizardProgress(placeProfile(data));working=true;
  try{
   const day=data.timelineDays[dayIndex],target=day?.events?.[eventIndex];
   if(dayIndex!==null&&(!target||!liveEqual(currentTripData?.timelineDays?.[dayIndex]?.events?.[eventIndex],target)))return showToast('일정이 바뀌었어요. 다시 열어 주세요.',true);
-  const ratingOrg=placeProfile(data).mode==='domestic'?'카카오맵':'Google';
-  const scope=target?'Day '+(dayIndex+1)+' · '+(target.time||'')+' '+target.title+' 일정에서 '+ratingOrg+' 평점 3.8 이상·인근 역/상권까지 반경을 넓혀 추가 후보를 찾아요. ':'전체 부족한 일정에서 '+ratingOrg+' 평점 3.8 이상·인근 역/상권까지 반경을 넓혀 추가 후보를 찾아요. ';
-  if(await ui.ask(target?'조건을 완화하여 더 찾아볼까요?':'부족한 일정을 조건 완화해 더 찾아볼까요?',scope+'기존 추천과 찜은 유지됩니다. '+(trial?'저장하면 체험 1회가 차감됩니다.':'추가 AI 요청이 발생할 수 있습니다.')+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 참여자에게도 반영됩니다.':''),[['ok','조건 완화해 찾아보기'],['no','취소']])!=='ok')return;
+  const scope=target?'Day '+(dayIndex+1)+' · '+(target.time||'')+' '+target.title+'에만 부족한 추천을 추가해요. ':'전체 일정에서 부족한 곳만 추가합니다. ';
+  if(await ui.ask(target?'이 일정에서만 더 찾을까요?':'전체 일정에서 더 찾을까요?',scope+'기존 추천과 찜은 유지됩니다. '+(trial?'저장하면 체험 1회가 차감됩니다.':'추가 AI 요청이 발생할 수 있습니다.')+(liveRead(LIVE_ROOMS)[rec.id]?' 공유 참여자에게도 반영됩니다.':''),[['ok','추천 장소 추가'],['no','취소']])!=='ok')return;
   let result;
-  try{result=await recommendDining(data,placeProfile(data),key,ui,'relaxed',target)}
+  try{result=await recommendDining(data,placeProfile(data),key,ui,'gap',target)}
   catch(err){
    if(!err.guideStopped)await ui.ask('식당·카페를 더 찾지 못했어요',wizardError(err)+' 기존 일정과 추천은 그대로예요.',[['ok','확인']],err.diagnostic);
    return;
   }
-  if(!result.added){
-   await ui.ask('조건에 맞는 장소를 찾지 못했어요',ratingOrg+' 평점 3.8 이상과 반경 확장 조건으로 찾아보았지만 추가할 만한 새로운 식당·카페를 찾지 못했습니다. 기존 목록은 그대로 유지됩니다.',[['ok','확인']]);
-   return;
-  }
+  if(!result.added){showToast('새로 추가된 장소가 없습니다.');return}
   ui.show('추천 장소를 저장하고 있어요','기존 일정과 함께 저장합니다.');
   await saveSpot(rec,{group:'day'},null,data);
-  if(trial)localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));
+  if(trial)recordTrialUse(quota);
   paintTrial();currentTripData=getCurrentTripRecord().data;renderDaySelectorAndTimeline();if(result.error)await ui.ask('찾은 곳까지 저장했어요',wizardError(result.error)+' 남은 곳은 나중에 더 찾을 수 있어요.',[['ok','확인']],result.error.diagnostic);
   else showToast('추천 장소를 추가했습니다.');
  }catch(e){await ui.ask('추천 장소를 저장하지 못했습니다',wizardError(e),[['ok','확인']],e.diagnostic)}
@@ -5810,8 +5683,7 @@ async function wizardQuestion(title,message,choices){
     }
 async function generateAiGuidebook(fast=false){
  if(working)return;
- if(trialActive()&&navigator.locks)return navigator.locks.request('yeogi-guide',{ifAvailable:true},lock=>lock?runGuide(fast):showToast('다른 창에서 가이드북을 만드는 중입니다.',true));
- return runGuide(fast);
+ return withTrialWork(()=>runGuide(fast));
 }
 async function runGuide(fast=false){
       if(working)return;
@@ -5823,15 +5695,25 @@ async function runGuide(fast=false){
       if(!partial&&payload.rentalPickup&&payload.rentalReturn&&payload.rentalReturn<=payload.rentalPickup){goToWizardStep(2);showToast('렌터카 반납 일시는 인수 일시보다 늦어야 합니다.',true);return}
       if(!partial&&payload.hotels.some(h=>h.checkOut&&h.checkIn&&h.checkOut<=h.checkIn)){goToWizardStep(3);alert('체크아웃은 체크인 다음 날부터 가능합니다.');return}
       if(edit&&manual&&edit.base.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000&&await wizardQuestion('여행 기간만 바꿀까요?','기존 일차별 일정은 그대로 유지됩니다.',[['ok','기간만 변경'],['cancel','돌아가기']])!=='ok')return;
-      if(edit&&isTripUserMode(edit.id)){showToast('사용자 권한에서는 여행 일정을 수정할 수 없습니다.',true);return;}
       const personal = (document.getElementById('wiz-apikey-input').value || getSavedApiKeys()[selectedProvider] || '').trim();
-const useTrial=!manual&&!personal&&trialActive(),apiKey=personal||availableKey(edit?'trip-edit':'global',edit?.id);
+const useTrial=!manual&&!personal&&trialActive(),apiKey=personal||availableKey();
 const quota=useTrial?trialQuota():null;
-if(useTrial&&quota.count>=50){await wizardQuestion('체험 횟수를 모두 사용했습니다','한국 시간 0시와 낮 12시에 다시 이용할 수 있어요. 직접 수정은 계속 가능합니다.',[['ok','확인']]);return}
-function recordUse(){if(useTrial){localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));paintTrial()}}
+if(useTrial&&quota.count>=TRIAL_LIMIT){await wizardQuestion('체험 횟수를 모두 사용했습니다',TRIAL_LIMIT_MESSAGE,[['ok','확인']]);return}
+function recordUse(){if(useTrial){recordTrialUse(quota)}}
       if (!manual&&!apiKey) { goToWizardStep(6);showToast(edit?'AI 없이 수정하려면 정보만 수정하고 일정 유지를 선택하세요.':'Gemini API 키를 등록한 뒤 가이드북을 생성해 주세요.');return; }
  if(!manual){try{requireGeminiKey(selectedProvider,apiKey)}catch(e){goToWizardStep(6);showToast(e.message);return}}
-      if(!manual&&!useTrial&&personal)setSavedApiKey(selectedProvider, personal);working=true;goToWizardStep(6);
+      if(!manual&&!useTrial&&(personal!==(getSavedApiKeys().gemini||'')||liveRead(TRIAL_STORE).code)){
+ working=true;
+ const msg=byInviteId('wiz-apikey-saved-msg');msg.textContent='Gemini API 키를 확인하고 있습니다…';
+ try{
+  const ended=await registerPersonalGeminiKey(personal);
+  msg.textContent='확인된 API 키를 저장했습니다.';
+  byInviteId('wiz-trial-key-notice').hidden=!liveRead(TRIAL_STORE).code;
+  if(ended)showToast('개인 API 키가 등록되어 체험판이 종료되었습니다.');
+ }catch(e){goToWizardStep(6);msg.textContent=wizardError(e)+' 기존 키와 체험판은 유지됩니다.';showToast(msg.textContent,true);return}
+ finally{working=false}
+}
+working=true;goToWizardStep(6);
 
       const genBtn = document.getElementById('wiz-generate-btn');
       const loadBox = document.getElementById('wiz-loading-box');
@@ -5877,19 +5759,20 @@ if(!manual){
  if(!dining.error&&!prior){
   try{
    const extra=await recommendDining(guideJson,payload,apiKey,statusUI,'shortage');
-   dining.added=(dining.added||0)+(extra.added||0);
    dining.error=extra.error;
   }catch(err){if(err.guideStopped)throw err;dining.error=err}
  }
- if(dining.error&&edit)throw dining.error;
+ if(dining.error&&(edit||!dining.added))throw dining.error;
  const slots=mealSlots(guideJson,payload);
  const missing=slots.filter(x=>x.info.meal?!x.info.food:!x.info.coffee);
  const meals=slots.filter(x=>x.info.meal);
  if(!slots.length&&guideJson.timelineDays.length>1&&!guideJson.timelineDays.some(d=>d.events.some(fixedMeal)))
   throw Error('AI가 식사 시간을 빠뜨려 저장하지 않았어요. 여행 조건은 그대로예요.');
+ if((meals.length&&meals.every(x=>!x.info.food))||(slots.length&&missing.length===slots.length))
+  throw Error('일정에 넣을 식당·카페를 확인하지 못해 저장하지 않았어요. 입력한 조건은 그대로예요.');
  if(prior&&mealSlots(prior,placeProfile(prior)).some(x=>x.info.food)&&!meals.some(x=>x.info.food))
   throw Error('조정된 일정에 식당 추천이 없어 기존 가이드북을 유지했어요.');
- if(missing.length)poolWarning=missing.length+'개 식사·간식 일정에 조건에 맞는 추천 장소가 없어요. 각 일정에서 조건을 완화해 더 찾아볼 수 있어요. ';
+ if(missing.length)poolWarning=missing.length+'개 식사·간식 일정에 추천이 없어요. 일정에서 더 찾을 수 있어요. ';
  const hubSource=prior?.hubPlacesData||(edit?visibleHubs(edit.record.data).filter(h=>h.manualHub).map(h=>({...h,categories:normalizeHubCategories({})})):[]);
  guideJson.hubPlacesData=inputHubs(payload,hubSource);
  const outcome=dining.error?dining:await recommendPools(guideJson,payload,apiKey,statusUI,'build');
@@ -6003,27 +5886,21 @@ statusUI.close();        document.getElementById('wizard-modal').inert=false;wor
       }
     }
 
-async function loadMoreCategoryPlaces(hubIdx,catKey=null){
+async function loadMoreCategoryPlaces(hubIdx,catKey=null){return withTrialWork(()=>loadMoreCategoryPlacesUnlocked(hubIdx,catKey))}
+async function loadMoreCategoryPlacesUnlocked(hubIdx,catKey=null){
  if(working)return;
- const rec=getCurrentTripRecord();
+ const key=availableKey(),rec=getCurrentTripRecord();
  if(!rec)return;
- if(isTripUserMode(rec.id)){showToast('사용자 권한에서는 추가 추천을 받을 수 없습니다.',true);return;}
- const key=availableKey('trip-edit',rec.id);
  if(!key)return openApiModal();
  const data=editClone(rec.data),h=visibleHubs(data)[hubIdx],quota=trialActive()?trialQuota():null;
  if(!h||(catKey!==null&&!Object.hasOwn(placeLimits,catKey)))return;
- if(quota&&quota.count>=50)return showToast('이번 체험 횟수를 모두 사용했어요.',true);
- const relaxed=catKey!==null;
- const ratingOrg=placeProfile(data).mode==='domestic'?'카카오맵':'Google';
+ if(quota&&quota.count>=TRIAL_LIMIT)return showToast(TRIAL_LIMIT_MESSAGE,true);
  const ui=wizardProgress(placeProfile(data));working=true;
  try{
-  const result=await recommendPools(data,placeProfile(data),key,ui,'single',h,catKey,relaxed);
-  if(!result.added){
-   await ui.ask('조건에 맞는 장소를 찾지 못했어요',relaxed?ratingOrg+' 평점 3.8 이상과 반경 확장 조건으로 찾아보았지만 추가할 만한 새로운 장소를 찾지 못했습니다. 기존 목록은 그대로 유지됩니다.':'현재 조건에 맞는 주변 장소를 찾지 못했습니다. 각 카테고리에서 조건을 완화해 다시 찾아볼 수 있습니다.',[['ok','확인']]);
-   return;
-  }
+  const result=await recommendPools(data,placeProfile(data),key,ui,'single',h,catKey);
+  if(!result.added)return showToast('새로 추가할 장소가 없어요. 기존 목록은 그대로예요.');
   await saveSpot(rec,{group:'hub'},null,data);
-  if(quota){localStorage.setItem(quota.name,JSON.stringify({period:quota.period,count:quota.count+1}));paintTrial()}
+  if(quota){recordTrialUse(quota)}
   if(currentTripId===rec.id){currentTripData=getCurrentTripRecord().data;renderFoodHubTab()}
   showToast(result.added+'곳을 추가했어요.');
  }catch(e){if(!e.guideStopped)await ui.ask('추가하지 못했어요',wizardError(e),[['ok','확인']],e.diagnostic)}
@@ -6206,14 +6083,12 @@ function scrollGuidePanelStart(force=false){
  if(delta<0||force)window.scrollBy({top:delta,behavior:'instant'});
 }
 setupTripToolbars();
-    function renderGuidebookView(initialTab = 'timeline', initialDay = 0) {
+    function renderGuidebookView() {
       titleEditId=null;
-      editingChecklistCatIdx=null;
-      editingChecklistItem=null;
       liveStop();
       document.getElementById('home-view').classList.add('hidden');
       document.getElementById('guide-view').classList.remove('hidden');
-      currentDayIndex = Number.isInteger(initialDay) && initialDay >= 0 ? initialDay : 0;
+      currentDayIndex = 0;
       currentFoodHub = 'ALL';
       selectedPlaceCategories = [];
       collapsedCategoryBoxes = {};
@@ -6234,39 +6109,33 @@ setupTripToolbars();
       const meta = currentTripData?.tripMeta || {};
       const rec = getCurrentTripRecord();
       const wishCount = (rec?.wishlist || []).length;
-      const shareRole = getTripShareRole(rec?.id);
-      const userOnly = shareRole === 'user';
-      const roleBannerHtml = userOnly
-        ? '<span class="share-role-badge is-user">👤 사용자 권한 · 메모·지출·준비물·번역기</span>'
-        : (shareRole === 'editor' ? '<span class="share-role-badge is-editor">✏️ 편집자 권한 · 전체 편집 가능</span>' : '');
 
       document.getElementById('guide-header-card').innerHTML = `
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="edit-header-meta" class="inline-flex items-center px-3 py-1 rounded-full bg-terracottaLight text-terracotta text-xs font-bold">${escapeHtml(meta.dateRange || '')} &nbsp;·&nbsp; ${escapeHtml(meta.travelers || '')}</span>
-            <div class="flex flex-wrap items-center gap-2">
-              ${roleBannerHtml}
+            <div class="flex items-center gap-2">
               <div id="live-sync-status" class="text-xs font-semibold text-sage" role="status">내 기기에 저장된 여행</div>
               <button type="button" onclick="liveRetry()" id="live-retry-btn" class="hidden text-xs underline text-terracotta font-bold min-h-[32px]">다시 연결하기</button>
             </div>
           </div>
           <h1 class="font-serif text-xl sm:text-3xl font-extrabold text-navy leading-snug guide-title-line">
             <span id="edit-header-flag">${escapeHtml(meta.countryFlag || '🧭')}</span>
-            <button type="button" id="edit-header-title" class="guide-title-text ${userOnly ? 'is-readonly' : ''}" ${userOnly ? 'tabindex="-1"' : 'title="제목을 눌러 수정" aria-label="가이드북 제목 수정" onclick="beginGuideTitleEdit()"'}>${escapeHtml(meta.title || '맞춤 여행 가이드북')}</button>
+            <button type="button" id="edit-header-title" class="guide-title-text" title="제목을 눌러 수정" aria-label="가이드북 제목 수정" onclick="beginGuideTitleEdit()">${escapeHtml(meta.title || '맞춤 여행 가이드북')}</button>
             <input type="text" id="edit-header-title-input" class="guide-title-input" aria-label="가이드북 제목" maxlength="160" hidden onkeydown="guideTitleKey(event)" onblur="finishGuideTitleEdit(true)">
           </h1>
-
-          <div class="pt-2 border-t border-[#F2F4F6] flex items-center gap-2 overflow-x-auto sm:flex-wrap no-scrollbar pb-0.5">
-            ${userOnly ? '' : `
-            <button type="button" onclick="openTripEditor()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs sm:text-sm font-bold transition cursor-pointer shrink-0 whitespace-nowrap">✏️ 여행 수정하기</button>
-            <button type="button" onclick="openTripHistory()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs sm:text-sm font-bold transition cursor-pointer shrink-0 whitespace-nowrap">🕘 이전 버전 복구</button>
-            <button type="button" onclick="openGuidebookShare(currentTripId)" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs sm:text-sm font-bold shadow-[0_4px_12px_rgba(49,130,246,0.22)] transition cursor-pointer shrink-0 whitespace-nowrap">
+          <div class="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
+            ${meta.mealRhythm ? `<span class="px-3 py-1 rounded-full bg-[#F2F4F6] text-[#333D4B] font-semibold">🍽️ ${escapeHtml(meta.mealRhythm)}</span>` : ''}
+            ${meta.currency ? `<span class="px-3 py-1 rounded-full bg-[#F2F4F6] text-[#333D4B] font-semibold">💱 ${escapeHtml(meta.currency)}</span>` : ''}
+            <span id="header-wishlist-badge" class="px-3 py-1 rounded-full bg-terracotta text-white font-bold">★ 찜한 곳 ${wishCount}개</span>
+          </div>
+          <div class="pt-2 border-t border-[#F2F4F6] flex flex-wrap gap-2">
+            <button type="button" onclick="openTripEditor()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs sm:text-sm font-bold transition cursor-pointer">✏️ 여행 수정하기</button>
+            <button type="button" onclick="openTripHistory()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-navy text-xs sm:text-sm font-bold transition cursor-pointer">🕘 이전 버전 복구</button>
+            <button type="button" onclick="openGuidebookShare(currentTripId)" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs sm:text-sm font-bold shadow-[0_4px_12px_rgba(49,130,246,0.22)] transition cursor-pointer">
               🔗 가이드북 공유
             </button>
-            <button type="button" onclick="saveGuidebookFile(currentTripId)" class="px-3.5 py-2.5 rounded-xl bg-[#E6EFFD] hover:bg-[#D4E4FC] text-[#245496] text-xs sm:text-sm font-bold transition cursor-pointer shrink-0 whitespace-nowrap">
-              💾 파일로 저장
-            </button>`}
-            <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${(!userOnly && liveRead(LIVE_ROOMS)[rec?.id])?'':'hidden'} px-3 py-2.5 rounded-xl bg-[#FFF5F5] text-[#D92D20] text-xs font-bold cursor-pointer">실시간 공유 해제</button>
+            <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} px-3 py-2.5 rounded-xl bg-[#FFF5F5] text-[#D92D20] text-xs font-bold cursor-pointer">실시간 공유 해제</button>
             <button type="button" onclick="showHomeView()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] text-xs font-bold transition cursor-pointer">
               ← 내 목록
             </button>
@@ -6275,9 +6144,7 @@ setupTripToolbars();
       `;
 
       syncPhrasesTabForTripMode();
-      const targetTab = (initialTab === 'phrases' && isCurrentTripDomestic()) ? 'phrases' : (initialTab || 'timeline');
-      switchGuideTab(targetTab, true);
-      syncAppHistory('push', { view: 'guide', tripId: currentTripId, tab: targetTab, day: currentDayIndex });
+      switchGuideTab('timeline');
       liveStart(currentTripId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -6289,7 +6156,7 @@ setupTripToolbars();
       if (badge) badge.textContent = `★ 찜한 곳 ${cnt}개`;
     }
 
-    function switchGuideTab(tabName, skipHistory = false) {
+    function switchGuideTab(tabName) {
       const previous=document.querySelector('.guide-tab-btn[aria-pressed="true"]')?.dataset.tab;
       document.querySelectorAll('.guide-tab-btn').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.tab===tabName)));
       document.getElementById('dateToolbar').hidden=tabName!=='timeline';
@@ -6303,7 +6170,6 @@ setupTripToolbars();
       else if (tabName === 'info') renderInfoTab();
       else if (tabName === 'phrases') { renderPhrasesTab(); renderChecklistTab(); }
       else if (tabName === 'memo') renderFamilyMemoTab();
-      if(!skipHistory && previous && previous!==tabName) syncAppHistory('push', { view: 'guide', tripId: currentTripId, tab: tabName, day: currentDayIndex });
       if(previous!==tabName)scrollGuidePanelStart();
     }
 
@@ -6455,7 +6321,7 @@ function renderEventKind(ev){
  return '<span class="place-tone place-kind event-kind" data-place-category="'+category+'">'+(category==='other'?'':meta.icon+' ')+escapeHtml(label)+'</span>';
 }
 function openTimelineEventEditor(dayIndex,eventIndex){
- if(tripEditBusy||isTripUserMode())return;
+ if(tripEditBusy)return;
  const ev=currentTripData?.timelineDays?.[dayIndex]?.events?.[eventIndex];
  if(!ev)return;
  openDirectEditor();
@@ -6488,10 +6354,9 @@ function openTimelineEventEditor(dayIndex,eventIndex){
       const events = dayObj.events || [];
       const isDomestic = isCurrentTripDomestic();
 
-const userOnly = isTripUserMode();
-const gapCount=userOnly?0:diningGaps(currentTripData).length;
+const gapCount=diningGaps(currentTripData).length;
 
-container.innerHTML=(gapCount?'<p class="text-sm text-sage font-bold p-2">일부 일정에 조건에 맞는 식당이나 카페가 부족해요. 조건을 완화해 더 찾아볼 수 있어요.</p><button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage font-bold" onclick="addDiningToTrip()">조건을 완화하여 부족한 일정 더 찾아보기 · '+gapCount+'개 일정</button>':'')+events.map((ev, evIdx) => {
+container.innerHTML=(gapCount?'<p class="text-sm text-sage font-bold p-2">일부 일정에 식당이나 카페를 충분히 추천하지 못했어요. 아래 버튼으로 더 찾아볼 수 있어요.</p><button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage font-bold" onclick="addDiningToTrip()">전체 일정에서 부족한 곳 채우기 · '+gapCount+'개 일정</button>':'')+events.map((ev, evIdx) => {
  const places=rankPlaces(ev.places,placeProfile(currentTripData),null,ev);
 const dining=diningInfo({...ev,places});
         const wishInEv = places.filter(p => isSpotWishlisted((p.name || '').trim())).length;
@@ -6536,7 +6401,7 @@ const dining=diningInfo({...ev,places});
                 ${wishInEv > 0 ? `<span class="px-2.5 py-1 rounded-full bg-terracotta text-white text-xs font-extrabold">★ 찜 ${wishInEv}</span>` : ''}
               </div>
               <div class="event-actions">
-                ${userOnly ? '' : `<button type="button" class="event-edit-button" onclick="openTimelineEventEditor(${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+' 수정하기')}">✎ 이 일정 수정</button>`}
+                <button type="button" class="event-edit-button" onclick="openTimelineEventEditor(${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+' 수정하기')}">✎ 이 일정 수정</button>
                 <button type="button" class="event-collapse-button" onclick="toggleEventCollapse(${evIdx})" aria-expanded="true" aria-controls="ev-body-${evIdx}" id="ev-toggle-btn-${evIdx}">접기 ▲</button>
               </div>
             </div>
@@ -6549,20 +6414,17 @@ const dining=diningInfo({...ev,places});
             <div id="ev-body-${evIdx}" class="space-y-3.5">
               ${transitHtml}
               ${tipsHtml}
-              ${placesHtml || ((dining.meal || dining.cafe) ? '<div class="rounded-2xl p-4 text-center text-xs text-gray-500 bg-ivory/70 border border-dashed border-gray-300">현재 선정 기준에 맞는 추천 장소를 찾지 못했습니다.</div>' : '')}
+              ${placesHtml}
               ${poolLink(ev,dining)}
-              ${(places.length || dining.meal || dining.cafe) ? '<p class="place-criteria-note">선정 기준: '+(isDomestic?'카카오맵':'Google')+' 평점 4.0 이상 · 반경 20분 거리 이내</p>' : ''}
-              ${!userOnly&&(dining.restaurants||dining.cafes)?'<button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage font-bold" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">조건을 완화하여 더 찾아보기</button>':''}
+              ${dining.restaurants||dining.cafes?'<button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button>':''}
             </div>
           </article>`;
       }).join('');
     }
 
     function selectTimelineDay(idx) {
-      const changed = currentDayIndex !== idx;
       currentDayIndex = idx;
       renderDaySelectorAndTimeline();
-      if (changed) syncAppHistory('push', { view: 'guide', tripId: currentTripId, tab: 'timeline', day: idx });
     }
 
     function toggleEventCollapse(evIdx) {
@@ -6635,12 +6497,11 @@ function revealFoodHub(id){
 async function addManualHub(){
  if(working)return;
  const rec=getCurrentTripRecord();if(!rec)return;
- if(isTripUserMode(rec.id)){showToast('사용자 권한에서는 거점을 추가할 수 없습니다.',true);return;}
  const existing=visibleHubs(rec.data),ui=wizardProgress();
  let recommendId=null;
  working=true;
  try{
-  const canRecommend=!!availableKey('trip-edit',rec.id)&&(!trialActive()||trialQuota().count<10);
+  const canRecommend=!!availableKey()&&(!trialActive()||trialQuota().count<TRIAL_LIMIT);
   const choices=canRecommend?[['recommend','추가하고 주변 장소 추천받기'],['add','거점만 추가'],['cancel','취소']]:[['add','거점 추가',true],['cancel','취소']];
   const pending=ui.ask('거점 추가','숙소, 관광지, 역 등 주변을 둘러보고 싶은 장소를 등록하세요. 기존 여행 일정은 변경하지 않습니다.',choices);
   const form=document.createElement('div');
@@ -6688,7 +6549,6 @@ async function removeManualHub(id){
  if(working)return;
  const rec=getCurrentTripRecord(),data=rec&&editClone(rec.data);
  if(!data)return;
- if(isTripUserMode(rec.id)){showToast('사용자 권한에서는 거점을 삭제할 수 없습니다.',true);return;}
  const h=visibleHubs(data).find(v=>v.hubId===id&&v.manualHub&&v.kind==='manual');
  if(!h)return;
  const ui=wizardProgress();working=true;
@@ -6719,7 +6579,6 @@ function toggleHubCollapse(id,button){
       const catPillsEl = document.getElementById('food-category-pills');
       const secEl = document.getElementById('food-hub-sections');
       const isDomestic = isCurrentTripDomestic();
-      const userOnly = isTripUserMode();
 
       const hubButtons = [
         { id: 'ALL', label: '전체 거점', icon: '🗺️' },
@@ -6732,7 +6591,7 @@ function toggleHubCollapse(id,button){
         }">
           ${b.icon ? `${b.icon} ` : ''}${escapeHtml(b.label)}
         </button>
-      `).join('')+(userOnly?'':'<button type="button" class="hub-add-button" data-hub-add onclick="addManualHub()">＋ 거점 추가</button>');
+      `).join('')+'<button type="button" class="hub-add-button" data-hub-add onclick="addManualHub()">＋ 거점 추가</button>';
 
       const isAllCat = selectedPlaceCategories.length === 0;
       catPillsEl.innerHTML = [
@@ -6791,14 +6650,13 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
                     ${items.map(it=>renderPlaceCard(it,catMap[catMeta.key],'hub',realHubIdx,catMeta.key,catMeta.key,isDomestic)).join('')}
                   </div>` : `
                   <div class="bg-white/80 rounded-2xl p-5 text-center text-xs text-gray-500 border border-dashed border-gray-300">
-                    ${userOnly ? '이 카테고리에는 추천된 장소가 없습니다.' : '이 카테고리에는 아직 추천된 장소가 없습니다. 아래 버튼으로 근처 장소를 찾아보세요!'}
+                    이 카테고리에는 아직 추천된 장소가 없습니다. 아래 버튼으로 근처 장소를 찾아보세요!
                   </div>`}
 
-                ${currentFoodHub !== 'WISHLIST' ? `<p class="place-criteria-note">선정 기준: ${isDomestic ? '카카오맵' : 'Google'} 평점 4.0 이상 · 반경 20분 거리 이내</p>` : ''}
-                ${!userOnly && currentFoodHub !== 'WISHLIST' ? `
+                ${currentFoodHub !== 'WISHLIST' ? `
                   <div class="pt-1 flex justify-center">
                     <button type="button" id="more-btn-${realHubIdx}-${catMeta.key}" onclick="loadMoreCategoryPlaces(${realHubIdx}, '${catMeta.key}')" class="px-4 py-2 rounded-xl bg-white hover:bg-terracotta hover:text-white text-navy border border-gray-300 hover:border-terracotta text-xs font-bold shadow-2xs transition cursor-pointer">
-                      조건을 완화하여 ${catMeta.shortLabel} 더 찾아보기
+                      ✨ + ${catMeta.label} 추가 추천받기
                     </button>
                   </div>` : ''}
               </div>
@@ -6818,20 +6676,20 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
               <div class="hub-header-actions">
                 <div class="flex flex-wrap gap-1.5">${summaryBadgesHtml}</div>
                 <div class="flex items-center gap-2 shrink-0">
-                  ${!userOnly&&h.manualHub&&h.kind==='manual'?'<button class="hub-delete-button" type="button" data-hub-id="'+escapeHtml(h.hubId)+'" onclick="removeManualHub(this.dataset.hubId)">거점 삭제</button>':''}
+                  ${h.manualHub&&h.kind==='manual'?'<button class="hub-delete-button" type="button" data-hub-id="'+escapeHtml(h.hubId)+'" onclick="removeManualHub(this.dataset.hubId)">거점 삭제</button>':''}
                   <button class="hub-collapse-button" type="button" data-hub-id="${escapeHtml(h.hubId)}" aria-expanded="${!hubCollapsed}" aria-controls="hub-body-${escapeHtml(h.hubId)}" onclick="toggleHubCollapse(this.dataset.hubId,this)">${hubCollapsed?'펼치기 ▼':'접기 ▲'}</button>
                 </div>
               </div>
             </div>
             <div id="hub-body-${escapeHtml(h.hubId)}" class="space-y-4 ${hubCollapsed?'hidden':''}">
-              ${!userOnly&&emptyHub&&currentFoodHub!=='WISHLIST'?'<button type="button" class="hub-recommend-button" onclick="loadMoreCategoryPlaces('+realHubIdx+',null)">✨ 주변 장소 한 번에 추천받기</button>':''}
+              ${emptyHub&&currentFoodHub!=='WISHLIST'?'<button type="button" class="hub-recommend-button" onclick="loadMoreCategoryPlaces('+realHubIdx+',null)">✨ 주변 장소 한 번에 추천받기</button>':''}
               ${categoryBoxesHtml}
             </div>
           </div>`;
       }).filter(Boolean).join('');
 
       if (!secEl.innerHTML.trim()) {
-        secEl.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-gray-500 border border-gray-200">'+(!hubs.length?(userOnly?'등록된 거점이 없습니다.':'오른쪽 거점 추가 버튼으로 주변 장소를 추천받을 기준점을 등록하세요.'):'조건에 해당하는 장소가 없습니다. 필터를 변경하거나 카드를 체크해 ★ 찜해 보세요!')+'</div>';
+        secEl.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-xs text-gray-500 border border-gray-200">'+(!hubs.length?'오른쪽 거점 추가 버튼으로 주변 장소를 추천받을 기준점을 등록하세요.':'조건에 해당하는 장소가 없습니다. 필터를 변경하거나 카드를 체크해 ★ 찜해 보세요!')+'</div>';
       }
     }
 
@@ -6971,8 +6829,6 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if (!box || !rec) return;
       ensureRecordBookingsAndSettlement(rec);
       const bookings = rec.bookings || [];
-      const userOnly = isTripUserMode(rec.id);
-      if (userOnly) { isBookingFormOpen = false; editingBookingId = null; }
       const editTarget = editingBookingId ? bookings.find(b => b.id === editingBookingId) : null;
 
       box.innerHTML = `
@@ -6980,16 +6836,16 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-serif text-base sm:text-lg font-bold text-navy flex items-center gap-2">
-                <span>🎫</span> 내 예약 현황 ${userOnly ? '' : '관리 '}<span class="px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta text-xs font-extrabold">${bookings.length}건</span>
+                <span>🎫</span> 내 예약 현황 관리 <span class="px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta text-xs font-extrabold">${bookings.length}건</span>
               </h3>
-              <p class="text-[11px] text-gray-500 mt-0.5">${userOnly ? '등록된 항공·숙소·렌터카·액티비티 예약 정보와 예약번호를 확인할 수 있습니다.' : '항공·숙소·렌터카·액티비티 예약 링크, 예약번호 및 AI 이용 팁을 한곳에서 관리합니다.'}</p>
+              <p class="text-[11px] text-gray-500 mt-0.5">항공·숙소·렌터카·액티비티 예약 링크, 예약번호 및 AI 이용 팁을 한곳에서 관리합니다.</p>
             </div>
-            ${userOnly ? '' : `<button type="button" onclick="toggleBookingForm()" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs font-bold transition cursor-pointer">
+            <button type="button" onclick="toggleBookingForm()" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-navy/90 text-white text-xs font-bold transition cursor-pointer">
               ${isBookingFormOpen ? '입력창 닫기 ▲' : '+ 예약 추가'}
-            </button>`}
+            </button>
           </div>
 
-          ${!userOnly && isBookingFormOpen ? `
+          ${isBookingFormOpen ? `
             <div class="rounded-2xl bg-ivory border border-terracotta/30 p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-extrabold text-terracotta">${editTarget ? '✏️ 예약 정보 수정' : '✨ 새 예약 등록'}</span>
@@ -7040,8 +6896,8 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
                           <a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-xl bg-navy hover:bg-navy/90 text-white text-[11px] font-bold transition">
                             🔗 예약 사이트 열기 ↗
                           </a>` : ''}
-                        ${userOnly ? '' : `<button type="button" onclick="editUserBooking('${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded-xl bg-white border border-gray-200 hover:border-navy text-[11px] font-bold text-navy cursor-pointer">수정</button>
-                        <button type="button" onclick="deleteUserBooking('${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded-xl bg-white border border-gray-200 hover:border-red-300 text-[11px] font-bold text-gray-400 hover:text-red-600 cursor-pointer">삭제</button>`}
+                        <button type="button" onclick="editUserBooking('${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded-xl bg-white border border-gray-200 hover:border-navy text-[11px] font-bold text-navy cursor-pointer">수정</button>
+                        <button type="button" onclick="deleteUserBooking('${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded-xl bg-white border border-gray-200 hover:border-red-300 text-[11px] font-bold text-gray-400 hover:text-red-600 cursor-pointer">삭제</button>
                       </div>
                     </div>
 
@@ -7064,14 +6920,13 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
               }).join('')}
             </div>` : `
             <div class="rounded-2xl bg-ivory/60 border border-dashed border-gray-300 p-6 text-center text-xs text-gray-500">
-              ${userOnly ? '등록된 예약이 없습니다.' : '등록된 예약이 없습니다. <b>[+ 예약 추가]</b>를 눌러 링크를 등록하거나 스크린샷에서 바로 읽어오세요!'}
+              등록된 예약이 없습니다. <b>[+ 예약 추가]</b>를 눌러 링크를 등록하거나 스크린샷에서 바로 읽어오세요!
             </div>`}
         </div>
       `;
     }
 
     function toggleBookingForm(forceOpen) {
-      if (isTripUserMode()) { showToast('사용자 권한에서는 예약 현황을 수정할 수 없습니다.', true); return; }
       isBookingFormOpen = typeof forceOpen === 'boolean' ? forceOpen : !isBookingFormOpen;
       if (!isBookingFormOpen) editingBookingId = null;
       renderUserBookingsSection();
@@ -7084,7 +6939,6 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     }
 
     function saveUserBooking() {
-      if (isTripUserMode()) { showToast('사용자 권한에서는 예약 현황을 수정할 수 없습니다.', true); return; }
       const title = (document.getElementById('booking-form-title')?.value || '').trim();
       if (!title) { showToast('예약명을 입력해 주세요!', true); return; }
       const rec = getCurrentTripRecord();
@@ -7117,14 +6971,12 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     }
 
     function editUserBooking(bookingId) {
-      if (isTripUserMode()) { showToast('사용자 권한에서는 예약 현황을 수정할 수 없습니다.', true); return; }
       editingBookingId = bookingId;
       isBookingFormOpen = true;
       renderUserBookingsSection();
     }
 
     function deleteUserBooking(bookingId) {
-      if (isTripUserMode()) { showToast('사용자 권한에서는 예약 현황을 수정할 수 없습니다.', true); return; }
       const rec = getCurrentTripRecord();
       if (!rec) return;
       ensureRecordBookingsAndSettlement(rec);
@@ -7730,7 +7582,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
 
     async function handleStReceiptFile(file) {
       if (!file) return;
-      const apiKey = availableKey('user-tool', currentTripId);
+      const apiKey = availableKey();
       const statusEl = document.getElementById('st-photo-status');
       const resBox = document.getElementById('st-photo-result-box');
       const applyBtn = document.getElementById('st-photo-apply-btn');
@@ -8010,7 +7862,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const inputEl = document.getElementById('translator-ko-input');
       const koText = (inputEl?.value || '').trim();
       if (!koText) { showToast('번역할 한국어 문장을 입력해 주세요.', true); inputEl?.focus(); return; }
-      const apiKey = availableKey('user-tool', currentTripId);
+      const apiKey = availableKey();
       if (!apiKey) { showToast('먼저 상단 [🔑 API 키]에서 AI API 키를 입력해 주세요.', true); openApiModal(); return; }
 
       const btn = document.getElementById('translator-run-btn');
@@ -8064,9 +7916,6 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       };
     }
 
-    let editingChecklistCatIdx = null;
-    let editingChecklistItem = null;
-
     function renderChecklistTab() {
       const container = document.getElementById('checklist-container');
       if (!container) return;
@@ -8074,65 +7923,32 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const checked = rec?.checkedItems || [];
       const groups = currentTripData?.checklistData || [];
 
-      if (editingChecklistCatIdx !== null && !groups[editingChecklistCatIdx]) editingChecklistCatIdx = null;
-      if (editingChecklistItem !== null && groups[editingChecklistItem.gIdx]?.items?.[editingChecklistItem.iIdx] === undefined) editingChecklistItem = null;
-
       if (!groups.length) {
         container.innerHTML = '<div class="bg-white rounded-3xl p-6 border border-dashed border-gray-300 text-center text-xs text-gray-400">등록된 준비물이 없습니다. 위에서 카테고리를 직접 추가해 보세요!</div>';
         return;
       }
 
-      container.innerHTML = groups.map((g, gIdx) => {
-        const isEditingCat = editingChecklistCatIdx === gIdx;
-        const catHeaderHtml = isEditingCat ? `
-          <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 w-full">
-            <span class="shrink-0">🎒</span>
-            <input id="checklist-edit-cat-input-${gIdx}" type="text" value="${escapeHtml(g.category || '')}" maxlength="60" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditChecklistCategory(${gIdx});}else if(event.key==='Escape'){event.preventDefault();cancelEditChecklistCategory();}" class="chk-inline-input flex-1 min-w-[140px] bg-ivory border border-terracotta text-navy font-bold focus:outline-none" />
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="saveEditChecklistCategory(${gIdx})" class="chk-act-btn bg-terracotta text-white hover:bg-terracotta/90">저장</button>
-              <button type="button" onclick="cancelEditChecklistCategory()" class="chk-act-btn bg-ivory hover:bg-gray-200 text-navy">취소</button>
-            </div>
-          </div>` : `
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h4 class="text-xs sm:text-sm font-extrabold text-terracotta flex items-center gap-1.5 min-w-0">
-              <span>🎒</span> <span class="break-words">${escapeHtml(g.category || '준비물')}</span>
-              <span class="px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta text-[10px] font-bold shrink-0">${(g.items || []).length}</span>
-            </h4>
-            <div class="flex items-center gap-1 shrink-0 ml-auto">
-              <button type="button" onclick="startEditChecklistCategory(${gIdx})" class="chk-act-btn bg-ivory hover:bg-gray-200 text-navy">수정</button>
-              <button type="button" onclick="deleteChecklistCategory(${gIdx})" class="chk-act-btn bg-ivory hover:bg-red-50 text-gray-500 hover:text-red-600">삭제</button>
-            </div>
-          </div>`;
-
-        return `
+      container.innerHTML = groups.map((g, gIdx) => `
         <div class="bg-white rounded-3xl p-4 sm:p-5 border border-gray-200 space-y-3 shadow-2xs">
-          ${catHeaderHtml}
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs sm:text-sm font-extrabold text-terracotta flex items-center gap-1.5">
+              <span>🎒</span> ${escapeHtml(g.category || '준비물')}
+              <span class="px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta text-[10px] font-bold">${(g.items || []).length}</span>
+            </h4>
+            <button type="button" onclick="deleteChecklistCategory(${gIdx})" class="text-[11px] text-gray-400 hover:text-red-500 font-semibold cursor-pointer">카테고리 삭제</button>
+          </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${(g.items || []).map((item, iIdx) => {
               const keys = checklistItemKeys(g, gIdx, item);
               const isChecked = checked.includes(keys.stable) || checked.includes(keys.legacy);
-              const isEditingItem = editingChecklistItem && editingChecklistItem.gIdx === gIdx && editingChecklistItem.iIdx === iIdx;
-              if (isEditingItem) {
-                return `
-                  <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 p-2 rounded-xl bg-amber-50/70 border border-terracotta">
-                    <input id="checklist-edit-item-input-${gIdx}-${iIdx}" type="text" value="${escapeHtml(item)}" maxlength="120" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditChecklistItem(${gIdx}, ${iIdx});}else if(event.key==='Escape'){event.preventDefault();cancelEditChecklistItem();}" class="chk-inline-input flex-1 min-w-[120px] bg-white border border-gray-300 text-navy font-semibold focus:outline-none focus:border-terracotta" />
-                    <div class="flex items-center gap-1 shrink-0 ml-auto">
-                      <button type="button" onclick="saveEditChecklistItem(${gIdx}, ${iIdx})" class="chk-item-btn bg-terracotta text-white hover:bg-terracotta/90">저장</button>
-                      <button type="button" onclick="cancelEditChecklistItem()" class="chk-item-btn bg-white border border-gray-200 hover:bg-gray-100 text-navy">취소</button>
-                    </div>
-                  </div>`;
-              }
               return `
                 <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-ivory border border-gray-200/80 hover:border-terracotta transition">
                   <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
                     <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleChecklistItem(${gIdx}, ${iIdx})" class="w-4 h-4 accent-terracotta rounded cursor-pointer shrink-0" />
-                    <span class="text-xs break-words leading-snug ${isChecked ? 'line-through text-gray-400' : 'text-navy font-semibold'}">${escapeHtml(item)}</span>
+                    <span class="text-xs truncate ${isChecked ? 'line-through text-gray-400' : 'text-navy font-semibold'}">${escapeHtml(item)}</span>
                   </label>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="startEditChecklistItem(${gIdx}, ${iIdx})" class="chk-item-btn bg-white border border-gray-200/80 hover:bg-gray-100 text-navy">수정</button>
-                    <button type="button" onclick="deleteChecklistItem(${gIdx}, ${iIdx})" class="chk-item-btn bg-white border border-gray-200/80 hover:bg-red-50 text-gray-500 hover:text-red-600">삭제</button>
-                  </div>
+                  <button type="button" onclick="deleteChecklistItem(${gIdx}, ${iIdx})" class="shrink-0 w-6 h-6 rounded-lg text-gray-400 hover:text-red-500 text-xs font-bold cursor-pointer" title="항목 삭제">✕</button>
                 </div>`;
             }).join('')}
           </div>
@@ -8141,98 +7957,8 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
             <input id="checklist-add-item-${gIdx}" type="text" placeholder="이 카테고리에 준비물 추가" onkeydown="if(event.key==='Enter'){event.preventDefault();addChecklistItem(${gIdx});}" class="flex-1 rounded-xl bg-ivory border border-gray-200 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta" />
             <button type="button" onclick="addChecklistItem(${gIdx})" class="shrink-0 px-3 py-1.5 rounded-xl bg-sageLight hover:bg-sage hover:text-white text-sage text-xs font-bold transition cursor-pointer">+ 항목 추가</button>
           </div>
-        </div>`;
-      }).join('');
-    }
-
-    function startEditChecklistCategory(gIdx) {
-      editingChecklistCatIdx = gIdx;
-      editingChecklistItem = null;
-      renderChecklistTab();
-      const inp = document.getElementById(`checklist-edit-cat-input-${gIdx}`);
-      if (inp) { inp.focus(); inp.select(); }
-    }
-
-    function cancelEditChecklistCategory() {
-      editingChecklistCatIdx = null;
-      renderChecklistTab();
-    }
-
-    function saveEditChecklistCategory(gIdx) {
-      const inp = document.getElementById(`checklist-edit-cat-input-${gIdx}`);
-      const newName = (inp?.value || '').trim();
-      if (!newName) { showToast('카테고리 이름을 입력해 주세요.', true); inp?.focus(); return; }
-      const rec = getCurrentTripRecord();
-      const group = currentTripData?.checklistData?.[gIdx];
-      if (!rec || !group) return;
-      const oldName = String(group.category || '').trim();
-      if (newName === oldName) { cancelEditChecklistCategory(); return; }
-
-      // Migrate checked keys if this category has no stable id yet.
-      if (!group.id && Array.isArray(rec.checkedItems)) {
-        const nextChecked = new Set(rec.checkedItems);
-        (group.items || []).forEach(item => {
-          const oldKeys = checklistItemKeys(group, gIdx, item);
-          if (nextChecked.has(oldKeys.stable) || nextChecked.has(oldKeys.legacy)) {
-            nextChecked.delete(oldKeys.stable);
-            nextChecked.delete(oldKeys.legacy);
-            nextChecked.add(`cat:${newName}::${item}`);
-          }
-        });
-        rec.checkedItems = [...nextChecked];
-      }
-
-      group.category = newName;
-      rec.data = currentTripData;
-      editingChecklistCatIdx = null;
-      upsertTrip(rec);
-      renderChecklistTab();
-      showToast(`🎒 카테고리 이름을 '${newName}'(으)로 수정했습니다.`);
-    }
-
-    function startEditChecklistItem(gIdx, iIdx) {
-      editingChecklistCatIdx = null;
-      editingChecklistItem = { gIdx, iIdx };
-      renderChecklistTab();
-      const inp = document.getElementById(`checklist-edit-item-input-${gIdx}-${iIdx}`);
-      if (inp) { inp.focus(); inp.select(); }
-    }
-
-    function cancelEditChecklistItem() {
-      editingChecklistItem = null;
-      renderChecklistTab();
-    }
-
-    function saveEditChecklistItem(gIdx, iIdx) {
-      const inp = document.getElementById(`checklist-edit-item-input-${gIdx}-${iIdx}`);
-      const newVal = (inp?.value || '').trim();
-      if (!newVal) { showToast('준비물 이름을 입력해 주세요.', true); inp?.focus(); return; }
-      const rec = getCurrentTripRecord();
-      const group = currentTripData?.checklistData?.[gIdx];
-      if (!rec || !Array.isArray(group?.items) || group.items[iIdx] === undefined) return;
-      const oldVal = group.items[iIdx];
-      if (newVal === oldVal) { cancelEditChecklistItem(); return; }
-
-      const oldKeys = checklistItemKeys(group, gIdx, oldVal);
-      const newKeys = checklistItemKeys(group, gIdx, newVal);
-      const checkedSet = new Set(Array.isArray(rec.checkedItems) ? rec.checkedItems : []);
-      const wasChecked = checkedSet.has(oldKeys.stable) || checkedSet.has(oldKeys.legacy);
-
-      group.items[iIdx] = newVal;
-      if (wasChecked) {
-        if (!group.items.includes(oldVal)) {
-          checkedSet.delete(oldKeys.stable);
-          checkedSet.delete(oldKeys.legacy);
-        }
-        checkedSet.add(newKeys.stable);
-        rec.checkedItems = [...checkedSet];
-      }
-
-      rec.data = currentTripData;
-      editingChecklistItem = null;
-      upsertTrip(rec);
-      renderChecklistTab();
-      showToast('준비물 항목을 수정했습니다.');
+        </div>
+      `).join('');
     }
 
     function addChecklistCategory() {
@@ -8255,8 +7981,6 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const rec = getCurrentTripRecord();
       const groups = currentTripData?.checklistData;
       if (!rec || !Array.isArray(groups) || !groups[gIdx]) return;
-      editingChecklistCatIdx = null;
-      editingChecklistItem = null;
       const nextChecked = new Set(Array.isArray(rec.checkedItems) ? rec.checkedItems : []);
       // Migrate legacy index-based keys on surviving categories before removing gIdx.
       groups.forEach((grp, idx) => {
@@ -8296,7 +8020,6 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       const rec = getCurrentTripRecord();
       const group = currentTripData?.checklistData?.[gIdx];
       if (!rec || !Array.isArray(group?.items)) return;
-      editingChecklistItem = null;
       const [removed] = group.items.splice(iIdx, 1);
       if (removed !== undefined && !group.items.includes(removed) && Array.isArray(rec.checkedItems)) {
         const keys = checklistItemKeys(group, gIdx, removed);
@@ -8772,8 +8495,6 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
 
       const totalBadge = document.getElementById('family-memo-total-badge');
       if (totalBadge) totalBadge.textContent = `총 ${memos.length}개`;
-      const memoShareBtn = document.getElementById('memo-share-btn');
-      if (memoShareBtn) memoShareBtn.hidden = isTripUserMode(rec.id);
 
       const presetBox = document.getElementById('memo-emoji-presets');
       if (presetBox) {
@@ -9209,7 +8930,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     function liveRefresh() {
       if(!liveRefreshPending || document.getElementById('guide-view').classList.contains('hidden')) return;
       const active=document.activeElement;
-      if(editingMemoId || isBookingFormOpen || editingBookingId || editingExpenseId || editingMemberId || editingChecklistCatIdx !== null || editingChecklistItem !== null || (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
+      if(editingMemoId || isBookingFormOpen || editingBookingId || editingExpenseId || editingMemberId || (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
       liveRefreshPending=false; updateHeaderWishlistBadge(); refreshEditHeader();
       const panel=[...document.querySelectorAll('.guide-tab-panel')].find(p=>!p.classList.contains('hidden'));
       if(panel) switchGuideTab(panel.id.replace('tab-panel-',''));
@@ -9318,19 +9039,15 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     // Existing per-guide encrypted rooms, grouped only by an encrypted invitation manifest.
     // A manifest has no live API credentials or authority to discover future trips.
     const BUNDLE_TYPE='guidebooks-v1',BUNDLE_MAX=2000,BUNDLE_PLAINTEXT_LIMIT=5400;
-    function guideRoomToken(room,role='editor',sharedKey=''){
-      const safeRole=role==='user'?'user':'editor';
-      const key=typeof sharedKey==='string'?sharedKey.trim().slice(0,256):'';
-      const raw=room.v===2?{v:2,room:room.room,secret:room.secret,role:safeRole,...(key?{apiKey:key}:{})}:{...room,role:safeRole,...(key?{apiKey:key}:{})};
+    function guideRoomToken(room){
+      const raw=room.v===2?{v:2,room:room.room,secret:room.secret}:room;
       return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(raw)));
     }
     function parseGuideRoom(encoded){
       if(typeof encoded!=='string'||encoded.length>2400)throw Error('잘못된 여행 초대 링크');
       const raw=JSON.parse(new TextDecoder().decode(base64UrlToBytes(encoded)));
       if(!/^[A-Za-z0-9_-]{32}$/.test(raw.room)||!/^[A-Za-z0-9_-]{43}$/.test(raw.secret))throw Error('잘못된 여행 초대 링크');
-      const role=raw.role==='user'?'user':'editor';
-      const sharedKey=typeof raw.apiKey==='string'&&raw.apiKey.trim().length<=256?raw.apiKey.trim():'';
-      return {v:raw.v===2?2:1,config:liveValidConfig(raw.v===2?LIVE_PUBLIC:raw.config),room:raw.room,secret:raw.secret,role,...(sharedKey?{sharedKey}:{})};
+      return {v:raw.v===2?2:1,config:liveValidConfig(raw.v===2?LIVE_PUBLIC:raw.config),room:raw.room,secret:raw.secret};
     }
     async function ensureGuideRoom(id){
       const rec=getSavedTrips().find(t=>t.id===id);if(!rec)throw Error('저장된 가이드북을 찾을 수 없습니다.');
@@ -9356,58 +9073,23 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if(liveIsViewing(id)){document.getElementById('live-leave-btn')?.classList.remove('hidden');liveStart(id);}
       return room;
     }
-    function showLiveGuideLink(url,count=null,role='editor',hasKey=false){
-      const isUser=role==='user';
-      document.getElementById('live-share-title').textContent=(count===null?'가이드북 실시간 공유':'전체 가이드북 실시간 공유');
-      const badge=document.getElementById('live-share-role-badge');
-      if(badge){
-        badge.textContent=isUser?'👤 사용자 권한 링크':'✏️ 편집자 권한 링크';
-        badge.className='share-role-badge '+(isUser?'is-user':'is-editor');
-        badge.hidden=false;
-      }
-      const roleDesc=isUser
-        ? '받은 사람은 일정·예약을 바꾸지 않고 메모·지출(정산)·준비물·찜·실시간 번역기를 사용할 수 있습니다.'+(hasKey?' (번역기·영수증 추출에 내 API 키가 사용됩니다)':' (등록된 내 API 키가 없어 AI 키 없이 생성됨)')
-        : '받은 사람은 일정 수정·장소 교체·AI 추가 추천·예약 관리 등 가이드북 전체를 편집할 수 있습니다.'+(hasKey?' (내 API 키가 함께 연결됩니다)':' (등록된 내 API 키가 없어 AI 키 없이 생성됨)');
+    function showLiveGuideLink(url,count=null){
+      document.getElementById('live-share-title').textContent=count===null?'가이드북 실시간 공유':'전체 가이드북 실시간 공유';
       document.getElementById('live-share-message').textContent=(count===null?'':count+'개 가이드북의 초대 링크입니다. ')+
-        roleDesc+' 신뢰할 수 있는 사람에게만 보내세요. 링크는 90일간 유효하며 권한을 바꾸려면 새 권한으로 링크를 다시 만드세요.'+
+        '받은 사람이 읽고 수정할 수 있으니 신뢰할 수 있는 사람에게만 보내세요. 새 초대는 90일간 유효하며 이미 참여한 사람은 계속 이용할 수 있습니다.'+
         (count===null?'':' 공유 시점에 포함된 여행만 공유되며, 이후 새로 만드는 여행은 자동으로 공개되지 않습니다.');
       document.getElementById('live-share-url').value=url;
       document.getElementById('live-share-dialog').classList.remove('hidden');
     }
-    async function pickLiveShareRole(ui,title,tripId=null,count=null){
-      const hasKey=!!shareableOwnerKey(tripId);
-      const pending=ui.ask(title,(count===null?'공유할 권한을 선택하세요. ':'공유할 '+count+'개 가이드북의 권한을 선택하세요. ')+'링크가 생성되면 권한이 고정되며, 권한을 바꾸려면 새 링크를 다시 발급해야 합니다.',[
-        ['user','👤 사용자 링크 만들기 (일정 고정 · 기록/번역)'],
-        ['editor','✏️ 편집자 링크 만들기 (내 API 키로 전체 편집)'],
-        ['cancel','취소']
-      ]);
-      const box=document.createElement('div');
-      box.className='share-compare-box';
-      box.innerHTML=`
-        <div class="share-compare-card">
-          <strong>👤 사용자 권한</strong>
-          <span>메모·지출(정산)·준비물·찜·실시간 번역기 사용 가능. 여행 일정 수정·장소 교체/삭제·추가 추천·거점 추가·예약 수정·재공유는 잠깁니다.${hasKey?' (번역기·영수증 추출에 내 API 키 사용)':''}</span>
-        </div>
-        <div class="share-compare-card">
-          <strong>✏️ 편집자 권한</strong>
-          <span>${hasKey?'내 Gemini API 키를 함께 사용하여 ':'등록된 내 API 키가 있으면 함께 사용하여 '}일정 수정·AI 추천·장소 교체·예약 관리 등 가이드북의 모든 항목을 실시간으로 편집할 수 있습니다.</span>
-        </div>`+(hasKey?'':'<div class="text-[12px] text-amber-700 font-semibold px-1">⚠️ 현재 등록된 개인 Gemini API 키가 없어 AI 키 없이 링크가 만들어집니다.</div>');
-      document.querySelector('#updateProgress [role=status]')?.append(box);
-      return await pending;
-    }
-    async function shareCurrentTripWithFamily(id=null,presetRole=null){
-      if(liveSharing||working)return;
-      const rec=id===null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(!rec)return;
-      if(isTripUserMode(rec.id)){showToast('사용자 권한으로 공유받은 가이드북은 다시 공유할 수 없습니다.',true);return;}
+    async function shareCurrentTripWithFamily(id=null){
+      if(liveSharing||working)return;const rec=id===null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(!rec)return;
       liveSharing=true;const ui=wizardProgress();
       try{
-        const role=presetRole||await pickLiveShareRole(ui,'실시간 공유 권한 선택',rec.id,null);
-        if(role!=='user'&&role!=='editor')return;
-        const sharedKey=shareableOwnerKey(rec.id);
-        ui.show('공유 링크 생성 중','선택한 권한으로 실시간 공유 링크를 만들고 있어요.');
-        const room=await ensureGuideRoom(rec.id),token=guideRoomToken(room,role,sharedKey);
+        if(await ui.ask('가이드북을 실시간 공유할까요?','일정, 예약, 메모, 찜, 준비물 및 정산 정보가 공유됩니다. 링크를 받은 사람이 함께 수정할 수 있습니다. API 키는 공유되지 않습니다.',[['ok','실시간 공유'],['cancel','취소']])!=='ok')return;
+        ui.show('공유 링크 생성 중','기존 공유방을 유지하며 연결하고 있어요.');
+        const room=await ensureGuideRoom(rec.id),token=guideRoomToken(room);
         const url=room.v===2?(await newInvite('trip',token)).url:inviteBase()+'#live='+token;
-        showLiveGuideLink(url,null,role,!!sharedKey);
+        showLiveGuideLink(url);
       }catch(e){await ui.ask('실시간 공유를 시작하지 못했습니다',wizardError(e),[['ok','확인']])}
       finally{ui.close();liveSharing=false}
     }
@@ -9428,22 +9110,21 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       for(const rooms of groups)chunks.push((await newInvite('trip',{type:BUNDLE_TYPE,rooms})).code);
       return newInvite('trip',{type:BUNDLE_TYPE,chunks});
     }
-    async function shareGuidebookBundle(ids,presetRole=null){
-      if(liveSharing||working)return;ids=[...new Set(ids)].filter(id=>!isTripUserMode(id));
-      if(!ids.length||ids.length>BUNDLE_MAX)return showToast('실시간으로 공유할 수 있는 가이드북이 없어요.',true);
+    async function shareGuidebookBundle(ids){
+      if(liveSharing||working)return;ids=[...new Set(ids)];
+      if(!ids.length||ids.length>BUNDLE_MAX)return showToast('공유할 가이드북 수를 확인하세요.',true);
       liveSharing=true;const ui=wizardProgress();let completed=0;
       try{
-        const role=presetRole||await pickLiveShareRole(ui,'전체 가이드북 실시간 공유 권한 선택',null,ids.length);
-        if(role!=='user'&&role!=='editor')return;
-        const sharedKey=shareableOwnerKey(null);
+        const choice=await ui.ask('전체 가이드북을 실시간 공유할까요?',ids.length+'개에 포함된 일정, 예약, 메모, 찜, 준비물 및 정산 정보가 공유되며 상대방도 수정할 수 있습니다. API 키는 공유되지 않습니다. 공유 시점에 포함된 여행만 공유되며, 이후 새로 만드는 여행은 자동으로 공개되지 않습니다. 새 여행은 별도로 공유해 주세요.',[['ok','전체 실시간 공유'],['cancel','취소']]);
+        if(choice!=='ok')return;
         const tokens=[];
         for(const id of ids){
           ui.show('전체 가이드북 연결 중',(completed+1)+' / '+ids.length+'개 가이드북을 연결하고 있어요.');
-          tokens.push(guideRoomToken(await ensureGuideRoom(id),role,sharedKey||shareableOwnerKey(id)));completed++;
+          tokens.push(guideRoomToken(await ensureGuideRoom(id)));completed++;
         }
         ui.show('초대 링크 생성 중','모든 가이드북을 하나의 초대 링크로 묶고 있어요.');
         const result=await makeGuideBundleInvite(tokens);
-        showLiveGuideLink(result.url,completed,role,!!sharedKey);
+        showLiveGuideLink(result.url,completed);
       }catch(e){await ui.ask('전체 공유 링크를 만들지 못했습니다',wizardError(e)+(completed?' · '+completed+'개 공유방은 연결되었지만 전체 초대 링크는 생성되지 않았습니다. 다시 시도해 주세요.':''),[['ok','확인']])}
       finally{ui.close();liveSharing=false;renderSavedTripsHome()}
     }
@@ -9495,9 +9176,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       try{
         ui.show('전체 가이드북 초대 확인 중','초대 정보를 확인하고 있어요.');
         const tokens=await readGuideBundleTokens(value);
-        const sampleRole=parseGuideRoom(tokens[0]).role;
-        const roleTxt=sampleRole==='user'?'👤 사용자 권한 (메모·지출·준비물·찜·번역기 사용 가능, 일정·예약 수정 잠금)':'✏️ 편집자 권한 (가이드북 전체 편집 가능)';
-        if(await ui.ask('전체 가이드북을 실시간 공유받을까요?',tokens.length+'개 여행을 내 목록에 추가합니다. 부여된 권한: '+roleTxt+'. 각 여행을 열면 변경사항이 자동 동기화됩니다.',[['ok','공유받기'],['cancel','취소']])!=='ok')return;
+        if(await ui.ask('전체 가이드북을 실시간 공유받을까요?',tokens.length+'개 여행을 내 목록에 추가합니다. 각 여행을 열면 다른 참여자의 변경사항이 동기화되며, 나의 수정도 반영됩니다. API 키와 다른 로컬 여행은 공유되지 않습니다.',[['ok','공유받기'],['cancel','취소']])!=='ok')return;
         let good=0,bad=0;
         for(const [i,token] of tokens.entries()){
           ui.show('가이드북 연결 중',(i+1)+' / '+tokens.length+'개를 불러오고 있어요.');
@@ -9521,16 +9200,14 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
         }
         if(!removeServer&&!confirm('이 기기에서만 실시간 공유를 해제할까요? 여행 내용은 유지됩니다. 아직 전송하지 않은 변경은 내 기기에만 남습니다.'))return;
         if(liveSession?.id===rec.id)liveStop();const rooms=liveRead(LIVE_ROOMS),q=liveRead(LIVE_QUEUE);delete rooms[rec.id];delete q[rec.id];liveWrite(LIVE_ROOMS,rooms);liveWrite(LIVE_QUEUE,q);
-        if(liveIsViewing(rec.id)){renderGuidebookView();}
+        if(liveIsViewing(rec.id)){document.getElementById('live-leave-btn')?.classList.add('hidden');liveStatus('내 기기에 저장된 여행');}
         showToast(removeServer?'공유방을 삭제했습니다.':'이 기기의 공유를 해제했습니다.');
       }catch(e){showToast('공유 해제 실패: '+e.message,true);}finally{liveSharing=false;}
     }
     async function liveJoin(encoded) {
       try{
-        const parsed=parseGuideRoom(encoded);
         const r=await joinGuideRoom(encoded);
-        openSavedTrip(r.id);history.replaceState(null,'',location.href.split('#')[0]);
-        showToast(parsed.role==='user'?'👤 사용자 권한으로 공유 가이드북을 열었습니다! (메모·지출·준비물·번역기 사용 가능)':'✏️ 편집자 권한으로 공유 가이드북을 열었습니다!');
+        openSavedTrip(r.id);history.replaceState(null,'',location.href.split('#')[0]);showToast('공유 가이드북을 저장했습니다!');
       }catch(e){showToast('공유 여행 연결 실패: '+wizardError(e),true);}
     }
     document.addEventListener('visibilitychange',()=>{if(document.hidden){liveHiddenAt=Date.now();}else{if(liveSession&&(Date.now()-liveHiddenAt>=LIVE_IDLE_MS||liveSession.lease.expires<=Date.now()))liveStop();liveHiddenAt=0;liveRetryAt=0;liveRetry();}});
@@ -9561,7 +9238,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     }
     let titleEditId=null,titleEditOriginal='';
     function beginGuideTitleEdit(){
-      if(working||titleEditId||isTripUserMode())return;
+      if(working||titleEditId)return;
       const r=getCurrentTripRecord(),button=document.getElementById('edit-header-title'),input=document.getElementById('edit-header-title-input');
       if(!r||!button||!input)return;
       titleEditId=r.id;input.value=r.data.tripMeta?.title||button.textContent;titleEditOriginal=input.value.trim();
@@ -9596,7 +9273,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     function editModal(title){let el=document.getElementById('trip-edit-modal');if(!el){el=document.createElement('div');el.id='trip-edit-modal';el.className='fixed inset-0 z-[70] bg-navy/70 flex items-center justify-center p-3';document.body.append(el);}el.classList.remove('hidden');el.innerHTML=`<section class="bg-ivory rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-xl"><header class="bg-navy text-white p-4 flex items-center justify-between"><h2 class="text-lg">${escapeHtml(title)}</h2><button class="px-4 py-2" onclick="closeTripEditor()">✕ 닫기</button></header><div id="trip-edit-body" class="p-4 overflow-y-auto space-y-3"></div></section>`;return document.getElementById('trip-edit-body');}
     function closeTripEditor(){if(tripEditBusy)return;document.getElementById('trip-edit-modal')?.classList.add('hidden');tripEditDraft=null;tripEditBase=null;tripHistoryCache=[];tripEditId=null;}
     const editInputClass='w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base';
-    function openDirectEditor(id){const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(!r||tripEditBusy)return;if(isTripUserMode(r.id)){showToast('사용자 권한에서는 여행 일정을 수정할 수 없습니다.',true);return;}tripEditId=r.id;tripEditBase=editProjection(r.data);tripEditDraft=editClone(tripEditBase);editModal('여행 수정하기');renderTripEditor();}
+    function openDirectEditor(id){const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(!r||tripEditBusy)return;tripEditId=r.id;tripEditBase=editProjection(r.data);tripEditDraft=editClone(tripEditBase);editModal('여행 수정하기');renderTripEditor();}
     function renderTripEditor(){const b=document.getElementById('trip-edit-body'),p=tripEditDraft;if(!b||!p)return;
       b.innerHTML=`<p class="text-sm text-sage">가족 메모, 준비물, 찜 목록, 예약 및 정산은 그대로 유지됩니다. 수정 전 일정은 Firebase에 최근 3개까지 보관됩니다.</p><p class="text-sm text-gray-600">개인 여행도 수정 이력을 보관하려면 최초 저장 시 비공개 클라우드 공간을 만듭니다. 초대 링크를 보내기 전에는 가족에게 공개되지 않습니다. 인터넷 연결이 필요합니다.</p>${[['title','여행 제목'],['dateRange','여행 기간 (표시 문구)'],['travelers','여행 인원 (표시 문구)']].map(([k,l])=>`<label class="block text-sm font-bold">${l}<input class="${editInputClass}" value="${escapeHtml(p[k])}" oninput="tripEditDraft.${k}=this.value"></label>`).join('')}
       ${p.timelineDays.map((d,i)=>`<div data-edit-day="${i}" class="bg-white border rounded-2xl p-3 space-y-3"><div class="flex justify-between items-center"><b>${i+1}일차</b><div><button onclick="editMoveDay(${i},-1)" class="p-2">↑</button><button onclick="editMoveDay(${i},1)" class="p-2">↓</button><button onclick="editRemoveDay(${i})" class="p-2 text-terracotta">삭제</button></div></div><label class="block text-sm">날짜<input class="${editInputClass}" value="${escapeHtml(d.dateLabel||'')}" oninput="tripEditDraft.timelineDays[${i}].dateLabel=this.value"></label><label class="block text-sm">하루 일정 제목<input class="${editInputClass}" value="${escapeHtml(d.themeTitle||'')}" oninput="tripEditDraft.timelineDays[${i}].themeTitle=this.value"></label>
@@ -9626,11 +9303,31 @@ if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비�
       }throw Error('동시 수정으로 저장하지 못했습니다. 다시 시도해 주세요.');
     }
     async function saveTripEdit(){if(tripEditBusy||!tripEditDraft)return;const p=editClone(tripEditDraft);if(!p.title.trim()||!p.timelineDays.length||p.timelineDays.some(d=>(d.events||[]).some(e=>!e.title.trim())||(d.mapStops||[]).some(m=>!m.name.trim()||!Number.isFinite(m.lat)||!Number.isFinite(m.lng)||Math.abs(m.lat)>90||Math.abs(m.lng)>180))){editStatus('여행 제목, 날짜, 일정 제목 및 지도 좌표를 확인해 주세요.');return;}p.timelineDays.forEach((d,i)=>{d.day=i+1;(d.mapStops||[]).forEach((m,j)=>m.order=j+1);});if(liveEqual(p,tripEditBase)){closeTripEditor();return;}tripEditBusy=true;const id=tripEditId,btn=document.getElementById('trip-edit-save');btn.disabled=true;editStatus('클라우드에 저장 중…');try{await editCommit(id,tripEditBase,p);tripEditBusy=false;closeTripEditor();if(currentTripId===id){refreshEditHeader();document.getElementById('live-leave-btn')?.classList.remove('hidden');liveStart(id);liveRefreshPending=true;liveRefresh();}if(!document.getElementById('home-view').classList.contains('hidden'))renderSavedTripsHome();showToast('여행 수정 내용을 저장했습니다.');}catch(e){editStatus(e.message);showToast(e.message,true);}finally{tripEditBusy=false;btn.disabled=false;}}
-    async function openTripHistory(){const r=getCurrentTripRecord();if(!r||tripEditBusy)return;if(isTripUserMode(r.id)){showToast('사용자 권한에서는 이전 버전 복구를 사용할 수 없습니다.',true);return;}tripEditId=r.id;const b=editModal('이전 버전 복구');b.textContent='이전 버전을 불러오는 중…';tripEditBusy=true;try{const room=await editRoom(r.id,false);if(!room){b.textContent='아직 저장된 수정 이력이 없습니다. 여행 수정 후 이용할 수 있습니다.';return;}const client=await liveClient(room.config),wrapper=await liveDecrypt(room,(await liveGet(room,client,'/fields/data')).value);tripEditBase=editProjection(wrapper.value);tripHistoryCache=Array.isArray(wrapper.versions)?wrapper.versions.slice(0,3):[];b.innerHTML='<p class="text-sm">최근 이전 버전 3개를 보관합니다. 복구하면 현재 일정도 이전 버전으로 보관되며 가족 메모·정산·준비물·예약은 유지됩니다.</p>'+ (tripHistoryCache.length?tripHistoryCache.map((v,i)=>`<div class="bg-white rounded-xl border p-3 space-y-2"><b>${escapeHtml(v.snapshot.title)}</b><p class="text-sm">${escapeHtml(v.snapshot.dateRange)} · ${v.snapshot.timelineDays.length}일</p><p class="text-xs text-gray-600">${escapeHtml(new Date(v.at).toLocaleString('ko-KR'))}</p><button class="w-full py-3 rounded-xl bg-navy text-white" onclick="restoreTripVersion(${i})">이 버전으로 복구</button></div>`).join(''):'<p>아직 이전 버전이 없습니다.</p>')+'<div id="trip-edit-status" role="status" class="text-sm"></div>';}catch(e){b.textContent=e.message;}finally{tripEditBusy=false;}}
+    async function openTripHistory(){const r=getCurrentTripRecord();if(!r||tripEditBusy)return;tripEditId=r.id;const b=editModal('이전 버전 복구');b.textContent='이전 버전을 불러오는 중…';tripEditBusy=true;try{const room=await editRoom(r.id,false);if(!room){b.textContent='아직 저장된 수정 이력이 없습니다. 여행 수정 후 이용할 수 있습니다.';return;}const client=await liveClient(room.config),wrapper=await liveDecrypt(room,(await liveGet(room,client,'/fields/data')).value);tripEditBase=editProjection(wrapper.value);tripHistoryCache=Array.isArray(wrapper.versions)?wrapper.versions.slice(0,3):[];b.innerHTML='<p class="text-sm">최근 이전 버전 3개를 보관합니다. 복구하면 현재 일정도 이전 버전으로 보관되며 가족 메모·정산·준비물·예약은 유지됩니다.</p>'+ (tripHistoryCache.length?tripHistoryCache.map((v,i)=>`<div class="bg-white rounded-xl border p-3 space-y-2"><b>${escapeHtml(v.snapshot.title)}</b><p class="text-sm">${escapeHtml(v.snapshot.dateRange)} · ${v.snapshot.timelineDays.length}일</p><p class="text-xs text-gray-600">${escapeHtml(new Date(v.at).toLocaleString('ko-KR'))}</p><button class="w-full py-3 rounded-xl bg-navy text-white" onclick="restoreTripVersion(${i})">이 버전으로 복구</button></div>`).join(''):'<p>아직 이전 버전이 없습니다.</p>')+'<div id="trip-edit-status" role="status" class="text-sm"></div>';}catch(e){b.textContent=e.message;}finally{tripEditBusy=false;}}
     async function restoreTripVersion(i){if(tripEditBusy||!tripHistoryCache[i]||!confirm('이전 일정으로 복구할까요? 현재 일정도 최근 이력에 보관됩니다.'))return;tripEditBusy=true;const id=tripEditId;editStatus('복구 중…');try{await editCommit(id,tripEditBase,tripHistoryCache[i].snapshot);tripEditBusy=false;closeTripEditor();refreshEditHeader();liveRefreshPending=true;liveRefresh();showToast('이전 여행 일정을 복구했습니다.');}catch(e){editStatus(e.message);}finally{tripEditBusy=false;}}
 
 const byInviteId=id=>document.getElementById(id);
-const TRIAL_STORE='yeogi.try.v1', DAY_MS=86400000;
+const TRIAL_STORE='yeogi.try.v1', TRIAL_ENDED_STORE='yeogi.try.ended.v1', DAY_MS=86400000;
+const TRIAL_LIMIT=50;
+const TRIAL_WORK_INFO='12시간마다 가이드북 5~10개 정도 생성 가능. (수정 횟수에 따라 달라짐 · 한국 시간 0시·12시 초기화)';
+const TRIAL_PERSONAL_NOTICE='개인 API 키를 등록하면 체험판이 종료되고, 12시간당 50회 제한 없이 본인 API 키로 앱의 모든 기능을 자유롭게 사용할 수 있습니다.';
+const TRIAL_LIMIT_MESSAGE='이 브라우저의 체험 50회를 모두 사용했습니다. 한국 시간 0시·12시에 초기화됩니다. 기존 가이드북 열기와 직접 수정은 계속 가능합니다.';
+function terminateTrialOnPersonalKey(){
+ if(!liveRead(TRIAL_STORE).code&&!trialSession)return false;
+ localStorage.setItem(TRIAL_ENDED_STORE,'1');
+ localStorage.removeItem(TRIAL_STORE);trialSession=null;paintTrial();return true;
+}
+function withTrialWork(run){
+ if(working)return;
+ if(trialActive()&&navigator.locks)return navigator.locks.request('yeogi-guide',{ifAvailable:true},lock=>lock?run():showToast('다른 창에서 AI 작업을 진행하고 있습니다.',true));
+ return run();
+}
+function recordTrialUse(quota){
+ const period=trialPeriod(),saved=liveRead(quota.name);
+ const count=saved.period===period?Math.max(0,Math.floor(Number(saved.count)||0)):0;
+ localStorage.setItem(quota.name,JSON.stringify({period,count:Math.min(TRIAL_LIMIT,count+1)}));
+ paintTrial();
+}
 let trialSession=null;
 const inviteBase=()=>location.href.split(/[?#]/)[0];
 async function inviteInfo(code){
@@ -9675,7 +9372,9 @@ async function acceptInvite(code,mode='link'){
  const end=created+(kind==='trial'?60:90)*DAY_MS;
  if(Date.now()>=end)throw Error('사용 기간이 끝났습니다. 새 초대 링크를 요청하거나 개인 API 키를 등록해 주세요.');
  if(kind==='trial'){
-  if(mode!=='restore'&&await wizardQuestion('요기어때여 체험판 이용 안내','체험판 링크를 통해 앱을 사용하려고 합니다. 개인 API 키를 등록해서 사용할 수도 있어요. 체험 종료: '+inviteDate(end)+' · AI 작업은 12시간마다 가이드북 5~10개 정도 생성 가능(수정 횟수에 따라 달라짐 · 한국 시간 0시와 낮 12시 초기화). 한 브라우저에서 참여해 주세요. 개인 키를 등록하면 개인 키를 우선 사용합니다.',[['yes','체험판 이용하기'],['no','닫기']])!=='yes')return;
+  if(localStorage.getItem(TRIAL_ENDED_STORE))throw Error('이 브라우저에서는 개인 API 키 등록으로 체험판이 종료되었습니다. 개인 키를 다시 등록해 주세요.');
+  if(mode!=='restore'&&getSavedApiKeys().gemini)throw Error('이미 개인 API 키로 이용 중입니다. 기존 키를 유지하고 앱을 계속 이용해 주세요.');
+  if(mode!=='restore'&&await wizardQuestion('요기어때여 체험판 이용 안내','체험판 링크를 통해 앱을 사용하고 있습니다. 체험 종료: '+inviteDate(end)+' · '+TRIAL_WORK_INFO+' AI 작업 저장은 12시간당 최대 '+TRIAL_LIMIT+'회입니다. 한 브라우저에서 참여해 주세요. '+TRIAL_PERSONAL_NOTICE+' 등록 후 키를 삭제해도 체험판으로 복귀하지 않습니다.',[['yes','체험판 이용하기'],['no','닫기']])!=='yes')return;
   await reserveTrial(i);
  }
  const pack=await liveDecrypt(i,await inviteCall(i,path));
@@ -9687,8 +9386,9 @@ async function acceptInvite(code,mode='link'){
   byInviteId('family-unlock-modal').classList.remove('hidden');return;
  }
  if(kind!=='trial')throw Error('지원하지 않는 초대입니다.');
+ if(localStorage.getItem(TRIAL_ENDED_STORE)||getSavedApiKeys().gemini)return;
  localStorage.setItem(TRIAL_STORE,JSON.stringify({code,end}));
- trialSession={id:i.id,end,key:pack.value};
+ trialSession={id:i.id,end,key:pack.value,code};
  if(!getSavedApiKeys()[selectedProvider]){selectedProvider='gemini';selectProviderInWizard('gemini')}
  updateStep1AiStatusBadge();paintTrial();if(mode!=='restore'){closeFamilyModal();showToast('체험판이 등록되었습니다. 내 API 키를 등록해 개인 키를 사용할 수도 있어요.')}
 }
@@ -9700,60 +9400,36 @@ function trialPeriod(){return Math.floor((Date.now()+32400000)/43200000)}
 function trialQuota(){
  const period=trialPeriod(),name='yeogi.usage.'+trialSession.id;
  const saved=liveRead(name);
- return {name,period,count:saved.period===period?saved.count:0};
+ return {name,period,count:saved.period===period?Math.max(0,Math.floor(Number(saved.count)||0)):0};
 }
-function trialActive(){return trialSession&&Date.now()<trialSession.end&&selectedProvider==='gemini'&&!getSavedApiKeys().gemini}
-function getTripShareRole(id=currentTripId){
- if(!id)return 'owner';
- const room=liveRead(LIVE_ROOMS)[id];
- if(!room)return 'owner';
- return room.role==='user'?'user':(room.role==='editor'?'editor':'owner');
-}
-function isTripUserMode(id=currentTripId){return getTripShareRole(id)==='user'}
-function shareableOwnerKey(tripId=null){
- const personal=(getSavedApiKeys().gemini||'').trim();
- if(personal)return personal;
- if(tripId){
-  const room=liveRead(LIVE_ROOMS)[tripId];
-  if(room&&room.role!=='user'&&typeof room.sharedKey==='string'&&room.sharedKey.trim())return room.sharedKey.trim();
- }
- return '';
-}
-function getTripSharedKey(id=currentTripId,scope='trip-edit'){
- if(selectedProvider!=='gemini'||!id)return '';
- const room=liveRead(LIVE_ROOMS)[id];
- const key=typeof room?.sharedKey==='string'?room.sharedKey.trim():'';
- if(!key)return '';
- if(room.role==='user')return scope==='user-tool'?key:'';
- return (scope==='trip-edit'||scope==='user-tool')?key:'';
-}
-function availableKey(scope='global',tripId=null){
- const id=tripId??(updating?.id||currentTripId);
- if(scope==='trip-edit'&&isTripUserMode(id))return '';
- const personal=(getSavedApiKeys()[selectedProvider]||'').trim();
- if(personal)return personal;
- if(trialActive())return trialSession.key;
- if(scope==='user-tool'||scope==='trip-edit')return getTripSharedKey(id,scope);
- return '';
-}
+function trialActive(){return !!(trialSession&&Date.now()<trialSession.end&&liveRead(TRIAL_STORE).code===trialSession.code&&!localStorage.getItem(TRIAL_ENDED_STORE)&&selectedProvider==='gemini'&&!getSavedApiKeys().gemini)}
+function availableKey(){return (getSavedApiKeys()[selectedProvider]||'').trim()||(trialActive()?trialSession.key:'')}
 function paintTrial(){
  const bar=byInviteId('trialBar'),saved=liveRead(TRIAL_STORE);
- bar.hidden=!saved.code;
- if(!saved.code)return;
+ if(localStorage.getItem(TRIAL_ENDED_STORE)&&saved.code)localStorage.removeItem(TRIAL_STORE);
+ bar.hidden=!saved.code||!!localStorage.getItem(TRIAL_ENDED_STORE);
+ if(bar.hidden){trialSession=null;return}
  const expired=Date.now()>=saved.end;
  if(expired)trialSession=null;
- byInviteId('trialText').textContent=expired?'체험이 끝났습니다. 기존 여행은 계속 볼 수 있어요.':!trialSession?'체험 연결을 확인하려면 새로고침해 주세요.':!trialActive()?'체험 등록됨 · '+(getSavedApiKeys()[selectedProvider]?'등록된 API 키 사용 중':'Gemini 선택 시 체험 가능'):'체험 중 · '+Math.ceil((saved.end-Date.now())/DAY_MS)+'일 남음 · 생성 및 수정 '+Math.max(0,50-trialQuota().count)+'회 남음 · 한국 시간 0시와 낮 12시에 초기화';
+ byInviteId('trialText').textContent=expired?'체험이 끝났습니다. 기존 여행은 계속 볼 수 있어요.':!trialSession?(getSavedApiKeys().gemini?'기존 API 키를 확인하거나 삭제한 후 체험 연결을 확인해 주세요.':'체험 연결을 확인하려면 새로고침해 주세요.'):!trialActive()?'체험 등록됨 · '+(getSavedApiKeys()[selectedProvider]?'기존 개인 키 사용 중':'Gemini 선택 시 체험 가능'):'체험 중 · '+Math.ceil((saved.end-Date.now())/DAY_MS)+'일 남음 · 생성 및 수정 '+Math.max(0,TRIAL_LIMIT-trialQuota().count)+'회 남음 · 한국 시간 0시와 낮 12시에 초기화';
 }
 async function restoreTrial(){
  const t=liveRead(TRIAL_STORE);paintTrial();
- if(t.code&&t.end>Date.now())try{await acceptInvite(t.code,'restore')}catch{paintTrial()}
+ if(!t.code||localStorage.getItem(TRIAL_ENDED_STORE))return;
+ const personal=getSavedApiKeys().gemini;
+ if(personal){
+  // Legacy installations could save a personal key while a trial was active.
+  try{await validatePersonalGeminiKey(personal);if(getSavedApiKeys().gemini===personal)terminateTrialOnPersonalKey()}catch{paintTrial()}
+  return;
+ }
+ if(t.end>Date.now())try{await acceptInvite(t.code,'restore')}catch{paintTrial()}
 }
 async function makeTrial(btn){
  const el=byInviteId('tryKey'),key=el.value.trim();
- if(!key||Object.values(getSavedApiKeys()).includes(key)){showToast('기존 개인 키와 다른 체험 전용 Gemini 키를 입력하세요.',true);return}
+ if(!key){showToast('공유할 Gemini API 키를 입력하세요.',true);return}
  btn.disabled=true;
  try{
- if(await wizardQuestion('체험 초대를 만들까요?','지금부터 60일 동안 최대 200개 브라우저에서 참여할 수 있어요. 링크를 가진 사람이 체험 키를 확인할 수 있습니다. 종료일에 발급처에서 이 키를 직접 폐기하세요.',[['ok','초대 만들기'],['no','취소']])!=='ok')return;
+ if(await wizardQuestion('체험 초대를 만들까요?','지금부터 60일 동안 최대 200개 브라우저에서 참여할 수 있어요. 링크를 가진 사람이 공유된 API 키를 확인할 수 있습니다. 이 키의 사용량과 비용은 배포자에게 귀속됩니다. 이미 전달된 키는 자동 폐기되지 않습니다. 필요 시 발급처에서 폐기하세요.',[['ok','초대 만들기'],['no','취소']])!=='ok')return;
  const result=await newInvite('trial',key);
  el.value='';localStorage.setItem('yeogi.sentTrial',JSON.stringify(result));showSentTrial();
  }catch(e){await wizardQuestion('초대 생성 실패',wizardError(e),[['ok','확인']],e.diagnostic)}finally{btn.disabled=false}
@@ -9761,10 +9437,16 @@ async function makeTrial(btn){
 function showSentTrial(){
  const sent=liveRead('yeogi.sentTrial');
  byInviteId('sentTrial').hidden=!sent.url;
- if(sent.url){byInviteId('tryURL').value=sent.url;byInviteId('tryEnd').textContent='체험 종료 및 키 폐기일 · '+inviteDate(sent.end)}
+ if(sent.url){byInviteId('tryURL').value=sent.url;byInviteId('tryEnd').textContent='체험 종료일 · '+inviteDate(sent.end)}
 }
 inviteButtons('tryURL');
 setInterval(paintTrial,30000);
+window.addEventListener('storage',e=>{
+ if(e.key===null||[TRIAL_STORE,TRIAL_ENDED_STORE,STORAGE_KEYS.API_KEYS].includes(e.key)||e.key?.startsWith('yeogi.usage.')){
+  paintTrial();updateStep1AiStatusBadge();
+  if(e.key===TRIAL_STORE&&e.newValue&&!trialSession&&!getSavedApiKeys().gemini)restoreTrial();
+ }
+});
 window.addEventListener('hashchange',()=>{const h=location.hash;if(h.startsWith('#i=')){history.replaceState(null,'',location.pathname+location.search);enterInvite(h.slice(3),'link')}});
     // =========================================================================
     // 10. 초기 로드
@@ -9772,7 +9454,6 @@ window.addEventListener('hashchange',()=>{const h=location.hash;if(h.startsWith(
     window.addEventListener('DOMContentLoaded', async () => {
       renderSavedTripsHome();
       updateGuestSummary();
-      if (!history.state) syncAppHistory('replace', { view: 'home' });
 
       const hash = window.location.hash || '';
 if(hash.startsWith('#i=')){
