@@ -2026,7 +2026,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v47</div>
+    <div class="mt-2" aria-label="앱 버전">v48</div>
   </footer>
 
   <script>
@@ -2562,12 +2562,13 @@
       return obj;
     }
 
-    async function runWithConcurrency(items, concurrency, workerFn) {
+    async function runWithConcurrency(items, concurrency, workerFn, shouldStop = null) {
       const results = new Array(items.length);
       let cursor = 0;
       const limit = Math.max(1, Math.min(concurrency, items.length));
       await Promise.all(Array.from({ length: limit }, async () => {
         while (cursor < items.length) {
+          if (shouldStop && shouldStop()) break;
           const idx = cursor++;
           results[idx] = await workerFn(items[idx], idx);
         }
@@ -5217,20 +5218,20 @@ function responseIssue(reason){
  return Object.assign(new Error(reason),{responseIssue:true});
 }
 // Split only failed work. Keep successful results in the wizard until the user confirms.
-async function recoverBatch(parts,label,ui,run,compact=false,allowPrompt=true){
+async function recoverBatch(parts,label,ui,run,compact=false,allowPrompt=true,noAutoRetry=false){
  try{return await run(parts,compact)}
  catch(err){
-  if(!err.responseIssue)throw err;
+  if(!err.responseIssue||noAutoRetry)throw err;
   if(parts.length>1){
    ui.show(label+' 응답을 나눠서 다시 받고 있어요','완료된 단계는 유지하고 실패한 부분만 나누어 요청합니다.');
    const mid=Math.ceil(parts.length/2);
-   const left=await recoverBatch(parts.slice(0,mid),label,ui,run,true,allowPrompt);
-   const right=await recoverBatch(parts.slice(mid),label,ui,run,true,allowPrompt);
+   const left=await recoverBatch(parts.slice(0,mid),label,ui,run,true,allowPrompt,noAutoRetry);
+   const right=await recoverBatch(parts.slice(mid),label,ui,run,true,allowPrompt,noAutoRetry);
    return left.concat(right);
   }
   if(!compact){
    ui.show(label+' 응답을 다시 받고 있어요','더 짧은 형식으로 한 번 더 요청합니다.');
-   return recoverBatch(parts,label,ui,run,true,allowPrompt);
+   return recoverBatch(parts,label,ui,run,true,allowPrompt,noAutoRetry);
   }
   if(!allowPrompt)throw err;
   const subject=parts[0].title||parts[0].hubName||parts[0].date;
@@ -5238,7 +5239,7 @@ async function recoverBatch(parts,label,ui,run,compact=false,allowPrompt=true){
   if(await ui.ask('이 부분만 다시 요청할까요?',reason+' 다른 단계는 다시 실행하지 않아요. 중단하면 기존 가이드북은 그대로예요.',[['retry','이 부분만 다시 요청'],['stop','입력 화면으로 돌아가기']])!=='retry')
    throw Object.assign(new Error(reason),{guideStopped:true});
   ui.show(label+' 요청 중',subject);
-  return recoverBatch(parts,label,ui,run,true,allowPrompt);
+  return recoverBatch(parts,label,ui,run,true,allowPrompt,noAutoRetry);
  }
 }
 async function requestSchedule(p,key,ui,prompt){
@@ -5273,21 +5274,28 @@ async function requestSchedule(p,key,ui,prompt){
 async function requestRecommendations(key,ui,kind,instructions,requests,mode='international',allowPrompt=true){
  const dining=kind==='dining',field=dining?'items':'hubPlacesData';
  const label=dining?'식당·카페':'거점별 장소';
+ const isPaidProxy=isProxyKey(key)&&isProxyMode()&&PAID_GROUNDING_KINDS.has(kind);
  return recoverBatch(requests,label,ui,async(part,compact)=>{
   const hint=compact?' 각 항목은 필수 이름·위치·known·분류와 안전 관련 정보 위주로 짧게 작성하고 긴 설명은 생략. ':'';
   const obj=await guideRequest(key,instructions+hint+' 입력 '+JSON.stringify(part),kind,ui,mode);
-  const rows=obj[field];
+  const rows=Array.isArray(obj?.[field])?obj[field]:[];
   const matched=[],missing=[];
-  for(const q of part){
-   const row=dining?rows.find(r=>r.id===q.id)|| (part.length===1&&rows.length===1&&!rows[0].id?rows[0]:null):
-    rows.find(r=>diningName(r.hubName)===diningName(q.hubName))||rows.find(r=>r.hubId===q.hubId&&!r.hubName)||(part.length===1&&rows.length===1?rows[0]:null);
+  for(let qi=0;qi<part.length;qi++){
+   const q=part[qi];
+   const row=dining
+    ?(rows.find(r=>r&&r.id===q.id)||(part.length===1&&rows.length===1?rows[0]:(rows.length===part.length&&rows[qi]&&!rows[qi].id?rows[qi]:null)))
+    :(rows.find(r=>r&&diningName(r.hubName)===diningName(q.hubName))||rows.find(r=>r&&r.hubId===q.hubId)||(part.length===1&&rows.length===1?rows[0]:(rows.length===part.length&&rows[qi]?rows[qi]:null)));
    if(!row){missing.push(q);continue}
    matched.push(dining?{...row,id:q.id}:{...row,hubId:q.hubId,hubName:q.hubName});
   }
-  if(!matched.length)throw responseIssue('요청한 장소나 시간대에 맞는 목록을 찾지 못했어요.');
-  if(missing.length)matched.push(...await requestRecommendations(key,ui,kind,instructions,missing,mode,allowPrompt));
+  if(!matched.length){
+   if(isPaidProxy)return [];
+   throw responseIssue('요청한 장소나 시간대에 맞는 목록을 찾지 못했어요.');
+  }
+  // 유료 중계 모드에서는 누락 항목 재귀 호출로 유료 한도가 중복 차감되지 않도록 방지합니다.
+  if(missing.length&&!isPaidProxy)matched.push(...await requestRecommendations(key,ui,kind,instructions,missing,mode,allowPrompt));
   return matched;
- },false,allowPrompt);
+ },false,allowPrompt,isPaidProxy);
 }
 
 function checkGuideShape(text,kind){
@@ -5296,16 +5304,30 @@ function checkGuideShape(text,kind){
  let obj;
  try{obj=extractJsonFromText(text,field)}
  catch{
-  // Accept complete alternate containers only, never close a truncated response.
-  let value;
-  try{value=JSON.parse(text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''))}catch{}
-  const list=value?.[field]??value?.data?.[field]??value;
-  if(kind==='timeline'&&Array.isArray(value?.data?.timelineDays))obj=value.data;
-  else if(kind==='timeline'&&Array.isArray(value?.days))obj={...value,timelineDays:value.days};
-  else if(kind!=='timeline'&&Array.isArray(list))obj={[field]:list};
-  else if(kind==='dining'&&list&&(Array.isArray(list.food)||Array.isArray(list.cafe)))obj={items:[list]};
-  else if(kind==='hubs'&&list?.categories)obj={hubPlacesData:[list]};
-  else throw responseIssue('응답이 완전한 JSON 목록이 아니에요.');
+  // Accept complete JSON blocks inside prose/fences or alternate container keys, never close truncated JSON.
+  const rawStr=String(text||'').trim();
+  const candidates=[];
+  for(const m of rawStr.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi))if(m[1])candidates.push(m[1].trim());
+  candidates.push(rawStr.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim());
+  const firstObj=rawStr.indexOf('{'),lastObj=rawStr.lastIndexOf('}');
+  if(firstObj>=0&&lastObj>firstObj)candidates.push(rawStr.slice(firstObj,lastObj+1));
+  const firstArr=rawStr.indexOf('['),lastArr=rawStr.lastIndexOf(']');
+  if(kind!=='timeline'&&firstArr>=0&&lastArr>firstArr)candidates.push(rawStr.slice(firstArr,lastArr+1));
+
+  for(const cand of candidates){
+   if(!cand)continue;
+   let value;
+   try{value=parseGuidePart(cand)}catch{continue}
+   if(!value||typeof value!=='object')continue;
+   const list=value?.[field]??value?.data?.[field]??(kind==='hubs'?(value?.hubs??value?.places??value?.results):kind==='dining'?(value?.slots??value?.results??value?.places):(value?.places??value?.candidates??value?.results))??value;
+   if(kind==='timeline'&&Array.isArray(value?.timelineDays)){obj=value;break}
+   if(kind==='timeline'&&Array.isArray(value?.data?.timelineDays)){obj=value.data;break}
+   if(kind==='timeline'&&Array.isArray(value?.days)){obj={...value,timelineDays:value.days};break}
+   if(kind!=='timeline'&&Array.isArray(list)){obj={[field]:list};break}
+   if(kind==='dining'&&list&&(Array.isArray(list.food)||Array.isArray(list.cafe))){obj={items:[list]};break}
+   if(kind==='hubs'&&list?.categories&&typeof list.categories==='object'){obj={hubPlacesData:[list]};break}
+  }
+  if(!obj)throw responseIssue('응답이 완전한 JSON 목록이 아니에요.');
  }
  const record=x=>x&&typeof x==='object'&&!Array.isArray(x);
  const list=x=>x==null||Array.isArray(x)&&x.every(record);
@@ -6249,14 +6271,16 @@ async function recommendDining(data,p,key,ui,mode,target=null){
  }
  if(!jobs.length)return {added:0,error:null};
  const batches=[];
- for(let i=0;i<jobs.length;i+=2)batches.push(jobs.slice(i,i+2));
+ // 식사당 최대 2곳으로 축소되었으므로 4개 슬롯씩 묶어 유료 그라운딩 호출 횟수를 최소화합니다.
+ for(let i=0;i<jobs.length;i+=4)batches.push(jobs.slice(i,i+4));
  const prompt=placeRules(p)+' 각 id의 시간·동선에 가까운 식당(food)과 카페(cafe)를 최대 요청 수 이내로 같은 형식으로 작성(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우지 말 것). 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
- let added=0,completed=0,error=null;
+ let added=0,completed=0,error=null,fatalStop=false,failStreak=0;
  const concurrent=batches.length>1?2:1;
- await runWithConcurrency(batches,concurrent,async(batch,bIdx)=>{
+ await runWithConcurrency(batches,concurrent,async(batch)=>{
   ui.show(retry?'추천이 부족한 시간대를 한 번 더 확인하고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요',batch.map(j=>j.request.title).join(' · ')+' ('+(completed+1)+' / '+batches.length+')',2);
   try{
    const rows=await requestRecommendations(key,ui,'dining',prompt,batch.map(j=>j.request),p.mode,concurrent===1);
+   failStreak=0;
    for(const {e,request:q} of batch){
     const row=rows.find(r=>r.id===q.id)||(batch.length===1&&rows.length===1&&!rows[0].id?rows[0]:null);
     if(!row)continue;
@@ -6267,9 +6291,14 @@ async function recommendDining(data,p,key,ui,mode,target=null){
      for(const x of picks){list.push({...x,tag:k==='food'?'식당':'카페'});added++}
     }
    }
-  }catch(err){if(err.guideStopped)throw err;if(!error)error=err}
+  }catch(err){
+   if(err.guideStopped){fatalStop=true;throw err}
+   if(!error)error=err;
+   failStreak++;
+   if([401,403,429].includes(err.httpStatus)||failStreak>=2)fatalStop=true;
+  }
   finally{completed++}
- });
+ },()=>fatalStop);
  if(error&&!added)throw error;
  return {added,error};
 }
@@ -6286,24 +6315,33 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
   if(Object.keys(count).length)jobs.push({h,request:{hubId:h.hubId,hubName:h.hubName,count}});
  }
  if(!jobs.length)return {added:0,error:null};
- // 거점 1개씩 독립 요청 + 최대 2개 병렬 실행으로 JSON 잘림·재요청과 대기 시간을 동시에 줄입니다.
- const prompt=placeRules(p)+' 입력된 장소에서 이동 20분 이내, 도보 우선. count는 분류별 최대 상한 수(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우기 금지). food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
- let added=0,completed=0,error=null;
- const concurrent=jobs.length>1?2:1;
- await runWithConcurrency(jobs,concurrent,async({h,request})=>{
-  ui.show('선택한 거점 주변을 찾고 있어요',h.hubName+' ('+(completed+1)+' / '+jobs.length+')',3);
+ // 거점당 항목 수를 간결하게 줄이고 2거점씩 묶어 유료 그라운딩 호출 횟수를 절반으로 줄입니다.
+ const batches=[];
+ for(let i=0;i<jobs.length;i+=2)batches.push(jobs.slice(i,i+2));
+ const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 최대 상한 수(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우기 금지). food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
+ let added=0,completed=0,error=null,fatalStop=false,failStreak=0;
+ const concurrent=batches.length>1?2:1;
+ await runWithConcurrency(batches,concurrent,async(batch)=>{
+  ui.show('선택한 거점 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(completed+1)+' / '+batches.length+')',3);
   try{
-   const rows=await requestRecommendations(key,ui,'hubs',prompt,[request],p.mode,concurrent===1);
-   const row=rows.find(x=>diningName(x.hubName)===diningName(h.hubName))||rows.find(x=>x.hubId===h.hubId&&!x.hubName)||rows[0];
-   if(row?.categories){
+   const rows=await requestRecommendations(key,ui,'hubs',prompt,batch.map(j=>j.request),p.mode,concurrent===1);
+   failStreak=0;
+   for(const {h,request} of batch){
+    const row=rows.find(x=>diningName(x.hubName)===diningName(h.hubName))||rows.find(x=>x.hubId===h.hubId&&!x.hubName)||(batch.length===1&&rows.length===1?rows[0]:null);
+    if(!row?.categories)continue;
     for(const [k,n] of Object.entries(request.count)){
      const list=h.categories[k],picks=candidatePlaces(row.categories[k],p,k,{},list).slice(0,n);
      list.push(...picks);added+=picks.length;
     }
    }
-  }catch(err){if(err.guideStopped)throw err;if(!error)error=err}
+  }catch(err){
+   if(err.guideStopped){fatalStop=true;throw err}
+   if(!error)error=err;
+   failStreak++;
+   if([401,403,429].includes(err.httpStatus)||failStreak>=2)fatalStop=true;
+  }
   finally{completed++}
- });
+ },()=>fatalStop);
  if(error&&mode!=='build'&&!added)throw error;
  return {added,error};
 }
@@ -6917,7 +6955,8 @@ if(!manual){
   }
  }
  const dining=await recommendDining(guideJson,payload,apiKey,statusUI,'gap');
- if(dining.error&&(edit||!dining.added))throw dining.error;
+ if(dining.error&&(!dining.added||[401,403,429].includes(dining.error.httpStatus)))throw dining.error;
+ if(dining.error)poolWarning+='일부 식사 시간 추천을 마치지 못했어요. ';
  const slots=mealSlots(guideJson,payload);
  const missing=slots.filter(x=>x.info.meal?!x.info.food:!x.info.coffee);
  const meals=slots.filter(x=>x.info.meal);
@@ -6932,9 +6971,9 @@ if(!manual){
  guideJson.customPlaceCategories=edit?customCategories(edit.record.data).map(({key,label})=>({key,label})):[];
  const hubSource=prior?.hubPlacesData||(edit?visibleHubs(edit.record.data).map(h=>({...h,categories:Object.fromEntries(Object.entries(h.categories).map(([k,list])=>[k,list.filter(x=>x.manualPlace||customCategoryKey(k))]))})):[]);
  guideJson.hubPlacesData=inputHubs(payload,hubSource,customCategories(guideJson));
- const outcome=dining.error?dining:await recommendPools(guideJson,payload,apiKey,statusUI,'build');
- if(edit&&outcome.error)throw outcome.error;
- if(outcome.error)poolWarning+='일부 추천을 마치지 못했어요. '+wizardError(outcome.error);
+ const outcome=await recommendPools(guideJson,payload,apiKey,statusUI,'build');
+ if(outcome.error&&[401,403,429].includes(outcome.error.httpStatus))throw outcome.error;
+ if(outcome.error)poolWarning+='일부 거점 추천을 마치지 못했어요. '+wizardError(outcome.error);
 }
         const initialBookings = domesticTicketBookings(payload);
         const aiFlights = guideJson?.reservations?.flights || [];
