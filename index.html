@@ -1208,10 +1208,7 @@
           <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
           <span class="nav-api-long">내 API 키 등록</span><span class="nav-api-short">API 키</span>
         </button>
-        <button type="button" onclick="openFamilyModal()" class="nav-btn px-1.5 sm:px-3 min-h-[44px] rounded-xl bg-[var(--ux-neutral)] hover:bg-[var(--ux-line)] text-navy text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1.5">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>API 함께쓰기</span>
-        </button>
+
         <button type="button" id="proxy-auth-btn" hidden onclick="openGoogleLoginDialog()" class="nav-btn px-2 sm:px-3 min-h-[44px] rounded-xl bg-white border border-[var(--ux-line)] hover:bg-[var(--ux-neutral)] text-navy text-xs font-semibold transition cursor-pointer inline-flex justify-center items-center gap-1.5">G 로그인</button>
         <button type="button" onclick="openWizard('international')" class="nav-btn px-2 sm:px-3.5 min-h-[44px] rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-xs font-bold transition cursor-pointer">
           + 새 여행
@@ -1864,16 +1861,9 @@
           <div class="font-bold text-terracotta">☁️ Cloudflare API 중계 연결됨</div>
           <p id="api-proxy-info-desc" class="leading-relaxed">장소 추천은 유료 API(Google Maps·Search 그라운딩), 그 외 일정·번역·스크린샷은 무료 API로 자동 분기됩니다. 개인 API 키를 입력하지 않아도 바로 사용할 수 있습니다.</p>
         </section>
-        <details id="api-proxy-custom-box" class="bg-white p-3.5 rounded-2xl border border-gray-200 text-xs space-y-2">
-          <summary class="font-bold text-navy cursor-pointer">☁️ Cloudflare 중계 서버 주소 직접 테스트 (관리자용)</summary>
-          <p class="text-[11px] text-gray-500 leading-relaxed">HTML 파일을 수정하기 전에 Cloudflare Worker 주소를 이 브라우저에서만 먼저 시험해 볼 수 있습니다.</p>
-          <input id="api-proxy-url-input" type="url" placeholder="https://yeogi-api-proxy.본인아이디.workers.dev" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs" />
-          <input id="api-proxy-gid-input" type="text" placeholder="Google OAuth 클라이언트 ID (선택 · .apps.googleusercontent.com)" class="w-full rounded-xl bg-ivory border border-gray-200 px-3 py-2 text-xs" />
-          <div class="flex gap-2">
-            <button type="button" onclick="saveLocalProxyOverride()" class="flex-1 dialog-choice dialog-choice-primary text-xs">중계 주소 적용</button>
-            <button type="button" onclick="clearLocalProxyOverride()" class="dialog-choice text-xs px-3">해제</button>
-          </div>
-        </details>
+        <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+          <b>💡 429 한도 초과 안내:</b> 공용 무료 API 요청이 일시적으로 몰려 <b>429 오류</b>가 뜨면, 이곳에 <b>본인 무료 Gemini API 키</b>를 등록해 바로 이어서 생성할 수 있습니다. (개인 키 등록 시 공용 60크레딧 대신 본인 키 기준이 적용됩니다.)
+        </div>
 <section id="gemini-tier-notice" class="p-4 rounded-2xl bg-sageLight text-sm text-navy"><b>Gemini 무료 등급 이용을 권장합니다.</b><p>프로젝트 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다. 앱에서는 결제 상태를 확인할 수 없어요. API 한도에 도달하면 요청이 중단됩니다. 자동 검색과 지도 검색 API는 사용하지 않습니다.</p><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer" class="underline">Google AI Studio에서 등급 확인 ↗</a></section>
         <div id="api-guide-box" class="bg-white p-4 rounded-2xl border border-gray-200 text-xs text-gray-600 space-y-1.5 leading-relaxed"></div>
       </div>
@@ -2026,7 +2016,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v48</div>
+    <div class="mt-2" aria-label="앱 버전">v49</div>
   </footer>
 
   <script>
@@ -2055,7 +2045,8 @@
       enrolledUsers: 0,
       maxUsers: 50,
       month: '',
-      hasPlacesKey: false
+      hasPlacesKey: false,
+      fallbackToFree: false
     };
     let gisInitializedClientId = '';
 
@@ -2147,6 +2138,7 @@
       if (typeof meta.maxUsers === 'number') proxyStatus.maxUsers = meta.maxUsers;
       if (typeof meta.month === 'string') proxyStatus.month = meta.month;
       if (typeof meta.hasPlacesKey === 'boolean') proxyStatus.hasPlacesKey = meta.hasPlacesKey;
+      if (typeof meta.fallbackToFree === 'boolean') proxyStatus.fallbackToFree = meta.fallbackToFree;
       proxyStatus.loaded = true;
       paintProxyUi();
     }
@@ -2188,19 +2180,23 @@
       if (bar && txt) {
         if (!active) {
           bar.hidden = true;
-        } else if (proxyStatus.paidExhausted) {
+        } else if (proxyStatus.paidExhausted || proxyStatus.fallbackToFree) {
           bar.hidden = false;
           bar.classList.add('is-exhausted');
-          txt.textContent = '⚠️ 이번 달 유료 AI 장소 추천 한도가 모두 소진되어 더 이상 새 가이드북을 만들 수 없습니다. (저장된 가이드북 열람·직접 수정은 가능)';
+          txt.innerHTML = 'ℹ️ 이번 달 고급 지도 검증(Google Maps·Search) 크레딧이 소진되어 <b>무료 기본 모드</b>로 자동 전환되었습니다. (장소 정확도가 낮아질 수 있음 · 429 시 <button type="button" onclick="openApiModal()" class="underline font-bold cursor-pointer">내 API 키 등록</button>)';
         } else if (needLoginUi && !auth) {
           bar.hidden = false;
           bar.classList.remove('is-exhausted');
           txt.innerHTML = '☁️ 공유 AI 서버 연결됨 · <b>구글 로그인</b> 후 가이드북 생성 및 장소 추천을 이용할 수 있습니다. <button type="button" onclick="openGoogleLoginDialog()" class="underline font-bold ml-1 cursor-pointer">로그인하기</button>';
-        } else if (proxyStatus.loaded && proxyStatus.paidLimit > 0) {
+        } else if (proxyStatus.loaded) {
           bar.hidden = false;
           bar.classList.remove('is-exhausted');
-          const remain = Math.max(0, proxyStatus.paidLimit - proxyStatus.paidUsed);
-          txt.textContent = `☁️ AI 장소 추천(Google Maps·Search 그라운딩) 연결됨 · 이번 달 잔여 ${remain}/${proxyStatus.paidLimit}회` + (auth ? ` · ${auth.name}님` : '');
+          const hasUserLimit = proxyStatus.userLimit > 0;
+          const remain = hasUserLimit
+            ? Math.max(0, proxyStatus.userLimit - proxyStatus.userUsed)
+            : (proxyStatus.paidLimit > 0 ? Math.max(0, proxyStatus.paidLimit - proxyStatus.paidUsed) : 60);
+          const total = hasUserLimit ? proxyStatus.userLimit : (proxyStatus.paidLimit > 0 ? proxyStatus.paidLimit : 60);
+          txt.textContent = `✨ 고급 지도 검증(Google Maps·Search) 연결됨 · 내 잔여 ${remain}/${total}크레딧 (가이드북 1권당 여러 크레딧 차감)` + (auth ? ` · ${auth.name}님` : '');
         } else {
           bar.hidden = true;
         }
@@ -2317,12 +2313,8 @@
       }
       if (!proxyStatus.loaded) await refreshProxyStatus();
       if (proxyStatus.paidExhausted && (actionType === 'guide' || actionType === 'place')) {
-        await wizardQuestion(
-          '이번 달 AI 한도가 모두 소진되었어요',
-          `이번 달 유료 AI 장소 추천 한도(${proxyStatus.paidLimit}회)가 모두 사용되어 더 이상 새 가이드북을 만들거나 AI 장소 추천을 받을 수 없습니다. 기존 가이드북 열람과 직접 수정은 계속 이용할 수 있습니다.`,
-          [['ok', '확인']]
-        );
-        return false;
+        proxyStatus.fallbackToFree = true;
+        showToast('고급 지도 검증 크레딧이 소진되어 무료 기본 모드로 자동 전환됩니다.');
       }
       return true;
     }
@@ -3445,10 +3437,10 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
       const savedKey = updating?guideActionKeyCached('edit',updating.id):availableKey();
       const provName = selectedProvider === 'gemini' ? 'Gemini' : (selectedProvider === 'openai' ? 'ChatGPT' : 'Claude');
       if (isProxyKey(savedKey)) {
-        if (proxyStatus.paidExhausted) {
-          box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-red-50 border-red-200';
-          txt.className = 'font-bold text-red-700';
-          txt.textContent = '⚠️ 이번 달 유료 AI 장소 추천 한도가 소진되어 새 가이드북 생성이 중단되었습니다.';
+        if (proxyStatus.paidExhausted || proxyStatus.fallbackToFree) {
+          box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border-amber-200';
+          txt.className = 'font-bold text-amber-900';
+          txt.textContent = 'ℹ️ 고급 지도 검증 크레딧 소진 → 무료 기본 모드로 자동 생성합니다. (429 시 [내 API 키 등록] 권장)';
         } else if (needsGoogleLoginForProxy()) {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border-amber-200';
           txt.className = 'font-bold text-amber-900';
@@ -4871,10 +4863,7 @@ else if(trialActive()){inp.placeholder='체험 중 · 입력하지 않아도 됩
       byInviteId('api-trial-key-notice').hidden=!liveRead(TRIAL_STORE).code;
       const proxyInfo = document.getElementById('api-proxy-info');
       if (proxyInfo) proxyInfo.hidden = !isProxyMode();
-      const uEl = document.getElementById('api-proxy-url-input');
-      const gEl = document.getElementById('api-proxy-gid-input');
-      if (uEl) uEl.value = getProxyWorkerUrl();
-      if (gEl) gEl.value = getProxyGoogleClientId();
+
       document.getElementById('api-modal').classList.remove('hidden');
     }
 
@@ -5193,7 +5182,7 @@ function geminiRequestError(code,body,kind,model){
  const context=String(service.message||'')+' '+JSON.stringify(service.details||[]);
  const reason=['API_KEY_INVALID','API_KEY_SERVICE_BLOCKED','API_KEY_HTTP_REFERRER_BLOCKED','SERVICE_DISABLED','BILLING_DISABLED','API_KEY_EXPIRED'].find(k=>context.includes(k));
  let msg='Gemini가 요청을 처리하지 못했어요.';
- if(code===429)msg='Google Gemini의 API 요청 또는 토큰 한도에 도달했어요. 앱의 체험 50회 제한과는 별개입니다. '+(trialActive()?'체험판은 배포자의 API 사용량을 확인해 주세요.':'Google AI Studio에서 프로젝트 사용량을 확인해 주세요.');
+ if(code===429)msg='공용 무료 API 요청이 일시적으로 몰려 429 한도에 도달했어요. 상단의 [내 API 키 등록]에서 본인 무료 Gemini API 키를 등록하면 문제가 해결될 가능성이 높습니다.';
  else if(code===503||code===500)msg='Gemini 서버가 일시적으로 응답하지 않아요. 잠시 후 다시 시도해 주세요.';
  else if(reason==='API_KEY_HTTP_REFERRER_BLOCKED')msg='이 키에 허용된 웹사이트 주소를 확인해 주세요.';
  else if(reason==='API_KEY_INVALID'||reason==='API_KEY_EXPIRED'||/api key (not valid|expired|invalid)/i.test(context))msg=kind==='key-check'?'입력한 Gemini API 키가 올바르지 않거나 만료됐어요. 키를 다시 확인해 주세요.':'저장된 Gemini 키가 올바르지 않거나 만료됐어요. 내 API키 등록에서 확인해 주세요.';
@@ -5385,8 +5374,8 @@ async function requestGemini(provider,key,parts,limit,kind,mode='international')
   }
   if(useProxy&&proxyCode==='PAID_QUOTA_EXCEEDED'){
    proxyStatus.paidExhausted=true;
+   proxyStatus.fallbackToFree=true;
    paintProxyUi();
-   throw Error(body?.error?.message||'이번 달 유료 AI 장소 추천 한도가 모두 소진되어 더 이상 가이드북을 만들 수 없습니다.');
   }
   if(useProxy&&['MISSING_SERVER_KEY','AUTH_NOT_CONFIGURED'].includes(proxyCode)){
    throw Error(body?.error?.message||'Cloudflare Worker 환경변수 설정이 필요합니다.');
