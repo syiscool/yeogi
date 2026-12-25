@@ -1239,7 +1239,7 @@
         <button type="button" onclick="switchGuideTab('food')" data-tab="food" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-food" aria-label="여행지별 가볼만한 곳" title="여행지별 가볼만한 곳"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span class="guide-tab-full">여행지별 가볼만한 곳</span><span class="guide-tab-short" aria-hidden="true">장소</span></button>
         <button type="button" onclick="switchGuideTab('info')" data-tab="info" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-info" aria-label="예약 · 교통 · 예산" title="예약 · 교통 · 예산"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="guide-tab-full">예약 · 교통 · 예산</span><span class="guide-tab-short" aria-hidden="true">예약</span></button>
         <button type="button" onclick="switchGuideTab('phrases')" data-tab="phrases" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-phrases" aria-label="현지 회화 · 준비물" title="현지 회화 · 준비물"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="guide-tab-full">현지 회화 · 준비물</span><span class="guide-tab-short" aria-hidden="true">여행팁</span></button>
-        <button type="button" onclick="switchGuideTab('memo')" data-tab="memo" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-memo" aria-label="가족 공유 메모" title="가족 공유 메모"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="guide-tab-full">가족 공유 메모</span><span class="guide-tab-short" aria-hidden="true">메모</span></button>
+        <button type="button" onclick="switchGuideTab('memo')" data-tab="memo" class="guide-tab-btn" aria-pressed="false" aria-controls="tab-panel-memo" aria-label="메모" title="메모"><svg class="guide-tab-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span class="guide-tab-full">메모</span><span class="guide-tab-short" aria-hidden="true">메모</span></button>
       </nav>
 <div class="tripToolbar" id="dateToolbar"><div class="toolbarLine"><span class="toolbarLabel">날짜</span><div id="day-selector-pills" class="pillStrip" role="group" aria-label="날짜"></div></div></div>
 <div class="tripToolbar" id="hubToolbar" hidden><div class="toolbarLine"><span class="toolbarLabel">거점</span><div id="food-hub-pills" class="pillStrip" role="group" aria-label="거점"></div></div><div class="toolbarLine"><span class="toolbarLabel">분류</span><div id="food-category-pills" class="pillStrip" role="group" aria-label="분류"></div></div></div>
@@ -1386,9 +1386,9 @@
         <div>
           <h2 class="font-serif text-lg sm:text-xl font-bold text-navy flex items-center gap-2">
             <span class="w-1.5 h-5 rounded-full bg-terracotta inline-block"></span>
-            가족 공유 메모
+            메모
           </h2>
-          <p class="text-xs text-gray-500 mt-0.5">쇼핑 목록, 예약 메모, 떠오른 아이디어를 태그와 함께 남겨보세요. 실시간 공유를 시작하면 가족의 메모와 수정사항이 자동 반영됩니다.</p>
+          <p class="text-xs text-gray-500 mt-0.5">쇼핑 목록, 예약 메모, 떠오른 아이디어를 태그와 함께 남겨보세요.</p>
         </div>
         <div class="flex items-center gap-2">
           <span id="family-memo-total-badge" class="px-3 py-1.5 rounded-full bg-white border border-gray-200 text-xs font-bold text-navy shadow-2xs">총 0개</span>
@@ -1973,7 +1973,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v44</div>
+    <div class="mt-2" aria-label="앱 버전">v45</div>
   </footer>
 
   <script>
@@ -8436,10 +8436,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
                     </div>
 
                     ${b.detail ? `<div class="text-xs sm:text-sm font-medium text-navy/90 whitespace-pre-wrap leading-relaxed">${escapeHtml(b.detail)}</div>` : ''}
-                    ${b.aiTip ? `
-                      <div class="rounded-xl bg-white border border-amber-200/80 px-3.5 py-2.5 text-xs text-gray-700 whitespace-pre-wrap leading-relaxed">
-                        💡 ${escapeHtml(b.aiTip)}
-                      </div>` : ''}
+                    ${b.aiTip && String(b.aiTip).trim() ? `<div class="rounded-xl bg-white border border-amber-200/80 px-3.5 py-2.5 text-xs text-gray-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(String(b.aiTip).trim())}</div>` : ''}
                   </div>`;
               }).join('')}
             </div>` : `
@@ -10090,7 +10087,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
       if (!filteredMemos.length) {
         listEl.innerHTML = `
           <div class="bg-white rounded-3xl border border-dashed border-gray-300 p-8 text-center text-xs text-gray-500">
-            ${memos.length ? '선택한 태그에 해당하는 메모가 없습니다.' : '아직 작성된 가족 공유 메모가 없습니다. 위에서 첫 메모를 남겨보세요!'}
+            ${memos.length ? '선택한 태그에 해당하는 메모가 없습니다.' : '아직 작성된 메모가 없습니다. 위에서 첫 메모를 남겨보세요!'}
           </div>`;
         return;
       }
@@ -10189,7 +10186,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
         showToast('✅ 메모가 수정되었습니다!');
       } else {
         rec.memos.unshift({ id: 'memo_' + Date.now(), text, tagIds: [...selectedMemoTagIds], createdAt: formatMemoTimestamp(new Date()), edited: false });
-        showToast('💾 가족 공유 메모가 저장되었습니다!');
+        showToast('💾 메모가 저장되었습니다!');
       }
 
       upsertTrip(rec);
