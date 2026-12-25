@@ -2026,7 +2026,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v46</div>
+    <div class="mt-2" aria-label="앱 버전">v47</div>
   </footer>
 
   <script>
@@ -2054,7 +2054,8 @@
       userLimit: 0,
       enrolledUsers: 0,
       maxUsers: 50,
-      month: ''
+      month: '',
+      hasPlacesKey: false
     };
     let gisInitializedClientId = '';
 
@@ -2145,6 +2146,7 @@
       if (typeof meta.enrolledUsers === 'number') proxyStatus.enrolledUsers = meta.enrolledUsers;
       if (typeof meta.maxUsers === 'number') proxyStatus.maxUsers = meta.maxUsers;
       if (typeof meta.month === 'string') proxyStatus.month = meta.month;
+      if (typeof meta.hasPlacesKey === 'boolean') proxyStatus.hasPlacesKey = meta.hasPlacesKey;
       proxyStatus.loaded = true;
       paintProxyUi();
     }
@@ -2162,7 +2164,7 @@
         if (!res.ok) return null;
         const data = await res.json();
         if (data?.quota) {
-          applyProxyMeta({ requireGoogleLogin: !!data.requireGoogleLogin, ...data.quota });
+          applyProxyMeta({ requireGoogleLogin: !!data.requireGoogleLogin, hasPlacesKey: !!data.hasPlacesKey, ...data.quota });
         }
         return data;
       } catch { return null; }
@@ -2307,7 +2309,7 @@
 
     async function ensureProxyReadyForAction(actionType = 'guide') {
       if (!isProxyMode()) return true;
-      if ((getSavedApiKeys().gemini || '').trim()) return true;
+      if (!getValidGoogleAuthToken() && (getSavedApiKeys().gemini || '').trim()) return true;
       if (needsGoogleLoginForProxy()) {
         openGoogleLoginDialog();
         showToast('먼저 구글 계정으로 로그인해 주세요.', true);
@@ -2359,16 +2361,40 @@
       return String(text || '').toLowerCase().normalize('NFKC').replace(/[^0-9a-z가-힣一-龥ぁ-んァ-ン]/g, '');
     }
 
+    const GROUND_STOP_TOKENS = new Set([
+      'cafe', 'coffee', 'restaurant', 'bar', 'shop', 'store', 'kitchen', 'bakery', 'hotel', 'ryokan', 'station',
+      'ramen', 'sushi', 'udon', 'izakaya', 'bistro', 'diner', 'grill', 'house', 'room', 'lounge', 'pub', 'tea',
+      'japan', 'fukuoka', 'yufuin', 'beppu', 'hakata', 'tenjin', 'osaka', 'tokyo', 'kyoto', 'sapporo', 'okinawa',
+      'main', 'branch', 'honten', 'ekimae', 'the', 'and', 'de', 'du', 'la', 'le',
+      '카페', '커피', '식당', '맛집', '레스토랑', '베이커리', '디저트', '라멘', '스시', '우동', '이자카야',
+      '본점', '지점', '역', '점', '유후인', '후쿠오카', '하카타', '텐진', '벳푸', '일본', '호텔', '료칸'
+    ]);
+
+    function tokenizeGroundWords(text) {
+      return String(text || '')
+        .toLowerCase()
+        .normalize('NFKC')
+        .split(/[^0-9a-z가-힣一-龥ぁ-んァ-ン]+/)
+        .map(w => w.trim())
+        .filter(w => w.length >= 2 && !GROUND_STOP_TOKENS.has(w));
+    }
+
+    function hasNonLatinScript(s) {
+      return /[가-힣一-龥ぁ-んァ-ン]/.test(s);
+    }
+
     function matchPlaceToMapsChunk(place, mapsChunks) {
       if (!place || !Array.isArray(mapsChunks) || !mapsChunks.length) return null;
-      const candKeys = [
+      const rawCands = [
         place.localName,
         place.name,
         place.commonKo,
         place.englishName,
         [place.localName, place.branch].filter(Boolean).join(' '),
         [place.name, place.branch].filter(Boolean).join(' ')
-      ].map(normalizeGroundKey).filter(k => k.length >= 2);
+      ].filter(Boolean);
+      const candKeys = [...new Set(rawCands.map(normalizeGroundKey).filter(k => k.length >= 2))];
+      const candTokens = [...new Set(rawCands.flatMap(tokenizeGroundWords))];
       if (!candKeys.length) return null;
 
       let best = null;
@@ -2380,20 +2406,33 @@
         if (!tKey || tKey.length < 2) continue;
         for (const ck of candKeys) {
           let score = 0;
+          const minSub = (hasNonLatinScript(ck) || hasNonLatinScript(tKey)) ? 2 : 4;
           if (ck === tKey) score = 100;
-          else if (tKey.includes(ck) && ck.length >= 3) score = 70 + Math.min(20, ck.length);
-          else if (ck.includes(tKey) && tKey.length >= 3) score = 60 + Math.min(20, tKey.length);
-          if (score > bestScore) {
-            bestScore = score;
-            best = m;
+          else if (tKey.includes(ck) && ck.length >= minSub) score = 74 + Math.min(20, ck.length);
+          else if (ck.includes(tKey) && tKey.length >= minSub) score = 66 + Math.min(20, tKey.length);
+          if (score > bestScore) { bestScore = score; best = m; }
+        }
+        if (bestScore < 70 && candTokens.length) {
+          const titleTokens = tokenizeGroundWords(m.title);
+          if (titleTokens.length) {
+            const titleSet = new Set(titleTokens);
+            const shared = candTokens.filter(t => titleSet.has(t));
+            const strongHit = shared.some(t => t.length >= (hasNonLatinScript(t) ? 2 : 5));
+            const ratio = shared.length / Math.max(1, Math.min(candTokens.length, titleTokens.length));
+            if (strongHit && ratio >= 0.5) {
+              const tokScore = 62 + Math.min(18, shared.length * 8);
+              if (tokScore > bestScore) { bestScore = tokScore; best = m; }
+            }
           }
         }
       }
-      return bestScore >= 60 ? best : null;
+      return bestScore >= 62 ? best : null;
     }
 
-    function applyMapsGroundingToPlaceList(list, mapsChunks) {
-      if (!Array.isArray(list) || !mapsChunks.length) return;
+    function applyMapsGroundingToPlaceList(list, mapsChunks, strictDrop = false) {
+      if (!Array.isArray(list) || !mapsChunks.length) return { list: Array.isArray(list) ? list : [], dropped: 0 };
+      const kept = [];
+      let dropped = 0;
       for (const item of list) {
         if (!item || typeof item !== 'object') continue;
         const matched = matchPlaceToMapsChunk(item, mapsChunks);
@@ -2402,31 +2441,138 @@
           item.groundedMapsTitle = String(matched.title || '').slice(0, 140);
           item.groundedMapsPlaceId = String(matched.placeId || '').slice(0, 160);
           item.groundedVerified = true;
+          kept.push(item);
+        } else if (strictDrop) {
+          dropped++;
+        } else {
+          kept.push(item);
         }
       }
+      if (strictDrop) {
+        list.length = 0;
+        list.push(...kept);
+      }
+      return { list: kept, dropped };
     }
 
-    function enrichResultWithGrounding(obj, groundingChunks, kind) {
+    function enrichResultWithGrounding(obj, groundingChunks, kind, mode = 'international') {
       if (!obj || typeof obj !== 'object' || !Array.isArray(groundingChunks) || !groundingChunks.length) return obj;
       const mapsChunks = groundingChunks.filter(c => c?.maps?.uri && /^https:\/\//i.test(c.maps.uri));
       if (!mapsChunks.length) return obj;
+      // 해외 장소 추천은 Google Maps 그라운딩 결과에 실제로 매칭된 장소만 남겨 환각 장소를 제거합니다.
+      const strictDrop = mode !== 'domestic';
+      let totalDropped = 0;
       if (kind === 'dining' && Array.isArray(obj.items)) {
         for (const row of obj.items) {
-          applyMapsGroundingToPlaceList(row?.food, mapsChunks);
-          applyMapsGroundingToPlaceList(row?.cafe, mapsChunks);
+          if (Array.isArray(row?.food)) totalDropped += applyMapsGroundingToPlaceList(row.food, mapsChunks, strictDrop).dropped;
+          if (Array.isArray(row?.cafe)) totalDropped += applyMapsGroundingToPlaceList(row.cafe, mapsChunks, strictDrop).dropped;
         }
       } else if (kind === 'hubs' && Array.isArray(obj.hubPlacesData)) {
         for (const hub of obj.hubPlacesData) {
           if (hub?.categories && typeof hub.categories === 'object') {
             for (const list of Object.values(hub.categories)) {
-              applyMapsGroundingToPlaceList(list, mapsChunks);
+              if (Array.isArray(list)) totalDropped += applyMapsGroundingToPlaceList(list, mapsChunks, strictDrop).dropped;
             }
           }
         }
       } else if (kind === 'items' && Array.isArray(obj.items)) {
-        applyMapsGroundingToPlaceList(obj.items, mapsChunks);
+        totalDropped += applyMapsGroundingToPlaceList(obj.items, mapsChunks, strictDrop).dropped;
       }
+      if (totalDropped > 0) console.info('[Yeogi] Google Maps 미검증 장소 제거:', totalDropped);
       return obj;
+    }
+
+    async function verifyUnmatchedPlacesViaProxy(obj, kind, mode = 'international') {
+      if (!isProxyMode() || !proxyStatus.hasPlacesKey || mode === 'domestic' || !obj || typeof obj !== 'object') return obj;
+      const lists = [];
+      if (kind === 'dining' && Array.isArray(obj.items)) {
+        for (const row of obj.items) {
+          if (Array.isArray(row?.food)) lists.push(row.food);
+          if (Array.isArray(row?.cafe)) lists.push(row.cafe);
+        }
+      } else if (kind === 'hubs' && Array.isArray(obj.hubPlacesData)) {
+        for (const hub of obj.hubPlacesData) {
+          if (hub?.categories && typeof hub.categories === 'object') {
+            for (const list of Object.values(hub.categories)) if (Array.isArray(list)) lists.push(list);
+          }
+        }
+      } else if (kind === 'items' && Array.isArray(obj.items)) {
+        lists.push(obj.items);
+      }
+
+      const toVerify = [];
+      const refMap = new Map();
+      lists.forEach((list, li) => {
+        list.forEach((item, ii) => {
+          if (!item || typeof item !== 'object' || item.groundedVerified) return;
+          const key = `p_${li}_${ii}`;
+          const query = [item.localName || item.name, item.localArea || item.areaKo].filter(Boolean).join(' ').trim();
+          if (!query) return;
+          toVerify.push({ key, query });
+          refMap.set(key, { list, item });
+        });
+      });
+      if (!toVerify.length) return obj;
+
+      try {
+        const token = getValidGoogleAuthToken();
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = 'Bearer ' + token;
+        const res = await fetch(getProxyWorkerUrl() + '/api/verify-places', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ places: toVerify.slice(0, 12) })
+        });
+        if (!res.ok) return obj;
+        const data = await res.json().catch(() => null);
+        if (!data?.enabled || !data?.results) return obj;
+
+        const dropItems = new Set();
+        for (const [key, v] of Object.entries(data.results)) {
+          const ref = refMap.get(key);
+          if (!ref) continue;
+          const item = ref.item;
+          if (!v || !v.exists || !v.operational) {
+            dropItems.add(item);
+            continue;
+          }
+          const matched = matchPlaceToMapsChunk(item, [{ maps: { title: v.displayName, uri: v.googleMapsUri || 'https://maps.google.com/', placeId: v.id } }]);
+          if (!matched) {
+            dropItems.add(item);
+            continue;
+          }
+          if (v.googleMapsUri && /^https:\/\//i.test(v.googleMapsUri)) {
+            item.groundedMapsUri = v.googleMapsUri;
+            item.groundedMapsTitle = String(v.displayName || item.name).slice(0, 140);
+            item.groundedMapsPlaceId = String(v.id || '').slice(0, 160);
+            item.groundedVerified = true;
+          }
+          if (typeof v.rating === 'number' && v.rating >= 1 && v.rating <= 5) item.rating = v.rating;
+          if (typeof v.userRatingCount === 'number' && v.userRatingCount > 0) item.reviewCount = v.userRatingCount;
+        }
+        if (dropItems.size > 0) {
+          for (const list of lists) {
+            for (let idx = list.length - 1; idx >= 0; idx--) {
+              if (dropItems.has(list[idx])) list.splice(idx, 1);
+            }
+          }
+          console.info('[Yeogi] Google Places API 미존재/폐업 장소 제거:', dropItems.size);
+        }
+      } catch {}
+      return obj;
+    }
+
+    async function runWithConcurrency(items, concurrency, workerFn) {
+      const results = new Array(items.length);
+      let cursor = 0;
+      const limit = Math.max(1, Math.min(concurrency, items.length));
+      await Promise.all(Array.from({ length: limit }, async () => {
+        while (cursor < items.length) {
+          const idx = cursor++;
+          results[idx] = await workerFn(items[idx], idx);
+        }
+      }));
+      return results;
     }
 
     // =========================================================================
@@ -4705,7 +4851,8 @@ function domesticTicketInvalid(p){
         inp.value = saved;
         if (msg) msg.textContent = saved ? '✅ 이 기기에 저장된 API 키가 자동으로 불러와졌습니다.' : 'API 키를 1번만 입력하면 이 브라우저에 자동 기억됩니다.';
 byInviteId('wiz-trial-key-notice').hidden=!liveRead(TRIAL_STORE).code;
-if(!saved&&updating&&guideShareAccess(updating.id)?.role==='editor'){inp.placeholder='공유 API 연결 · 입력하지 않아도 됩니다';if(msg)msg.textContent='이 여행의 공유자 API를 사용합니다. 개인 키를 입력하면 내 키를 사용합니다.'}
+if(isProxyMode()&&getValidGoogleAuthToken()){inp.placeholder='Cloudflare 중계 연결됨 · 입력하지 않아도 됩니다';if(msg)msg.textContent='☁️ 구글 로그인됨 · Cloudflare 중계(장소 추천 유료 Maps 그라운딩 / 기타 무료)가 개인 키보다 우선 적용됩니다.'}
+else if(!saved&&updating&&guideShareAccess(updating.id)?.role==='editor'){inp.placeholder='공유 API 연결 · 입력하지 않아도 됩니다';if(msg)msg.textContent='이 여행의 공유자 API를 사용합니다. 개인 키를 입력하면 내 키를 사용합니다.'}
 else if(isProxyMode()){inp.placeholder='Cloudflare 중계 연결됨 · 입력하지 않아도 됩니다';if(msg)msg.textContent='☁️ Cloudflare 중계 서버를 통해 장소 추천은 유료 그라운딩, 그 외 기능은 무료 API로 자동 실행됩니다.'}
 else if(trialActive()){inp.placeholder='체험 중 · 입력하지 않아도 됩니다';if(msg)msg.textContent='체험용 Gemini를 사용합니다. 개인 키는 생성할 때 확인 후 등록됩니다.'}
       }
@@ -5070,27 +5217,28 @@ function responseIssue(reason){
  return Object.assign(new Error(reason),{responseIssue:true});
 }
 // Split only failed work. Keep successful results in the wizard until the user confirms.
-async function recoverBatch(parts,label,ui,run,compact=false){
+async function recoverBatch(parts,label,ui,run,compact=false,allowPrompt=true){
  try{return await run(parts,compact)}
  catch(err){
   if(!err.responseIssue)throw err;
   if(parts.length>1){
    ui.show(label+' 응답을 나눠서 다시 받고 있어요','완료된 단계는 유지하고 실패한 부분만 나누어 요청합니다.');
    const mid=Math.ceil(parts.length/2);
-   const left=await recoverBatch(parts.slice(0,mid),label,ui,run,true);
-   const right=await recoverBatch(parts.slice(mid),label,ui,run,true);
+   const left=await recoverBatch(parts.slice(0,mid),label,ui,run,true,allowPrompt);
+   const right=await recoverBatch(parts.slice(mid),label,ui,run,true,allowPrompt);
    return left.concat(right);
   }
   if(!compact){
    ui.show(label+' 응답을 다시 받고 있어요','더 짧은 형식으로 한 번 더 요청합니다.');
-   return recoverBatch(parts,label,ui,run,true);
+   return recoverBatch(parts,label,ui,run,true,allowPrompt);
   }
+  if(!allowPrompt)throw err;
   const subject=parts[0].title||parts[0].hubName||parts[0].date;
   const reason=label+' · '+subject+' — '+err.message;
   if(await ui.ask('이 부분만 다시 요청할까요?',reason+' 다른 단계는 다시 실행하지 않아요. 중단하면 기존 가이드북은 그대로예요.',[['retry','이 부분만 다시 요청'],['stop','입력 화면으로 돌아가기']])!=='retry')
    throw Object.assign(new Error(reason),{guideStopped:true});
   ui.show(label+' 요청 중',subject);
-  return recoverBatch(parts,label,ui,run,true);
+  return recoverBatch(parts,label,ui,run,true,allowPrompt);
  }
 }
 async function requestSchedule(p,key,ui,prompt){
@@ -5106,7 +5254,7 @@ async function requestSchedule(p,key,ui,prompt){
    '. 여행 시작과 귀국은 전체 여행의 첫날과 마지막 날에만 적용. '+(last?'직전 일정 끝: '+JSON.stringify([last.title,last.basePoint])+'. ':'')+
    (start>1?'tripMeta는 빈 객체, reservations, phrases, checklistData는 생략. ':'')+
    (compact?'이벤트별 설명은 한 문장. tips 생략, 이동만 transit 작성. 긴 부가 설명 생략.':'');
-  const obj=await guideRequest(key,prompt+scope,'timeline',ui);
+  const obj=await guideRequest(key,prompt+scope,'timeline',ui,p.mode);
   const list=obj.timelineDays;
   if(list.length!==part.length||list.some((d,i)=>Number(d.day)!==part[i].day))throw responseIssue('요청한 날짜와 일차가 맞지 않아요.');
   if(start===1&&!obj.tripMeta)throw responseIssue('여행 기본 정보가 누락됐어요.');
@@ -5122,24 +5270,24 @@ async function requestSchedule(p,key,ui,prompt){
  for(let i=0;i<total;i+=4)await recoverBatch(dates.slice(i,i+4),'일정',ui,run);
  return {...guide,timelineDays:days};
 }
-async function requestRecommendations(key,ui,kind,instructions,requests){
+async function requestRecommendations(key,ui,kind,instructions,requests,mode='international',allowPrompt=true){
  const dining=kind==='dining',field=dining?'items':'hubPlacesData';
  const label=dining?'식당·카페':'거점별 장소';
  return recoverBatch(requests,label,ui,async(part,compact)=>{
   const hint=compact?' 각 항목은 필수 이름·위치·known·분류와 안전 관련 정보 위주로 짧게 작성하고 긴 설명은 생략. ':'';
-  const obj=await guideRequest(key,instructions+hint+' 입력 '+JSON.stringify(part),kind,ui);
+  const obj=await guideRequest(key,instructions+hint+' 입력 '+JSON.stringify(part),kind,ui,mode);
   const rows=obj[field];
   const matched=[],missing=[];
   for(const q of part){
    const row=dining?rows.find(r=>r.id===q.id)|| (part.length===1&&rows.length===1&&!rows[0].id?rows[0]:null):
-    rows.find(r=>diningName(r.hubName)===diningName(q.hubName))||rows.find(r=>r.hubId===q.hubId&&!r.hubName);
+    rows.find(r=>diningName(r.hubName)===diningName(q.hubName))||rows.find(r=>r.hubId===q.hubId&&!r.hubName)||(part.length===1&&rows.length===1?rows[0]:null);
    if(!row){missing.push(q);continue}
    matched.push(dining?{...row,id:q.id}:{...row,hubId:q.hubId,hubName:q.hubName});
   }
   if(!matched.length)throw responseIssue('요청한 장소나 시간대에 맞는 목록을 찾지 못했어요.');
-  if(missing.length)matched.push(...await requestRecommendations(key,ui,kind,instructions,missing));
+  if(missing.length)matched.push(...await requestRecommendations(key,ui,kind,instructions,missing,mode,allowPrompt));
   return matched;
- });
+ },false,allowPrompt);
 }
 
 function checkGuideShape(text,kind){
@@ -5176,7 +5324,7 @@ function checkGuideShape(text,kind){
  return obj;
 }
 
-async function requestGemini(provider,key,parts,limit,kind){
+async function requestGemini(provider,key,parts,limit,kind,mode='international'){
  requireGeminiKey(provider,key);
  const [model]=await resolveAvailableGeminiModels();
  const useProxy=isProxyKey(key)&&isProxyMode();
@@ -5190,7 +5338,7 @@ async function requestGemini(provider,key,parts,limit,kind){
   res=await fetch(getProxyWorkerUrl()+'/api/gemini',{
    method:'POST',
    headers,
-   body:JSON.stringify({kind,parts,generationConfig:geminiConfig(kind,limit)})
+   body:JSON.stringify({kind,mode,parts,generationConfig:geminiConfig(kind,limit)})
   });
  }else{
   res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
@@ -5236,16 +5384,21 @@ async function requestGemini(provider,key,parts,limit,kind){
  if(!text)throw Error('AI 응답이 비어 있어요. 입력한 내용은 유지됩니다.');
  const parsed=checkGuideShape(text,kind);
  const groundingChunks=candidate?.groundingMetadata?.groundingChunks;
- if(parsed&&Array.isArray(groundingChunks)&&groundingChunks.length&&PAID_GROUNDING_KINDS.has(kind)){
-  enrichResultWithGrounding(parsed,groundingChunks,kind);
+ if(parsed&&PAID_GROUNDING_KINDS.has(kind)){
+  if(Array.isArray(groundingChunks)&&groundingChunks.length){
+   enrichResultWithGrounding(parsed,groundingChunks,kind,mode);
+  }
+  if(useProxy&&proxyStatus.hasPlacesKey&&mode!=='domestic'){
+   await verifyUnmatchedPlacesViaProxy(parsed,kind,mode);
+  }
  }
  return parsed??text;
 }
 // Retry only the failed generation request, never a save or a completed batch.
-async function guideRequest(key,prompt,kind,ui){
+async function guideRequest(key,prompt,kind,ui,mode='international'){
  const provider=selectedProvider,delays=[2,5];
  for(let attempt=0;;attempt++){
-  try{return await callSelectedAiApi(provider,key,prompt,kind)}
+  try{return await callSelectedAiApi(provider,key,prompt,kind,mode)}
   catch(err){
    if(err.httpStatus!==503||attempt>=delays.length)throw err;
    const seconds=delays[attempt],label=kind==='timeline'?'일정 생성':'장소 추천';
@@ -5255,8 +5408,8 @@ async function guideRequest(key,prompt,kind,ui){
   }
  }
 }
-async function callSelectedAiApi(provider,apiKey,prompt,kind='items'){
- return requestGemini(provider,apiKey,[{text:prompt+'\nJSON 객체 하나만 출력. 설명과 팁은 짧은 한 문장.'+(kind==='timeline'?' 지정한 날짜와 day 번호만 빠짐없이 작성.':'')}],16384,kind);
+async function callSelectedAiApi(provider,apiKey,prompt,kind='items',mode='international'){
+ return requestGemini(provider,apiKey,[{text:prompt+'\nJSON 객체 하나만 출력. 설명과 팁은 짧은 한 문장.'+(kind==='timeline'?' 지정한 날짜와 day 번호만 빠짐없이 작성.':'')}],16384,kind,mode);
 }
     function readImageFileCompressed(file) {
       return new Promise((resolve, reject) => {
@@ -5773,7 +5926,7 @@ function koreanSearch(x,area=''){
  return city&&!diningName(title).includes(diningName(city))?city+' '+title:title;
 }
 function selectDay(items,p,ev){
- const counts={food:4,cafe:2};
+ const counts={food:2,cafe:2};
  return candidatePlaces(items,p,null,ev).filter(x=>{
   const type=placeType(x,ev);
   if(!Object.hasOwn(counts,type))return true;
@@ -5830,7 +5983,7 @@ async function replaceSpotUnlocked(button){
    if(isProxyKey(key)&&!(await ensureProxyReadyForAction('place')))return;
    ui.show('다른 장소를 찾고 있습니다','원래 장소는 교체를 확정할 때까지 유지됩니다.');
    const context={category:cat,day:day?.dateLabel,time:ev?.time,area:ev?(ev.areaName||day.themeTitle):visibleHubs(rec.data)[ref.a].hubName,point:ev?.basePoint||(!ev?visibleHubs(rec.data)[ref.a].basePoint:''),route:ev?.transit?.route};
-   const raw=await callSelectedAiApi(selectedProvider,key,placeRules(p)+' 같은 지역, 같은 업종의 다른 후보 최대 2곳. 확신 없으면 빈 배열. JSON {"items":[]}만 응답. 조건 '+JSON.stringify(context));
+   const raw=await callSelectedAiApi(selectedProvider,key,placeRules(p)+' 같은 지역, 같은 업종의 다른 후보 최대 2곳. 확신 없으면 빈 배열. JSON {"items":[]}만 응답. 조건 '+JSON.stringify(context),'items',p.mode);
    list=candidatePlaces(extractJsonFromText(raw,'items')?.items,p,cat,ev,items).slice(0,2);
    list.forEach(x=>x.tag=old.tag||cat);
   }
@@ -5860,7 +6013,9 @@ function placeProfile(data){
 function placeRules(p){
  const domestic=p.mode==='domestic';
  const groundingLead=isProxyMode()
-  ?'[실시간 검증 필수] 제공된 Google 지도(Google Maps) 및 Google 검색 도구로 실제 영업 중인 매장·정확한 지점명·최신 별점·리뷰 수를 반드시 확인한 뒤 응답하라. 도구에서 실재가 확인되지 않은 장소나 별점은 절대 지어내지 말고 제외할 것. '
+  ?(domestic
+   ?'[실시간 검색 검증 필수] Google 검색 도구로 실제 영업 중인 매장·정확한 지점명을 확인한 뒤 응답하라. 확인되지 않은 장소나 지점명은 절대 지어내지 말고 제외할 것. '
+   :'[Google Maps 실재 검증 필수] 반드시 Google Maps 도구로 조회된 실제 영업 장소만 반환하라. localName에는 Google Maps 도구에 표시된 공식 상호명을 한 글자도 바꾸지 말고 그대로 복사하라. Google Maps 도구 결과에 없는 장소(기억으로 추측한 이름)는 절대 포함하지 말고, 확실한 곳이 적으면 적게 또는 빈 배열로 반환할 것. ')
   :'';
  return groundingLead+'정확한 지점명과 실재·영업 여부가 100% 확실한 곳만 known:true. 불확실하거나 브랜드명과 지역·공항·역명을 임의로 조합해 지점명을 지어내는 행위 절대 금지(확실한 곳이 없으면 빈 배열 반환). 한글 통용명 name(지점명 중복 금지), 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 실제 지점이 확실할 때만 chain:true와 단일 지점명 branch(name에 이미 지점명이 있으면 다른 지점명 기재 금지). 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 인증 추측 금지. areaKo는 실제 동네·역·거리 위치만, distance는 기준점에서 도보/대중교통/차량으로 이동하는 소요시간(예: 도보 약 5분), hours는 아는 영업시간만. 모르는 소요시간·영업시간은 생략, 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
 }
@@ -6013,7 +6168,7 @@ function diningInfo(ev){
   else if(mealPattern.test(p.tag)||mealPattern.test(p.name)||(meal&&(!p.tag||/추천|현지식|한식|일식|양식/.test(p.tag))))food++;
   else if(!meal&&cafe&&!p.tag)coffee++;
  }
- return {meal,cafe,names,food,coffee,restaurants:meal?Math.max(0,4-food):0,cafes:cafe?Math.max(0,2-coffee):0};
+ return {meal,cafe,names,food,coffee,restaurants:meal?Math.max(0,2-food):0,cafes:cafe?Math.max(0,(meal?1:2)-coffee):0};
 }
 function diningName(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'')}
 function diningGaps(data){
@@ -6086,19 +6241,22 @@ async function recommendDining(data,p,key,ui,mode,target=null){
  const retry=mode==='shortage';
  for(const {e,info,request} of mealSlots(data,p)){
   if(target&&e!==target)continue;
-  if(retry&&(info.meal?info.food>=2:info.coffee>0))continue;
-  if(retry&&jobs.length===3)break;
+  if(retry&&(info.meal?info.food>=1:info.coffee>0))continue;
+  if(retry&&jobs.length===2)break;
   const food=info.meal?Math.max(info.restaurants,mode==='food'?2:0):0;
   const cafe=retry&&info.meal?0:Math.max(info.cafes,mode==='food'?1:0);
   if(food||cafe)jobs.push({e,request:{...request,food,cafe}});
  }
- let added=0,error;
- for(let i=0;i<jobs.length;i+=3){
-  const batch=jobs.slice(i,i+3);
-  ui.show(retry?'추천이 부족한 시간대를 한 번 더 확인하고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요',batch.map(j=>j.request.title).join(' · ')+' ('+(1+i/3)+' / '+Math.ceil(jobs.length/3)+')');
-  const prompt=placeRules(p)+' 각 id의 시간·동선에 가까운 식당(food)과 카페(cafe)를 최대 요청 수 이내로 같은 형식으로 작성(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우지 말 것). 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
+ if(!jobs.length)return {added:0,error:null};
+ const batches=[];
+ for(let i=0;i<jobs.length;i+=2)batches.push(jobs.slice(i,i+2));
+ const prompt=placeRules(p)+' 각 id의 시간·동선에 가까운 식당(food)과 카페(cafe)를 최대 요청 수 이내로 같은 형식으로 작성(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우지 말 것). 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
+ let added=0,completed=0,error=null;
+ const concurrent=batches.length>1?2:1;
+ await runWithConcurrency(batches,concurrent,async(batch,bIdx)=>{
+  ui.show(retry?'추천이 부족한 시간대를 한 번 더 확인하고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요',batch.map(j=>j.request.title).join(' · ')+' ('+(completed+1)+' / '+batches.length+')',2);
   try{
-   const rows=await requestRecommendations(key,ui,'dining',prompt,batch.map(j=>j.request));
+   const rows=await requestRecommendations(key,ui,'dining',prompt,batch.map(j=>j.request),p.mode,concurrent===1);
    for(const {e,request:q} of batch){
     const row=rows.find(r=>r.id===q.id)||(batch.length===1&&rows.length===1&&!rows[0].id?rows[0]:null);
     if(!row)continue;
@@ -6109,8 +6267,9 @@ async function recommendDining(data,p,key,ui,mode,target=null){
      for(const x of picks){list.push({...x,tag:k==='food'?'식당':'카페'});added++}
     }
    }
-  }catch(err){if(err.guideStopped)throw err;error=err;break}
- }
+  }catch(err){if(err.guideStopped)throw err;if(!error)error=err}
+  finally{completed++}
+ });
  if(error&&!added)throw error;
  return {added,error};
 }
@@ -6122,27 +6281,29 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
  for(const h of hubs){
   if(onlyHub&&h.hubId!==onlyHub.hubId)continue;
   if(mode==='build'&&PLACE_CATEGORIES.some(c=>(h.categories[c.key]||[]).some(x=>!x.manualPlace)))continue;
-  const count=cat?{[cat]:4}:{food:4,cafe:2,nature:2,activity:2,indoor:2,shopping:2,bar:1};
+  const count=cat?{[cat]:3}:{food:2,cafe:2,nature:2,activity:1,indoor:1,shopping:1,bar:1};
 
   if(Object.keys(count).length)jobs.push({h,request:{hubId:h.hubId,hubName:h.hubName,count}});
  }
- let added=0,error;
- for(let i=0;i<jobs.length;i+=2){
-  const batch=jobs.slice(i,i+2);
-  ui.show('선택한 거점 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(i/2+1)+' / '+Math.ceil(jobs.length/2)+')');
-  const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 최대 상한 수(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우기 금지). food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
+ if(!jobs.length)return {added:0,error:null};
+ // 거점 1개씩 독립 요청 + 최대 2개 병렬 실행으로 JSON 잘림·재요청과 대기 시간을 동시에 줄입니다.
+ const prompt=placeRules(p)+' 입력된 장소에서 이동 20분 이내, 도보 우선. count는 분류별 최대 상한 수(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우기 금지). food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
+ let added=0,completed=0,error=null;
+ const concurrent=jobs.length>1?2:1;
+ await runWithConcurrency(jobs,concurrent,async({h,request})=>{
+  ui.show('선택한 거점 주변을 찾고 있어요',h.hubName+' ('+(completed+1)+' / '+jobs.length+')',3);
   try{
-   const rows=await requestRecommendations(key,ui,'hubs',prompt,batch.map(j=>j.request));
-   for(const {h,request} of batch){
-    const row=rows.find(x=>diningName(x.hubName)===diningName(h.hubName))||rows.find(x=>x.hubId===h.hubId&&!x.hubName);
-    if(!row)continue;
+   const rows=await requestRecommendations(key,ui,'hubs',prompt,[request],p.mode,concurrent===1);
+   const row=rows.find(x=>diningName(x.hubName)===diningName(h.hubName))||rows.find(x=>x.hubId===h.hubId&&!x.hubName)||rows[0];
+   if(row?.categories){
     for(const [k,n] of Object.entries(request.count)){
      const list=h.categories[k],picks=candidatePlaces(row.categories[k],p,k,{},list).slice(0,n);
      list.push(...picks);added+=picks.length;
     }
    }
-  }catch(err){if(err.guideStopped)throw err;error=err;break}
- }
+  }catch(err){if(err.guideStopped)throw err;if(!error)error=err}
+  finally{completed++}
+ });
  if(error&&mode!=='build'&&!added)throw error;
  return {added,error};
 }
@@ -6685,8 +6846,11 @@ async function runGuide(fast=false){
       if(!partial&&payload.rentalPickup&&payload.rentalReturn&&payload.rentalReturn<=payload.rentalPickup){goToWizardStep(2);showToast('렌터카 반납 일시는 인수 일시보다 늦어야 합니다.',true);return}
       if(!partial&&payload.hotels.some(h=>h.checkOut&&h.checkIn&&h.checkOut<=h.checkIn)){goToWizardStep(3);alert('체크아웃은 체크인 다음 날부터 가능합니다.');return}
       if(edit&&manual&&edit.base.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000&&await wizardQuestion('여행 기간만 바꿀까요?','기존 일차별 일정은 그대로 유지됩니다.',[['ok','기간만 변경'],['cancel','돌아가기']])!=='ok')return;
-      const personal = (document.getElementById('wiz-apikey-input').value || getSavedApiKeys()[selectedProvider] || '').trim();
-const apiKey=manual?'':personal||(edit?await guideActionKey('edit',edit.id):availableKey()),useTrial=!manual&&!personal&&guideUsesTrial(apiKey);
+      const savedPersonal = (getSavedApiKeys()[selectedProvider] || '').trim();
+      const typedPersonal = (document.getElementById('wiz-apikey-input').value || '').trim();
+      const useProxyLoggedIn = isProxyMode() && !!getValidGoogleAuthToken() && (!typedPersonal || typedPersonal === savedPersonal);
+      const personal = useProxyLoggedIn ? '' : (typedPersonal || savedPersonal);
+const apiKey=manual?'':(useProxyLoggedIn?PROXY_SENTINEL:(personal||(edit?await guideActionKey('edit',edit.id):availableKey()))),useTrial=!manual&&!personal&&guideUsesTrial(apiKey);
 const quota=useTrial?trialQuota():null;
 if(useTrial&&quota.count>=TRIAL_LIMIT){await wizardQuestion('체험 횟수를 모두 사용했습니다',TRIAL_LIMIT_MESSAGE,[['ok','확인']]);return}
 function recordUse(){if(useTrial){recordTrialUse(quota)}}
@@ -10966,6 +11130,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     function guideActionAllowed(purpose,id){return guideShareRole(id)!=='user'||['translation','receipt'].includes(purpose)}
     function guideActionKeyCached(purpose,id){
       if(!guideActionAllowed(purpose,id))return '';
+      if(isProxyMode()&&getValidGoogleAuthToken())return PROXY_SENTINEL;
       const personal=(getSavedApiKeys().gemini||'').trim();if(personal)return personal;
       const a=guideShareAccess(id),cache=guideAccessCache.get(id);
       if(a&&cache?.code===a.code&&cache.end>Date.now())return cache.key;
@@ -10973,6 +11138,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     }
     async function guideActionKey(purpose,id){
       if(!guideActionAllowed(purpose,id))return '';
+      if(isProxyMode()&&getValidGoogleAuthToken())return PROXY_SENTINEL;
       const personal=(getSavedApiKeys().gemini||'').trim();if(personal)return personal;
       if(guideShareAccess(id)){
         const key=await restoreGuideAccess(id);if(key)return key;
@@ -11875,7 +12041,7 @@ function trialQuota(){
  return {name,period,count:saved.period===period?Math.max(0,Math.floor(Number(saved.count)||0)):0};
 }
 function trialActive(){return !!(trialSession&&Date.now()<trialSession.end&&liveRead(TRIAL_STORE).code===trialSession.code&&!localStorage.getItem(TRIAL_ENDED_STORE)&&selectedProvider==='gemini'&&!getSavedApiKeys().gemini)}
-function availableKey(){return (getSavedApiKeys()[selectedProvider]||'').trim()||(isProxyMode()?PROXY_SENTINEL:(trialActive()?trialSession.key:''))}
+function availableKey(){if(isProxyMode()&&getValidGoogleAuthToken())return PROXY_SENTINEL;return (getSavedApiKeys()[selectedProvider]||'').trim()||(isProxyMode()?PROXY_SENTINEL:(trialActive()?trialSession.key:''))}
 function paintTrial(){
  const bar=byInviteId('trialBar'),saved=liveRead(TRIAL_STORE);
  if(localStorage.getItem(TRIAL_ENDED_STORE)&&saved.code)localStorage.removeItem(TRIAL_STORE);
