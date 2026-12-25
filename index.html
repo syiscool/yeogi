@@ -293,32 +293,54 @@
       #guide-navigation { top: 0; }
     }
 
-    /* === 3b. 인라인 일정 수정 · 휠 시계 모달 (v41) === */
+    /* === 3b. 카드 제자리 직접 수정 · 배지 팝오버 · 분리형 이동 편집 · 휠 시계 (v43) === */
     .event-description { white-space: pre-line; }
+    .event-content.is-editing { border-color:rgb(var(--theme-terracotta) / .55); box-shadow:0 0 0 3px rgb(var(--theme-terracotta) / .09); }
     .event-time-stack { display:flex; flex-direction:column; align-items:flex-start; gap:1px; }
     .event-time-btn { display:inline-flex; align-items:center; padding:3px 6px; border-radius:7px; border:1px dashed transparent; background:transparent; color:rgb(var(--theme-navy)); font-size:13.5px; font-weight:800; line-height:1.3; text-align:left; cursor:pointer; min-height:30px !important; transition:background .15s,border-color .15s,color .15s; }
     .event-time-btn:hover { border-color:var(--ux-accent-edge); background:rgb(var(--theme-terracottaLight) / .75); color:rgb(var(--theme-terracotta)); }
+    .timeline-event.is-editing .event-time-btn { border-color:var(--ux-accent-edge); background:rgb(var(--theme-terracottaLight) / .4); color:rgb(var(--theme-terracotta)); }
     .event-time-sep { color:var(--ux-muted); font-weight:700; font-size:12px; padding-left:6px; line-height:1; }
     .event-overlap-warn { margin-top:6px; padding:4px 7px; border-radius:7px; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; font-size:11.5px; font-weight:700; line-height:1.35; }
-    .inline-edit-box { margin-top:10px; padding:12px; border-radius:12px; background:rgb(var(--theme-ivory)); border:1.5px solid rgb(var(--theme-terracotta) / .45); display:grid; gap:10px; }
-    .inline-edit-row { display:grid; grid-template-columns:minmax(0,1fr) 170px; gap:8px; }
-    @media (max-width:600px) { .inline-edit-row { grid-template-columns:1fr; } }
-    .inline-edit-field { width:100%; border:1px solid var(--ux-accent-edge); border-radius:9px; background:white; padding:8px 10px; font-size:14.5px; color:rgb(var(--theme-navy)); }
-    .inline-move-picker { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:8px 10px; border-radius:10px; background:white; border:1px solid var(--ux-line); }
-    .inline-move-picker[hidden] { display:none !important; }
-    .inline-move-label { font-size:12px; font-weight:700; color:var(--ux-muted); margin-right:4px; white-space:nowrap; }
-    .inline-move-chip { min-height:32px !important; padding:4px 9px; border-radius:9999px; border:1px solid var(--ux-line); background:rgb(var(--theme-ivory)); color:rgb(var(--theme-navy)); font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:background .15s,border-color .15s,color .15s; }
-    .inline-move-chip:hover { border-color:var(--ux-accent-edge); background:rgb(var(--theme-terracottaLight) / .65); }
-    .inline-move-chip.is-active { border-color:rgb(var(--theme-terracotta)); background:rgb(var(--theme-terracotta)); color:white; }
-    #timeline-events-container textarea.inline-edit-textarea { width:100%; height:220px; min-height:130px; border:1px solid var(--ux-accent-edge); border-radius:10px; background:white; padding:12px 13px; font-size:14.5px; line-height:1.68; color:rgb(var(--theme-navy)); font-family:var(--read); resize:vertical; }
-    .inline-chips-stack { display:grid; gap:6px; }
+    .inline-header-edit-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px; flex:1 1 260px; min-width:0; }
+    #timeline-events-container input.inline-title-input { flex:1 1 200px; min-width:0; border:1.5px solid var(--ux-accent-edge); border-radius:9px; background:rgb(var(--theme-ivory)); padding:6px 11px; font-size:18px; font-weight:750; line-height:1.35; color:rgb(var(--theme-navy)); min-height:40px; letter-spacing:-.02em; }
+    #timeline-events-container input.inline-title-input:focus { outline:none; border-color:rgb(var(--theme-terracotta)); background:white; box-shadow:0 0 0 3px rgb(var(--theme-terracotta) / .12); }
+    .inline-badge-wrap { position:relative; display:inline-flex; align-items:center; flex:none; }
+    .inline-badge-trigger { display:inline-flex; align-items:center; gap:5px; border:1.5px solid var(--place-edge, var(--ux-accent-edge)); cursor:pointer; min-height:36px !important; padding:4px 10px !important; border-radius:8px !important; font-size:13px !important; font-weight:750 !important; transition:filter .15s, border-color .15s; }
+    .inline-badge-trigger:hover { filter:brightness(.96); border-color:rgb(var(--theme-terracotta)); }
+    .inline-badge-caret { font-size:10px; opacity:.75; margin-left:1px; }
+    .inline-badge-popover { position:absolute; top:calc(100% + 6px); left:0; z-index:45; width:min(360px, calc(100vw - 44px)); padding:12px; border-radius:14px; background:white; border:1.5px solid var(--ux-accent-edge); box-shadow:0 14px 36px rgba(15,23,42,.16); display:grid; gap:10px; }
+    .inline-badge-popover[hidden] { display:none !important; }
+    .inline-popover-title { font-size:11.5px; font-weight:750; color:var(--ux-muted); }
+    .inline-popover-grid { display:flex; flex-wrap:wrap; gap:5px; }
+    .inline-popover-chip { min-height:32px !important; padding:4px 10px; border-radius:9999px; border:1px solid var(--ux-line); background:rgb(var(--theme-ivory)); color:rgb(var(--theme-navy)); font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:background .15s, border-color .15s, color .15s; }
+    .inline-popover-chip:hover { border-color:var(--ux-accent-edge); background:rgb(var(--theme-terracottaLight) / .7); }
+    .inline-popover-chip.is-active { border-color:rgb(var(--theme-terracotta)); background:rgb(var(--theme-terracotta)); color:white; }
+    .inline-popover-sub { padding-top:9px; border-top:1px dashed var(--ux-line); display:grid; gap:6px; }
+    .inline-popover-sub[hidden] { display:none !important; }
+    .inline-popover-custom-row { display:flex; gap:6px; align-items:center; }
+    #timeline-events-container input.inline-popover-custom-input { flex:1; min-width:0; min-height:36px; border:1px solid var(--ux-accent-edge); border-radius:8px; background:rgb(var(--theme-ivory)); padding:5px 9px; font-size:13.5px; color:rgb(var(--theme-navy)); }
+    .inline-inplace-body { margin-top:10px; display:grid; gap:10px; }
+    .inline-transit-editor { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:9px 10px; border-radius:10px; background:rgb(var(--theme-ivory)); border:1px solid var(--ux-accent-edge); }
+    #timeline-events-container select.inline-transit-select { flex:0 0 auto; width:auto; min-width:122px; min-height:38px; border:1px solid var(--ux-accent-edge); border-radius:8px; background:white; padding:5px 8px; font-size:13.5px; font-weight:700; color:rgb(var(--theme-navy)); cursor:pointer; }
+    #timeline-events-container input.inline-transit-custom { flex:0 1 118px; min-width:92px; min-height:38px; border:1px solid var(--ux-accent-edge); border-radius:8px; background:white; padding:5px 9px; font-size:13.5px; color:rgb(var(--theme-navy)); }
+    #timeline-events-container input.inline-transit-custom[hidden] { display:none !important; }
+    #timeline-events-container input.inline-transit-dur { flex:0 1 108px; min-width:86px; min-height:38px; border:1px solid var(--ux-accent-edge); border-radius:8px; background:white; padding:5px 9px; font-size:13.5px; color:rgb(var(--theme-navy)); }
+    .inline-transit-route-wrap { flex:1 1 210px; min-width:0; display:flex; align-items:center; gap:4px; }
+    #timeline-events-container input.inline-transit-route { flex:1; min-width:0; min-height:38px; border:1px solid var(--ux-accent-edge); border-radius:8px; background:white; padding:5px 9px; font-size:13.5px; color:rgb(var(--theme-navy)); }
+    .inline-route-arrow-btn { flex:none; min-height:38px !important; padding:0 10px; border-radius:8px; border:1px solid var(--ux-accent-edge); background:white; color:rgb(var(--theme-terracotta)); font-size:14px; font-weight:800; cursor:pointer; }
+    .inline-route-arrow-btn:hover { background:rgb(var(--theme-terracottaLight)); }
+    .inline-transit-remove { flex:none; min-height:36px !important; padding:4px 9px; border-radius:8px; border:1px solid var(--place-delete-edge); background:var(--place-delete-bg); color:var(--place-delete-ink); font-size:12px; font-weight:700; cursor:pointer; }
+    .inline-add-transit-row { display:flex; align-items:center; }
+    .inline-add-transit-btn { min-height:34px !important; padding:4px 12px; border-radius:9999px; border:1px dashed var(--ux-accent-edge); background:rgb(var(--theme-ivory)); color:rgb(var(--theme-terracotta)); font-size:12.5px; font-weight:700; cursor:pointer; }
+    .inline-add-transit-btn:hover { background:rgb(var(--theme-terracottaLight)); }
+    #timeline-events-container textarea.inline-edit-textarea { width:100%; height:190px; min-height:120px; border:1px solid var(--ux-accent-edge); border-radius:10px; background:white; padding:11px 13px; font-size:14.5px; line-height:1.68; color:rgb(var(--theme-navy)); font-family:var(--read); resize:vertical; }
+    #timeline-events-container textarea.inline-edit-textarea:focus { outline:none; border-color:rgb(var(--theme-terracotta)); box-shadow:0 0 0 3px rgb(var(--theme-terracotta) / .1); }
     .inline-tag-chips { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
     .inline-chips-label { font-size:11.5px; font-weight:700; color:var(--ux-muted); margin-right:2px; white-space:nowrap; }
-    .inline-tag-chip { min-height:30px !important; padding:3px 9px; border-radius:9999px; border:1px solid var(--ux-accent-edge); background:white; color:rgb(var(--theme-terracotta)); font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
-    .inline-tag-chip:hover { background:rgb(var(--theme-terracottaLight)); }
     .inline-symbol-chip { min-height:30px !important; padding:3px 10px; border-radius:8px; border:1px solid var(--ux-line); background:white; color:rgb(var(--theme-navy)); font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
     .inline-symbol-chip:hover { border-color:var(--ux-accent-edge); background:rgb(var(--theme-terracottaLight)); color:rgb(var(--theme-terracotta)); }
-    .inline-edit-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .inline-edit-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:4px; border-top:1px solid var(--ux-line); }
     .inline-edit-left { display:flex; flex-wrap:wrap; gap:5px; }
     .inline-edit-right { display:flex; flex-wrap:wrap; gap:6px; margin-left:auto; }
     .inline-btn-mini { min-height:34px !important; padding:5px 10px; border-radius:8px; border:1px solid var(--ux-line); background:white; color:rgb(var(--theme-navy)); font-size:12.5px; font-weight:700; cursor:pointer; }
@@ -339,11 +361,12 @@
     @media (max-width:700px) {
       .event-time-stack { flex-direction:row; align-items:center; flex-wrap:wrap; gap:3px; }
       .event-time-sep { padding-left:0; }
-      #timeline-events-container textarea.inline-edit-textarea { height:185px; }
+      #timeline-events-container input.inline-title-input { font-size:16.5px; }
+      .inline-badge-popover { left:0; right:auto; width:min(320px, calc(100vw - 44px)); }
+      #timeline-events-container textarea.inline-edit-textarea { height:165px; }
       .inline-tag-chips.is-scroll-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
       .inline-tag-chips.is-scroll-row::-webkit-scrollbar { display:none; }
     }
-
     /* === 4. 홈 화면 저장 목록 & 백업·공유 버튼 (Home & Backup) === */
     .home-book-actions, .saved-guide-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .home-book-actions button, .saved-guide-actions button { padding: 9px 12px; border-radius: 11px; font-size: 13px; font-weight: 700; min-height: 44px; cursor: pointer; border: 1px solid transparent; }
@@ -1926,7 +1949,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v41</div>
+    <div class="mt-2" aria-label="앱 버전">v43</div>
   </footer>
 
   <script>
@@ -5018,6 +5041,25 @@ function spotKeys(x){
 function overlapsSpot(x,items){
  const ids=new Set(items.flatMap(spotKeys));return spotKeys(x).some(k=>ids.has(k));
 }
+const NON_BRANCH_JEOM=/^(?:전문점|백화점|편의점|면세점|음식점|반점|상점|서점|제과점|화과자점|분식점|잡화점|기념품점|식료품점|직판점|판매점|특산품점|공예품점|소품점|의류점|화장품점|드럭스토어점|할인점|대형점|노점|매점|가맹점)$/;
+function branchSuffixTokens(value){
+ const s=placeText(value).normalize('NFC');
+ const matches=s.match(/(?:본점|지점|[가-힣0-9]{1,12}점)(?=\s|[)）]|$)/g)||[];
+ return [...new Set(matches.map(m=>diningName(m)).filter(k=>k&&!NON_BRANCH_JEOM.test(k)))];
+}
+function hasConflictingBranch(name,branch){
+ const nameBranches=branchSuffixTokens(name);
+ if(nameBranches.length>=2)return true;
+ const bKo=koWords(branch);
+ if(!bKo)return false;
+ const bBranches=branchSuffixTokens(bKo);
+ if(bBranches.length>=2)return true;
+ if(nameBranches.length===1){
+  const nk=diningName(name),bk=diningName(bKo);
+  if(bk&&!nk.includes(bk)&&!bk.includes(nameBranches[0]))return true;
+ }
+ return false;
+}
 function candidatePlaces(items,p,cat,ev,existing=[]){
  const picked=[];
  for(const x of rankPlaces(items,p,cat,ev,true)){
@@ -5026,6 +5068,7 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
   const branch=typeof x.branch==='string'?x.branch.trim():'';
   if(cat&&Object.hasOwn(placeLimits,x.tag)&&x.tag!==cat)continue;
   if(x.known!==true||x.closed===true||x.chain===true&&!branch)continue;
+  if(hasConflictingBranch(name,branch))continue;
   if([name,localName,localArea,branch].some(v=>v.length>160||/https?:|[<>]/i.test(v)))continue;
   if(![name,localName,localArea].every(v=>diningName(v)&&!/(^상호명$|실제 상호명|현지어 원문|^도시$|^지역$|미정|불명|확인 필요|unknown|^null$|^없음$|^n\/a$)/i.test(v)))continue;
   // An official name may use any script, including Latin lettering or digits.
@@ -5157,7 +5200,10 @@ function commonTitle(x){
 }
 function cardTitle(x){
  const title=commonTitle(x);
- return title?joinPlaceWords(title,koWords(x.branch)):x.name||officialTitle(x);
+ if(!title)return x.name||officialTitle(x);
+ const bKo=koWords(x.branch);
+ if(bKo&&branchSuffixTokens(title).length>0&&!diningName(title).includes(diningName(bKo)))return title;
+ return joinPlaceWords(title,bKo);
 }
 function joinPlaceWords(...parts){
  const out=[];
@@ -5260,7 +5306,7 @@ function placeProfile(data){
 }
 function placeRules(p){
  const domestic=p.mode==='domestic';
- return '실재와 지점이 확실한 곳만 known:true. 한글 통용명 name, 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 chain:true와 branch. 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 인증 추측 금지. areaKo는 실제 동네·역·거리 위치만, distance는 기준점에서 도보/대중교통/차량으로 이동하는 소요시간(예: 도보 약 5분), hours는 아는 영업시간만. 모르는 소요시간·영업시간은 생략, 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
+ return '정확한 지점명과 실재·영업 여부가 100% 확실한 곳만 known:true. 불확실하거나 브랜드명과 지역·공항·역명을 임의로 조합해 지점명을 지어내는 행위 절대 금지(확실한 곳이 없으면 빈 배열 반환). 한글 통용명 name(지점명 중복 금지), 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 실제 지점이 확실할 때만 chain:true와 단일 지점명 branch(name에 이미 지점명이 있으면 다른 지점명 기재 금지). 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 인증 추측 금지. areaKo는 실제 동네·역·거리 위치만, distance는 기준점에서 도보/대중교통/차량으로 이동하는 소요시간(예: 도보 약 5분), hours는 아는 영업시간만. 모르는 소요시간·영업시간은 생략, 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
 }
 function placeType(x,ev={}){
  const s=x.tag||x.type||ev.badge||'';
@@ -5494,7 +5540,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
  for(let i=0;i<jobs.length;i+=3){
   const batch=jobs.slice(i,i+3);
   ui.show(retry?'추천이 부족한 시간대를 한 번 더 확인하고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요',batch.map(j=>j.request.title).join(' · ')+' ('+(1+i/3)+' / '+Math.ceil(jobs.length/3)+')');
-  const prompt=placeRules(p)+(retry?' 해당 지역에서 지점명이 분명한 곳을 우선하고 필요하면 인근 역까지 범위를 넓힌다.':'')+' 각 id의 시간·동선에 가까운 식당(food)과 카페(cafe)를 요청 수만큼 같은 형식으로. 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
+  const prompt=placeRules(p)+' 각 id의 시간·동선에 가까운 식당(food)과 카페(cafe)를 최대 요청 수 이내로 같은 형식으로 작성(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우지 말 것). 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
   try{
    const rows=await requestRecommendations(key,ui,'dining',prompt,batch.map(j=>j.request));
    for(const {e,request:q} of batch){
@@ -5528,7 +5574,7 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
  for(let i=0;i<jobs.length;i+=2){
   const batch=jobs.slice(i,i+2);
   ui.show('선택한 거점 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(i/2+1)+' / '+Math.ceil(jobs.length/2)+')');
-  const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 목표 수. food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
+  const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 최대 상한 수(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우기 금지). food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
   try{
    const rows=await requestRecommendations(key,ui,'hubs',prompt,batch.map(j=>j.request));
    for(const {h,request} of batch){
@@ -6149,12 +6195,6 @@ if(!manual){
   }
  }
  const dining=await recommendDining(guideJson,payload,apiKey,statusUI,'gap');
- if(!dining.error&&!prior){
-  try{
-   const extra=await recommendDining(guideJson,payload,apiKey,statusUI,'shortage');
-   dining.error=extra.error;
-  }catch(err){if(err.guideStopped)throw err;dining.error=err}
- }
  if(dining.error&&(edit||!dining.added))throw dining.error;
  const slots=mealSlots(guideJson,payload);
  const missing=slots.filter(x=>x.info.meal?!x.info.food:!x.info.coffee);
@@ -6844,39 +6884,42 @@ let inlineEditingKey = null;
 let inlineEditDraft = null;
 let clockPickerState = { open:false, period:'오전', hour:1, minute:0, onConfirm:null };
 
-const TRANSIT_TAG_ICONS = [
-  { key:'도보', icon:'🚶' },
-  { key:'버스', icon:'🚌' },
-  { key:'지하철', icon:'🚇' },
-  { key:'기차', icon:'🚆' },
-  { key:'택시', icon:'🚕' },
-  { key:'자차', icon:'🚗' },
-  { key:'렌터카', icon:'🚙' },
-  { key:'항공', icon:'✈️' },
-  { key:'페리', icon:'⛴️' },
-  { key:'케이블카', icon:'🚡' }
+const MOVE_BADGE_ICONS = [
+  { icon:'✈️', label:'비행기', transit:'비행기' },
+  { icon:'🚆', label:'기차', transit:'기차' },
+  { icon:'🚇', label:'지하철', transit:'지하철' },
+  { icon:'🚌', label:'버스', transit:'버스' },
+  { icon:'🚗', label:'자동차', transit:'자차' },
+  { icon:'🚕', label:'택시', transit:'택시' },
+  { icon:'🚶', label:'도보', transit:'도보' },
+  { icon:'⛴️', label:'배', transit:'배' },
+  { icon:'🚡', label:'케이블카', transit:'케이블카' },
+  { icon:'🚐', label:'셔틀', transit:'셔틀' },
+  { icon:'🚊', label:'트램', transit:'트램' },
+  { icon:'🚲', label:'자전거', transit:'자전거' }
 ];
 
-const MOVE_BADGE_ICONS = [
-  { icon:'✈️', label:'비행기' },
-  { icon:'🚆', label:'기차' },
-  { icon:'🚇', label:'지하철' },
-  { icon:'🚌', label:'버스' },
-  { icon:'🚗', label:'자동차' },
-  { icon:'🚕', label:'택시' },
-  { icon:'🚶', label:'도보' },
-  { icon:'⛴️', label:'배' },
-  { icon:'🚡', label:'케이블카' },
-  { icon:'🚐', label:'셔틀' },
-  { icon:'🚊', label:'트램' },
-  { icon:'🚲', label:'자전거' }
+const TRANSIT_MODE_OPTIONS = [
+  { value:'도보', icon:'🚶', label:'🚶 도보' },
+  { value:'버스', icon:'🚌', label:'🚌 버스' },
+  { value:'지하철', icon:'🚇', label:'🚇 지하철' },
+  { value:'기차', icon:'🚆', label:'🚆 기차' },
+  { value:'택시', icon:'🚕', label:'🚕 택시' },
+  { value:'자차', icon:'🚗', label:'🚗 자차' },
+  { value:'렌터카', icon:'🚙', label:'🚙 렌터카' },
+  { value:'비행기', icon:'✈️', label:'✈️ 비행기' },
+  { value:'배', icon:'⛴️', label:'⛴️ 배·페리' },
+  { value:'케이블카', icon:'🚡', label:'🚡 케이블카' },
+  { value:'셔틀', icon:'🚐', label:'🚐 셔틀' },
+  { value:'트램', icon:'🚊', label:'🚊 트램' },
+  { value:'자전거', icon:'🚲', label:'🚲 자전거' }
 ];
 
 const INLINE_SYMBOL_CHIPS = [
+  { label:'- 목록', text:'- ', lineStart:true, title:'불렛 목록 (- )' },
   { label:'→', text:'→', padSpaces:true, title:'화살표 (→)' },
   { label:'↔', text:'↔', padSpaces:true, title:'양방향 화살표 (↔)' },
   { label:'·', text:'·', padSpaces:true, title:'가운뎃점 (·)' },
-  { label:'- 목록', text:'- ', lineStart:true, title:'불렛 목록 (- )' },
   { label:'※', text:'※ ', title:'참고 (※ )' },
   { label:'✓', text:'✓ ', title:'체크 (✓ )' },
   { label:'💡', text:'💡 ', title:'팁 (💡 )' },
@@ -6895,18 +6938,58 @@ function moveBadgeIcon(badge){
   return lead||'🚆';
 }
 
+function eventBadgePresentation(badge){
+  const raw=String(badge||'일정').trim();
+  let category='other';
+  if(Object.hasOwn(placeLimits,raw))category=raw;
+  else if(cafePattern.test(raw))category='cafe';
+  else if(mealPattern.test(raw)||/🍽|🍴|🥢/.test(raw)||/^(아침|저녁)$/.test(raw))category='food';
+  else if(/박물관|실내|미술관|전시/.test(raw))category='indoor';
+  else if(/바$|^바[\s·]|펍|야간/.test(raw))category='bar';
+  else if(/쇼핑|마트|시장|기념품/.test(raw))category='shopping';
+  else if(/명소|공원|자연|관광|전망/.test(raw))category='nature';
+  else if(/액티비티|체험/.test(raw))category='activity';
+  const meta=placeCategory(category);
+  const label=category==='other'?raw:(Object.hasOwn(placeLimits,raw)?meta.shortLabel:raw.replace(/^[\s\p{S}\uFE0F\u200D]+/u,'').trim()||meta.shortLabel);
+  const text=(category==='other'?'':meta.icon+' ')+label;
+  return {category,text};
+}
+
 function transitIconForLabel(label){
   const s=String(label||'').trim();
-  for(const item of TRANSIT_TAG_ICONS){
-    if(s.includes(item.key))return item.icon;
+  for(const item of TRANSIT_MODE_OPTIONS){
+    if(s.includes(item.value))return item.icon;
   }
-  if(/KTX|SRT|전철|트램|열차|모노레일/i.test(s))return '🚆';
-  if(/그랩|콜택시|우버|셔틀/i.test(s))return '🚕';
-  if(/비행|공항/i.test(s))return '✈️';
-  if(/배|선박|유람선|크루즈|보트/i.test(s))return '⛴️';
+  if(/KTX|SRT|전철|열차|신칸센|특급|JR/i.test(s))return '🚆';
+  if(/트램|노면전차|모노레일/i.test(s))return '🚊';
+  if(/그랩|콜택시|우버/i.test(s))return '🚕';
+  if(/셔틀|픽업|프라이빗/i.test(s))return '🚐';
+  if(/항공|비행|공항/i.test(s))return '✈️';
+  if(/페리|배|선박|유람선|크루즈|보트/i.test(s))return '⛴️';
   if(/곤돌라|리프트|로프웨이/i.test(s))return '🚡';
   if(/자전거|바이크|킥보드/i.test(s))return '🚲';
+  if(/차량|자동차|운전/i.test(s))return '🚗';
   return '🧭';
+}
+
+function resolveTransitModeDraft(rawMode){
+  const clean=String(rawMode||'').replace(/^#\s*/,'').trim();
+  if(!clean)return {modeSelect:'도보',modeCustom:''};
+  const exact=TRANSIT_MODE_OPTIONS.find(o=>o.value===clean);
+  if(exact)return {modeSelect:exact.value,modeCustom:''};
+  if(clean==='항공')return {modeSelect:'비행기',modeCustom:''};
+  if(clean==='페리')return {modeSelect:'배',modeCustom:''};
+  if(clean==='자동차'||clean==='차량')return {modeSelect:'자차',modeCustom:''};
+  return {modeSelect:'__custom__',modeCustom:clean};
+}
+
+function defaultTransitModeForBadge(badge){
+  if(isMoveBadge(badge)){
+    const ic=moveBadgeIcon(badge);
+    const matched=MOVE_BADGE_ICONS.find(m=>m.icon===ic);
+    if(matched)return matched.transit;
+  }
+  return '도보';
 }
 
 function parseEventTimePair(value){
@@ -6960,20 +7043,12 @@ function detectEventOverlapWarning(events,evIdx){
   return warnings.join(' · ');
 }
 
-function serializeEventToEditorText(ev){
+function serializeEventToMemoText(ev){
   const sections=[];
   const desc=String(ev?.desc||'').trim();
   if(desc)sections.push(desc);
-  const tr=ev?.transit;
-  if(tr&&(tr.mode||tr.duration||tr.route)){
-    const modeLabel=String(tr.mode||'이동').replace(/^#\s*/,'').trim()||'이동';
-    const dur=String(tr.duration||'').trim();
-    const trLines=[`#${modeLabel}${dur?' '+dur:''}`];
-    if(tr.route)trLines.push(`  ${String(tr.route).trim()}`);
-    sections.push(trLines.join('\n'));
-  }
   const allTips=[];
-  const trTip=String(tr?.tip||'').trim();
+  const trTip=String(ev?.transit?.tip||'').trim();
   if(trTip)allTips.push(trTip);
   if(Array.isArray(ev?.tips)){
     ev.tips.forEach(t=>{
@@ -6987,44 +7062,22 @@ function serializeEventToEditorText(ev){
   return sections.join('\n\n');
 }
 
-function parseEditorTextToEventFields(text){
+function parseMemoTextToDescAndTips(text){
   const rawLines=String(text||'').replace(/\r\n/g,'\n').split('\n');
   const descLines=[];
   const tips=[];
-  let transit=null;
-  let expectingRoute=false;
-
   for(let i=0;i<rawLines.length;i++){
-    const line=rawLines[i];
-    const trimmed=line.trim();
-    if(!trimmed){expectingRoute=false;continue;}
-
-    const hashMatch=trimmed.match(/^#\s*([^\s]+)(?:\s+(.*))?$/);
-    if(hashMatch){
-      const mode=hashMatch[1].trim();
-      const duration=(hashMatch[2]||'').trim();
-      transit={mode,duration,route:'',tip:''};
-      expectingRoute=true;
-      continue;
-    }
-
+    const trimmed=rawLines[i].trim();
+    if(!trimmed)continue;
     const bulletMatch=trimmed.match(/^(?:[-•·*])\s+(.*)$/);
     if(bulletMatch){
-      expectingRoute=false;
-      tips.push(bulletMatch[1].trim());
+      const tipText=bulletMatch[1].trim();
+      if(tipText)tips.push(tipText);
       continue;
     }
-
-    if(expectingRoute&&transit&&!transit.route&&(/^[\s\t]+/.test(line)||/→|->|➜|내 이동|구간|역|터미널|공항/.test(trimmed))){
-      transit.route=trimmed;
-      expectingRoute=false;
-      continue;
-    }
-    expectingRoute=false;
-
     descLines.push(trimmed);
   }
-  return {desc:descLines.join('\n'),transit,tips};
+  return {desc:descLines.join('\n'),tips};
 }
 
 function renderEventTransitHtml(ev,isDomestic){
@@ -7058,33 +7111,158 @@ function normalizeInlineBadge(rawBadge){
   return matched||cur;
 }
 
-function onInlineBadgeSelectChange(dayIndex,eventIndex,sel){
+function syncInlineBadgeTriggerDom(dayIndex,eventIndex){
   if(!inlineEditDraft)return;
-  const val=sel.value;
-  const customEl=document.getElementById(`inline-badge-custom-${dayIndex}_${eventIndex}`);
-  const moveEl=document.getElementById(`inline-move-picker-${dayIndex}_${eventIndex}`);
-  if(val==='__new_kind__'){
-    if(moveEl)moveEl.hidden=true;
-    if(customEl){customEl.hidden=false;customEl.focus();}
-    inlineEditDraft.badge=(customEl?customEl.value:'').trim();
-  }else if(val==='🚆 이동'){
-    if(customEl)customEl.hidden=true;
-    if(moveEl)moveEl.hidden=false;
-    if(!isMoveBadge(inlineEditDraft.badge))inlineEditDraft.badge='🚆 이동';
-    const curIcon=moveBadgeIcon(inlineEditDraft.badge);
-    moveEl?.querySelectorAll('.inline-move-chip').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.icon===curIcon));
-  }else{
-    if(customEl)customEl.hidden=true;
-    if(moveEl)moveEl.hidden=true;
-    inlineEditDraft.badge=val;
+  const key=`${dayIndex}_${eventIndex}`;
+  const btn=document.getElementById(`inline-badge-btn-${key}`);
+  const pop=document.getElementById(`inline-badge-popover-${key}`);
+  const curBadge=normalizeInlineBadge(inlineEditDraft.badge);
+  const pres=eventBadgePresentation(curBadge);
+  if(btn){
+    btn.dataset.placeCategory=pres.category;
+    btn.innerHTML=`<span>${escapeHtml(pres.text)}</span><span class="inline-badge-caret" aria-hidden="true">▾</span>`;
+  }
+  if(pop){
+    const isMove=isMoveBadge(curBadge);
+    const kindList=typeof EVENT_KIND_OPTIONS!=='undefined'?EVENT_KIND_OPTIONS:['📍 일정','🚆 이동','🍽️ 식당','☕ 카페','🍸 바','🛍️ 쇼핑','🏞️ 명소','🎡 체험','🏛️ 전시','🏨 숙소','🌿 휴식','🎫 예약'];
+    const activeKind=isMove?'🚆 이동':(kindList.includes(curBadge)?curBadge:'__new_kind__');
+    pop.querySelectorAll('[data-kind-choice]').forEach(el=>el.classList.toggle('is-active',el.dataset.kindChoice===activeKind));
+    const moveSub=document.getElementById(`inline-popover-move-${key}`);
+    const customSub=document.getElementById(`inline-popover-custom-${key}`);
+    if(moveSub){
+      moveSub.hidden=!isMove;
+      const ic=moveBadgeIcon(curBadge);
+      moveSub.querySelectorAll('[data-move-icon]').forEach(el=>el.classList.toggle('is-active',el.dataset.moveIcon===ic));
+    }
+    if(customSub){
+      customSub.hidden=activeKind!=='__new_kind__'&&!inlineEditDraft.customBadgeOpen;
+    }
   }
 }
 
-function selectInlineMoveIcon(dayIndex,eventIndex,icon){
+function toggleInlineBadgePopover(dayIndex,eventIndex,evt){
+  if(evt)evt.stopPropagation();
+  if(!inlineEditDraft)return;
+  const key=`${dayIndex}_${eventIndex}`;
+  const pop=document.getElementById(`inline-badge-popover-${key}`);
+  const btn=document.getElementById(`inline-badge-btn-${key}`);
+  if(!pop)return;
+  const nextOpen=pop.hidden;
+  pop.hidden=!nextOpen;
+  inlineEditDraft.badgePopoverOpen=nextOpen;
+  btn?.setAttribute('aria-expanded',String(nextOpen));
+  if(nextOpen)syncInlineBadgeTriggerDom(dayIndex,eventIndex);
+}
+
+function closeInlineBadgePopovers(){
+  document.querySelectorAll('.inline-badge-popover:not([hidden])').forEach(el=>{el.hidden=true;});
+  document.querySelectorAll('.inline-badge-trigger[aria-expanded="true"]').forEach(el=>el.setAttribute('aria-expanded','false'));
+  if(inlineEditDraft){
+    inlineEditDraft.badgePopoverOpen=false;
+    inlineEditDraft.customBadgeOpen=false;
+  }
+}
+
+if(!window.__inlineBadgePopoverBound){
+  window.__inlineBadgePopoverBound=true;
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.inline-badge-wrap'))closeInlineBadgePopovers();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')closeInlineBadgePopovers();
+  });
+}
+
+function selectInlineKindChoice(dayIndex,eventIndex,choice,evt){
+  if(evt)evt.stopPropagation();
+  if(!inlineEditDraft)return;
+  const key=`${dayIndex}_${eventIndex}`;
+  if(choice==='__new_kind__'){
+    inlineEditDraft.customBadgeOpen=true;
+    const customSub=document.getElementById(`inline-popover-custom-${key}`);
+    const moveSub=document.getElementById(`inline-popover-move-${key}`);
+    if(moveSub)moveSub.hidden=true;
+    if(customSub){
+      customSub.hidden=false;
+      document.getElementById(`inline-badge-custom-${key}`)?.focus();
+    }
+    document.getElementById(`inline-badge-popover-${key}`)?.querySelectorAll('[data-kind-choice]').forEach(el=>el.classList.toggle('is-active',el.dataset.kindChoice==='__new_kind__'));
+    return;
+  }
+  inlineEditDraft.customBadgeOpen=false;
+  if(choice==='🚆 이동'){
+    if(!isMoveBadge(inlineEditDraft.badge))inlineEditDraft.badge='🚆 이동';
+    syncInlineBadgeTriggerDom(dayIndex,eventIndex);
+    return;
+  }
+  inlineEditDraft.badge=choice;
+  syncInlineBadgeTriggerDom(dayIndex,eventIndex);
+  closeInlineBadgePopovers();
+}
+
+function selectInlineMoveIcon(dayIndex,eventIndex,icon,evt){
+  if(evt)evt.stopPropagation();
   if(!inlineEditDraft)return;
   inlineEditDraft.badge=`${icon} 이동`;
-  const moveEl=document.getElementById(`inline-move-picker-${dayIndex}_${eventIndex}`);
-  moveEl?.querySelectorAll('.inline-move-chip').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.icon===icon));
+  inlineEditDraft.customBadgeOpen=false;
+  syncInlineBadgeTriggerDom(dayIndex,eventIndex);
+  closeInlineBadgePopovers();
+}
+
+function applyInlineCustomBadge(dayIndex,eventIndex,evt){
+  if(evt)evt.stopPropagation();
+  if(!inlineEditDraft)return;
+  const inp=document.getElementById(`inline-badge-custom-${dayIndex}_${eventIndex}`);
+  const val=(inp?inp.value:'').trim();
+  if(!val){showToast('범주 이름을 입력해 주세요.',true);inp?.focus();return;}
+  inlineEditDraft.badge=val;
+  inlineEditDraft.customBadgeOpen=false;
+  syncInlineBadgeTriggerDom(dayIndex,eventIndex);
+  closeInlineBadgePopovers();
+}
+
+function toggleInlineTransitEditor(dayIndex,eventIndex,enable){
+  if(!inlineEditDraft)return;
+  inlineEditDraft.hasTransit=!!enable;
+  if(enable&&!inlineEditDraft.transitModeSelect){
+    inlineEditDraft.transitModeSelect=defaultTransitModeForBadge(inlineEditDraft.badge);
+    inlineEditDraft.transitModeCustom='';
+  }
+  renderDaySelectorAndTimeline();
+  if(enable){
+    document.getElementById(`inline-transit-dur-${dayIndex}_${eventIndex}`)?.focus();
+  }
+}
+
+function onInlineTransitModeChange(dayIndex,eventIndex,sel){
+  if(!inlineEditDraft)return;
+  inlineEditDraft.transitModeSelect=sel.value;
+  const customEl=document.getElementById(`inline-transit-custom-${dayIndex}_${eventIndex}`);
+  if(customEl){
+    customEl.hidden=sel.value!=='__custom__';
+    if(!customEl.hidden)customEl.focus();
+  }
+}
+
+function insertArrowInTransitRoute(dayIndex,eventIndex){
+  if(!inlineEditDraft)return;
+  const inp=document.getElementById(`inline-transit-route-${dayIndex}_${eventIndex}`);
+  const cur=inp?inp.value:(inlineEditDraft.transitRoute||'');
+  const start=inp&&typeof inp.selectionStart==='number'?inp.selectionStart:cur.length;
+  const end=inp&&typeof inp.selectionEnd==='number'?inp.selectionEnd:start;
+  const before=cur.slice(0,start);
+  const after=cur.slice(end);
+  const needLead=before.length>0&&!/\s$/.test(before);
+  const needTrail=!after.startsWith(' ');
+  const ins=(needLead?' ':'')+'→'+(needTrail?' ':'');
+  const next=before+ins+after;
+  const nextPos=before.length+ins.length;
+  inlineEditDraft.transitRoute=next;
+  if(inp){
+    inp.value=next;
+    inp.focus();
+    try{inp.setSelectionRange(nextPos,nextPos);}catch(e){}
+  }
 }
 
 function openTimelineEventEditor(dayIndex,eventIndex){
@@ -7093,6 +7271,9 @@ function openTimelineEventEditor(dayIndex,eventIndex){
   const ev=currentTripData?.timelineDays?.[dayIndex]?.events?.[eventIndex];
   if(!ev)return;
   const pair=parseEventTimePair(ev.time);
+  const tr=ev.transit;
+  const hasTransit=!!(tr&&(tr.mode||tr.duration||tr.route));
+  const resolvedMode=hasTransit?resolveTransitModeDraft(tr.mode):{modeSelect:defaultTransitModeForBadge(ev.badge),modeCustom:''};
   inlineEditingKey=`${dayIndex}_${eventIndex}`;
   inlineEditDraft={
     dayIndex,
@@ -7101,7 +7282,14 @@ function openTimelineEventEditor(dayIndex,eventIndex){
     endTime:pair.end,
     title:ev.title||'',
     badge:normalizeInlineBadge(ev.badge),
-    bodyText:serializeEventToEditorText(ev)
+    badgePopoverOpen:false,
+    customBadgeOpen:false,
+    hasTransit,
+    transitModeSelect:resolvedMode.modeSelect,
+    transitModeCustom:resolvedMode.modeCustom,
+    transitDuration:String(tr?.duration||'').trim(),
+    transitRoute:String(tr?.route||'').trim(),
+    bodyText:serializeEventToMemoText(ev)
   };
   renderDaySelectorAndTimeline();
   document.getElementById(`inline-title-${dayIndex}_${eventIndex}`)?.focus();
@@ -7140,10 +7328,6 @@ function insertTextAtInlineCursor(rawText,opts={}){
   }
 }
 
-function insertInlineTransitTag(tag){
-  insertTextAtInlineCursor(`#${tag} `,{lineStart:true});
-}
-
 function insertInlineSymbol(idx){
   const chip=INLINE_SYMBOL_CHIPS[idx];
   if(!chip)return;
@@ -7153,27 +7337,33 @@ function insertInlineSymbol(idx){
 async function saveInlineEventEdit(dayIndex,eventIndex){
   if(!mayEditGuide()||tripEditBusy)return;
   const rec=getCurrentTripRecord();if(!rec)return;
-  const titleInput=document.getElementById(`inline-title-${dayIndex}_${eventIndex}`);
-  const badgeSelect=document.getElementById(`inline-badge-${dayIndex}_${eventIndex}`);
-  const customBadgeInput=document.getElementById(`inline-badge-custom-${dayIndex}_${eventIndex}`);
-  const bodyTextarea=document.getElementById(`inline-body-${dayIndex}_${eventIndex}`);
+  const key=`${dayIndex}_${eventIndex}`;
+  const titleInput=document.getElementById(`inline-title-${key}`);
+  const bodyTextarea=document.getElementById(`inline-body-${key}`);
   const draft=inlineEditDraft||{};
 
   const title=(titleInput?titleInput.value:draft.title||'').trim();
   if(!title){showToast('일정 제목을 입력해 주세요.',true);return;}
-  const selectVal=(badgeSelect?badgeSelect.value:'').trim();
-  let badge=(draft.badge||'📍 일정').trim();
-  if(selectVal==='__new_kind__'){
-    badge=(customBadgeInput?customBadgeInput.value:'').trim()||'📍 일정';
-  }else if(selectVal==='🚆 이동'){
-    badge=isMoveBadge(badge)?badge:'🚆 이동';
-  }else if(selectVal){
-    badge=selectVal;
-  }
+  let badge=(draft.badge||'📍 일정').trim()||'📍 일정';
   const bodyText=bodyTextarea?bodyTextarea.value:(draft.bodyText||'');
-  const parsed=parseEditorTextToEventFields(bodyText);
+  const parsed=parseMemoTextToDescAndTips(bodyText);
   const startTime=draft.startTime||'09:00';
   const endTime=draft.endTime||'10:00';
+
+  let transit=null;
+  if(draft.hasTransit){
+    const selEl=document.getElementById(`inline-transit-mode-${key}`);
+    const custEl=document.getElementById(`inline-transit-custom-${key}`);
+    const durEl=document.getElementById(`inline-transit-dur-${key}`);
+    const routeEl=document.getElementById(`inline-transit-route-${key}`);
+    const selVal=selEl?selEl.value:(draft.transitModeSelect||'도보');
+    const mode=(selVal==='__custom__'?(custEl?custEl.value:draft.transitModeCustom||''):selVal).trim();
+    const duration=(durEl?durEl.value:draft.transitDuration||'').trim();
+    const route=(routeEl?routeEl.value:draft.transitRoute||'').trim();
+    if(mode||duration||route){
+      transit={mode:mode||'이동',duration,route,tip:''};
+    }
+  }
 
   const data=editClone(rec.data);
   const ev=data.timelineDays?.[dayIndex]?.events?.[eventIndex];
@@ -7183,7 +7373,7 @@ async function saveInlineEventEdit(dayIndex,eventIndex){
   ev.badge=badge;
   ev.desc=parsed.desc;
   ev.tips=parsed.tips;
-  if(parsed.transit)ev.transit=parsed.transit;
+  if(transit)ev.transit=transit;
   else delete ev.transit;
 
   const base=editProjection(rec.data);
@@ -7349,16 +7539,6 @@ function confirmClockWheelSheet(){
   if(typeof cb==='function')cb(result);
 }
 
-function openInlineEventClock(dayIndex,eventIndex,slot){
-  if(!inlineEditDraft||inlineEditingKey!==`${dayIndex}_${eventIndex}`)return;
-  const cur=slot==='start'?inlineEditDraft.startTime:inlineEditDraft.endTime;
-  openClockWheelSheet(cur,slot==='start'?'시작 시간':'종료 시간',newTime=>{
-    if(slot==='start')inlineEditDraft.startTime=newTime;
-    else inlineEditDraft.endTime=newTime;
-    renderDaySelectorAndTimeline();
-  });
-}
-
 async function openTimelineTimeDirect(dayIndex,eventIndex,slot){
   if(!mayEditGuide()||tripEditBusy)return;
   const rec=getCurrentTripRecord();if(!rec)return;
@@ -7444,47 +7624,91 @@ const dining=diningInfo({...ev,places});
             </div>`
           : `<div class="event-time"><span>${escapeHtml(ev.time||'')}</span>${overlapWarn?`<div class="event-overlap-warn">${escapeHtml(overlapWarn)}</div>`:''}</div>`;
 
+        const evKey=`${currentDayIndex}_${evIdx}`;
         const kindChoices=typeof EVENT_KIND_OPTIONS!=='undefined'?EVENT_KIND_OPTIONS:['📍 일정','🚆 이동','🍽️ 식당','☕ 카페','🍸 바','🛍️ 쇼핑','🏞️ 명소','🎡 체험','🏛️ 전시','🏨 숙소','🌿 휴식','🎫 예약'];
         const curBadge=normalizeInlineBadge(inlineEditDraft?.badge||ev.badge);
+        const curBadgePres=eventBadgePresentation(curBadge);
         const isMoveCategory=isMoveBadge(curBadge);
         const curMoveIcon=moveBadgeIcon(curBadge);
-        const selectBadgeVal=isMoveCategory?'🚆 이동':(kindChoices.includes(curBadge)?curBadge:'__new_kind__');
-        const isCustomBadge=selectBadgeVal==='__new_kind__';
-        const inlineEditorHtml = isInlineEditing ? `
-          <div class="inline-edit-box">
-            <div class="inline-edit-row">
-              <input id="inline-title-${currentDayIndex}_${evIdx}" class="inline-edit-field" value="${escapeHtml(inlineEditDraft.title)}" oninput="inlineEditDraft.title=this.value" placeholder="일정 제목">
-              <select id="inline-badge-${currentDayIndex}_${evIdx}" class="inline-edit-field" onchange="onInlineBadgeSelectChange(${currentDayIndex},${evIdx},this)">
-                ${kindChoices.map(k=>`<option value="${escapeHtml(k)}" ${k===selectBadgeVal?'selected':''}>${escapeHtml(k)}</option>`).join('')}
-                <option value="__new_kind__" ${isCustomBadge?'selected':''}>＋ 새 종류</option>
-              </select>
-            </div>
-            <div id="inline-move-picker-${currentDayIndex}_${evIdx}" class="inline-move-picker" ${isMoveCategory?'':'hidden'}>
-              <span class="inline-move-label">이동 아이콘</span>
-              ${MOVE_BADGE_ICONS.map(m=>`<button type="button" class="inline-move-chip${m.icon===curMoveIcon?' is-active':''}" data-icon="${escapeHtml(m.icon)}" onclick="selectInlineMoveIcon(${currentDayIndex},${evIdx},'${m.icon}')" title="${escapeHtml(m.label)} 이동">${m.icon}<span>${escapeHtml(m.label)}</span></button>`).join('')}
-            </div>
-            <input id="inline-badge-custom-${currentDayIndex}_${evIdx}" class="inline-edit-field" ${isCustomBadge?'':'hidden'} value="${escapeHtml(isCustomBadge?curBadge:'')}" placeholder="새 종류 이름 (예: 야경)" oninput="inlineEditDraft.badge=this.value">
-            <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-navy">
-              <span>시간:</span>
-              <button type="button" class="inline-btn-mini" onclick="openInlineEventClock(${currentDayIndex},${evIdx},'start')">${escapeHtml(inlineEditDraft.startTime)}</button>
-              <span>~</span>
-              <button type="button" class="inline-btn-mini" onclick="openInlineEventClock(${currentDayIndex},${evIdx},'end')">${escapeHtml(inlineEditDraft.endTime)}</button>
-            </div>
-            <textarea id="inline-body-${currentDayIndex}_${evIdx}" class="inline-edit-textarea" oninput="inlineEditDraft.bodyText=this.value" placeholder="설명을 자유롭게 입력하고, 이동 안내는 #도보 약 5분 처럼 적어주세요.">${escapeHtml(inlineEditDraft.bodyText)}</textarea>
-            <div class="inline-chips-stack">
-              <div class="inline-tag-chips is-scroll-row">
-                <span class="inline-chips-label">이동 태그</span>
-                ${TRANSIT_TAG_ICONS.map(t=>`<button type="button" class="inline-tag-chip" onclick="insertInlineTransitTag('${t.key}')">${t.icon} #${t.key}</button>`).join('')}
+        const activeKindChoice=isMoveCategory?'🚆 이동':(kindChoices.includes(curBadge)?curBadge:'__new_kind__');
+        const showCustomBadgeInput=activeKindChoice==='__new_kind__'||!!inlineEditDraft?.customBadgeOpen;
+
+        const headerTitleHtml = isInlineEditing ? `
+          <div class="inline-header-edit-row">
+            <input id="inline-title-${evKey}" class="inline-title-input" value="${escapeHtml(inlineEditDraft.title)}" oninput="inlineEditDraft.title=this.value" placeholder="일정 제목">
+            <div class="inline-badge-wrap">
+              <button type="button" id="inline-badge-btn-${evKey}" class="place-tone place-kind event-kind inline-badge-trigger" data-place-category="${curBadgePres.category}" aria-haspopup="true" aria-expanded="${inlineEditDraft.badgePopoverOpen?'true':'false'}" onclick="toggleInlineBadgePopover(${currentDayIndex},${evIdx},event)" title="범주 및 이동 아이콘 변경">
+                <span>${escapeHtml(curBadgePres.text)}</span><span class="inline-badge-caret" aria-hidden="true">▾</span>
+              </button>
+              <div id="inline-badge-popover-${evKey}" class="inline-badge-popover" ${inlineEditDraft.badgePopoverOpen?'':'hidden'} onclick="event.stopPropagation()">
+                <div class="inline-popover-title">일정 범주 선택</div>
+                <div class="inline-popover-grid">
+                  ${kindChoices.map(k=>`<button type="button" class="inline-popover-chip${k===activeKindChoice?' is-active':''}" data-kind-choice="${escapeHtml(k)}" onclick="selectInlineKindChoice(${currentDayIndex},${evIdx},${jsStringAttr(k)},event)">${escapeHtml(k)}</button>`).join('')}
+                  <button type="button" class="inline-popover-chip${activeKindChoice==='__new_kind__'?' is-active':''}" data-kind-choice="__new_kind__" onclick="selectInlineKindChoice(${currentDayIndex},${evIdx},'__new_kind__',event)">＋ 직접 입력</button>
+                </div>
+                <div id="inline-popover-move-${evKey}" class="inline-popover-sub" ${isMoveCategory?'':'hidden'}>
+                  <div class="inline-popover-title">이동 배지 아이콘</div>
+                  <div class="inline-popover-grid">
+                    ${MOVE_BADGE_ICONS.map(m=>`<button type="button" class="inline-popover-chip${m.icon===curMoveIcon?' is-active':''}" data-move-icon="${escapeHtml(m.icon)}" onclick="selectInlineMoveIcon(${currentDayIndex},${evIdx},${jsStringAttr(m.icon)},event)">${m.icon}<span>${escapeHtml(m.label)}</span></button>`).join('')}
+                  </div>
+                </div>
+                <div id="inline-popover-custom-${evKey}" class="inline-popover-sub" ${showCustomBadgeInput?'':'hidden'}>
+                  <div class="inline-popover-title">새 범주 이름</div>
+                  <div class="inline-popover-custom-row">
+                    <input id="inline-badge-custom-${evKey}" class="inline-popover-custom-input" value="${escapeHtml(activeKindChoice==='__new_kind__'?curBadge:'')}" placeholder="예: 야경, 온천" onkeydown="if(event.key==='Enter'){event.preventDefault();applyInlineCustomBadge(${currentDayIndex},${evIdx},event);}">
+                    <button type="button" class="inline-btn-save" onclick="applyInlineCustomBadge(${currentDayIndex},${evIdx},event)">적용</button>
+                  </div>
+                </div>
               </div>
-              <div class="inline-tag-chips is-scroll-row">
-                <span class="inline-chips-label">기호 삽입</span>
-                ${INLINE_SYMBOL_CHIPS.map((c,idx)=>`<button type="button" class="inline-symbol-chip" onclick="insertInlineSymbol(${idx})" title="${escapeHtml(c.title)}">${escapeHtml(c.label)}</button>`).join('')}
-              </div>
+            </div>
+          </div>` : `
+          <div class="event-title-row">
+            <h3 class="font-serif">${escapeHtml(ev.title||'')}</h3>
+            ${renderEventKind(ev)}
+            ${wishInEv>0?`<span class="event-wishlist-count">★ 찜 ${wishInEv}</span>`:''}
+          </div>`;
+
+        const headerActionsHtml = isInlineEditing ? `
+          <div class="event-actions">
+            <button type="button" class="inline-btn-cancel" onclick="cancelInlineEventEdit()">취소</button>
+            <button type="button" class="inline-btn-save" onclick="saveInlineEventEdit(${currentDayIndex},${evIdx})">저장</button>
+          </div>` : `
+          <div class="event-actions">
+            ${canEdit?`<button type="button" class="manual-place-button" onclick="addManualPlace('day',${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+'에 장소 직접 추가')}">장소 직접 추가</button>`:''}
+            ${canEdit?`<button type="button" class="event-edit-button" onclick="openTimelineEventEditor(${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+' 수정하기')}">이 일정 수정</button>`:''}
+            <button type="button" class="event-collapse-button" onclick="toggleEventCollapse(${evIdx})" aria-expanded="true" aria-controls="ev-body-${evIdx}" id="ev-toggle-btn-${evIdx}">접기 ▴</button>
+          </div>`;
+
+        const transitEditorHtml = isInlineEditing ? (inlineEditDraft.hasTransit ? `
+          <div class="inline-transit-editor" aria-label="이동 안내 편집">
+            <select id="inline-transit-mode-${evKey}" class="inline-transit-select" aria-label="이동 수단" onchange="onInlineTransitModeChange(${currentDayIndex},${evIdx},this)">
+              ${TRANSIT_MODE_OPTIONS.map(o=>`<option value="${escapeHtml(o.value)}" ${o.value===inlineEditDraft.transitModeSelect?'selected':''}>${escapeHtml(o.label)}</option>`).join('')}
+              <option value="__custom__" ${inlineEditDraft.transitModeSelect==='__custom__'?'selected':''}>🧭 직접 입력</option>
+            </select>
+            <input id="inline-transit-custom-${evKey}" class="inline-transit-custom" ${inlineEditDraft.transitModeSelect==='__custom__'?'':'hidden'} value="${escapeHtml(inlineEditDraft.transitModeCustom)}" oninput="inlineEditDraft.transitModeCustom=this.value" placeholder="이동 수단">
+            <input id="inline-transit-dur-${evKey}" class="inline-transit-dur" value="${escapeHtml(inlineEditDraft.transitDuration)}" oninput="inlineEditDraft.transitDuration=this.value" placeholder="소요 (예: 약 15분)">
+            <div class="inline-transit-route-wrap">
+              <input id="inline-transit-route-${evKey}" class="inline-transit-route" value="${escapeHtml(inlineEditDraft.transitRoute)}" oninput="inlineEditDraft.transitRoute=this.value" placeholder="경로 (예: 출발지 → 도착지)">
+              <button type="button" class="inline-route-arrow-btn" onclick="insertArrowInTransitRoute(${currentDayIndex},${evIdx})" title="화살표(→) 삽입">→</button>
+            </div>
+            <button type="button" class="inline-transit-remove" onclick="toggleInlineTransitEditor(${currentDayIndex},${evIdx},false)" title="이동 안내 제거">이동 삭제</button>
+          </div>` : `
+          <div class="inline-add-transit-row">
+            <button type="button" class="inline-add-transit-btn" onclick="toggleInlineTransitEditor(${currentDayIndex},${evIdx},true)">＋ 이동 경로 추가</button>
+          </div>`) : '';
+
+        const inlineBodyEditorHtml = isInlineEditing ? `
+          <div class="inline-inplace-body">
+            ${transitEditorHtml}
+            <textarea id="inline-body-${evKey}" class="inline-edit-textarea" oninput="inlineEditDraft.bodyText=this.value" placeholder="일정 설명을 적고, 팁은 새 줄에 '- '로 시작해 적어주세요.">${escapeHtml(inlineEditDraft.bodyText)}</textarea>
+            <div class="inline-tag-chips is-scroll-row">
+              <span class="inline-chips-label">기호 삽입</span>
+              ${INLINE_SYMBOL_CHIPS.map((c,idx)=>`<button type="button" class="inline-symbol-chip" onclick="insertInlineSymbol(${idx})" title="${escapeHtml(c.title)}">${escapeHtml(c.label)}</button>`).join('')}
             </div>
             <div class="inline-edit-footer">
               <div class="inline-edit-left">
-                <button type="button" class="inline-btn-mini" onclick="moveTimelineEventOrder(${currentDayIndex},${evIdx},-1)">↑</button>
-                <button type="button" class="inline-btn-mini" onclick="moveTimelineEventOrder(${currentDayIndex},${evIdx},1)">↓</button>
+                <button type="button" class="inline-btn-mini" onclick="moveTimelineEventOrder(${currentDayIndex},${evIdx},-1)" title="위로 이동">↑</button>
+                <button type="button" class="inline-btn-mini" onclick="moveTimelineEventOrder(${currentDayIndex},${evIdx},1)" title="아래로 이동">↓</button>
                 <button type="button" class="inline-btn-mini ux-danger" onclick="deleteTimelineEventInline(${currentDayIndex},${evIdx})">삭제</button>
               </div>
               <div class="inline-edit-right">
@@ -7495,22 +7719,14 @@ const dining=diningInfo({...ev,places});
           </div>` : '';
 
         return `
-          <article class="timeline-event">
+          <article class="timeline-event${isInlineEditing?' is-editing':''}">
             ${timeColumnHtml}
-            <div class="event-content">
+            <div class="event-content${isInlineEditing?' is-editing':''}">
               <div class="event-card-header">
-                <div class="event-title-row">
-                  <h3 class="font-serif">${escapeHtml(ev.title||'')}</h3>
-                  ${renderEventKind(ev)}
-                  ${wishInEv>0?`<span class="event-wishlist-count">★ 찜 ${wishInEv}</span>`:''}
-                </div>
-                <div class="event-actions">
-                  ${canEdit?`<button type="button" class="manual-place-button" onclick="addManualPlace('day',${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+'에 장소 직접 추가')}">장소 직접 추가</button>`:''}
-                  ${canEdit?`<button type="button" class="event-edit-button" onclick="${isInlineEditing?'cancelInlineEventEdit()':`openTimelineEventEditor(${currentDayIndex},${evIdx})`}" aria-label="${escapeHtml((ev.title||'일정')+' 수정하기')}">${isInlineEditing?'수정 닫기':'이 일정 수정'}</button>`:''}
-                  <button type="button" class="event-collapse-button" onclick="toggleEventCollapse(${evIdx})" aria-expanded="true" aria-controls="ev-body-${evIdx}" id="ev-toggle-btn-${evIdx}">접기 ▴</button>
-                </div>
+                ${headerTitleHtml}
+                ${headerActionsHtml}
               </div>
-              ${inlineEditorHtml}
+              ${inlineBodyEditorHtml}
               ${!isInlineEditing&&ev.desc?`<p class="event-description">${escapeHtml(ev.desc)}</p>`:''}
               <div id="ev-body-${evIdx}" class="event-details">
                 ${!isInlineEditing?transitHtml:''}
