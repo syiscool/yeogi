@@ -366,6 +366,9 @@
       #timeline-events-container textarea.inline-edit-textarea { height:165px; }
       .inline-tag-chips.is-scroll-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
       .inline-tag-chips.is-scroll-row::-webkit-scrollbar { display:none; }
+      .event-insert { height:24px; }
+      .event-insert-axis-btn { left:-12.5px; padding:7px 7px 7px 4px; }
+      .event-insert-bottom { margin-left:15px!important; }
     }
     /* === 4. 홈 화면 저장 목록 & 백업·공유 버튼 (Home & Backup) === */
     .home-book-actions, .saved-guide-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -987,13 +990,34 @@
     .place-add-actions .event-more-button{flex:1;min-width:0;line-height:1.35}
     .place-add-actions .manual-place-button{flex:0 0 auto;min-width:96px;padding:9px 14px;min-height:44px;border:1px solid var(--ux-accent-edge);border-radius:8px;background:rgb(var(--theme-terracottaLight));color:rgb(var(--theme-terracotta));font-size:13.5px;font-weight:700;white-space:nowrap}
     .place-add-actions .manual-place-button:only-child{margin-left:auto}
-    .event-insert{position:relative;display:flex;align-items:center;justify-content:center;margin:8px 0!important;min-height:30px}
-    .event-insert::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgb(var(--theme-terracotta) / .24);pointer-events:none}
-    .event-insert button{position:relative;z-index:1;border:1px dashed rgb(var(--theme-terracotta) / .32);border-radius:9999px;background:rgb(var(--theme-ivory) / .96);color:rgb(var(--theme-terracotta) / .78);font-size:12px;font-weight:650;padding:4px 14px;min-height:28px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-    .event-insert button:hover{background:rgb(var(--theme-terracottaLight));border-color:rgb(var(--theme-terracotta) / .65);color:rgb(var(--theme-terracotta));filter:none}
-    .event-insert button:hover,.manual-place-button:hover{filter:brightness(.97)}
+    .event-insert{position:relative;height:22px;margin:0!important;display:flex;align-items:center}
+    .event-insert.is-top{height:24px;margin-bottom:2px!important}
+    .event-insert-axis-btn{position:absolute;left:78.5px;top:50%;transform:translateY(-50%);z-index:4;padding:7px;margin:0;border:0;background:transparent;min-height:36px!important;height:36px;display:inline-flex;align-items:center;cursor:pointer}
+    .event-insert-pill{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:22px;border-radius:9999px;border:1.5px solid var(--ux-accent-edge);background:rgb(var(--theme-ivory));color:var(--ux-muted);font-size:12px;font-weight:700;line-height:1;transition:background .16s,border-color .16s,color .16s,opacity .16s,box-shadow .16s,padding .16s}
+    .event-insert-plus{width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;line-height:1;flex:none}
+    .event-insert-label{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:12px;font-weight:750;transition:max-width .2s ease,opacity .16s ease,padding .16s ease}
+    @media (hover:hover){
+      .event-insert-pill{opacity:.38}
+      .event-insert-axis-btn:hover .event-insert-pill,.event-insert-axis-btn:focus-visible .event-insert-pill{opacity:1;background:rgb(var(--theme-terracotta));border-color:rgb(var(--theme-terracotta));color:white;box-shadow:0 3px 10px rgb(var(--theme-terracotta) / .28)}
+      .event-insert-axis-btn:hover .event-insert-label,.event-insert-axis-btn:focus-visible .event-insert-label{max-width:96px;opacity:1;padding-right:10px;padding-left:1px}
+    }
+    @media (hover:none){
+      .event-insert-pill{opacity:.78;background:white;border-color:var(--ux-accent-edge);color:rgb(var(--theme-terracotta))}
+      .event-insert-axis-btn:active .event-insert-pill{opacity:1;background:rgb(var(--theme-terracotta));border-color:rgb(var(--theme-terracotta));color:white}
+    }
+    .event-insert-axis-btn:focus-visible{outline:none}
+    .event-insert-axis-btn:focus-visible .event-insert-pill{outline:2px solid var(--ux-focus);outline-offset:2px}
+    .event-insert-bottom{margin:14px 0 0 133px!important;display:flex;align-items:center}
+    .event-insert-bottom.is-empty-day{margin-left:0!important}
+    .event-insert-bottom-btn{width:100%;min-height:42px!important;padding:9px 14px;border-radius:11px;border:1.5px dashed var(--ux-accent-edge);background:white;color:rgb(var(--theme-terracotta));font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s}
+    .event-insert-bottom-btn:hover{background:rgb(var(--theme-terracottaLight) / .75);border-color:rgb(var(--theme-terracotta) / .65)}
+    .manual-place-button:hover{filter:brightness(.97)}
     #timeline-events-container > .timeline-event{margin-top:0!important}
-    #timeline-events-container > .timeline-event:has(+ .event-insert:last-child)::before{display:none}
+    #timeline-events-container > .timeline-event:has(+ .event-insert-bottom)::before{display:none}
+    .timeline-event.is-new-inline{margin:14px 0!important}
+    .timeline-event.is-new-inline:first-child{margin-top:0!important}
+    .timeline-event.is-new-inline .event-time::after{border-style:dashed;background:rgb(var(--theme-terracottaLight))}
+    .inline-new-hint{font-size:12px;color:var(--ux-muted);font-weight:600}
     .manual-place-form{display:grid;gap:9px;text-align:left}
     .manual-place-form label{display:block;font-size:13px;font-weight:650}
     .manual-place-form :is(input,select,textarea){width:100%;font-size:15px;color:rgb(var(--theme-navy));border:1px solid var(--ux-accent-edge);border-radius:8px;background:white;padding:8px;box-sizing:border-box}
@@ -1001,7 +1025,7 @@
     .manual-place-form .manual-image-button{display:block;cursor:pointer;background:rgb(var(--theme-terracottaLight));border-radius:8px;padding:9px;color:rgb(var(--theme-terracotta));text-align:center}
     .manual-place-form .manual-image-button input{display:block;margin-top:5px;padding:3px;font-size:12px}
     .event-kind-custom[hidden],.manual-image-button[hidden]{display:none!important}
-    @media(max-width:420px){.place-add-actions .event-more-button{font-size:12px;padding:8px 5px}.place-add-actions .manual-place-button{font-size:12px;min-width:73px;padding:8px}.event-insert button{min-height:34px}}
+    @media(max-width:420px){.place-add-actions .event-more-button{font-size:12px;padding:8px 5px}.place-add-actions .manual-place-button{font-size:12px;min-width:73px;padding:8px}}
     .place-group { margin-top:10px; }
     .place-group-title { font-size:15px; font-weight:750; color:var(--place-ink); margin-bottom:10px; }
     .place-card { border-radius:12px; background:var(--place-bg); padding:15px 16px; gap:9px; box-shadow:none; }
@@ -1144,7 +1168,7 @@
 
     /* Role controls apply consistently to all browsers; owner and editor layout unchanged. */
     .saved-book[data-share-role="user"] .saved-guide-edit,
-    #guide-view[data-share-role="user"] :is(button[onclick^="openTripHistory("],button[onclick^="openTripEditor("],button[onclick^="openTimelineEventEditor("],button[onclick^="addManualPlace("],button[onclick^="addDiningToTrip("],button[onclick^="loadMoreCategoryPlaces("],button[onclick^="addManualHub("],button[onclick^="removeManualHub("],button[onclick^="addCustomCategory("],.place-add-actions,.event-insert,.place-actions-row,button[onclick^="toggleBookingForm("],button[onclick^="editUserBooking("],button[onclick^="deleteUserBooking("],button[onclick^="saveUserBooking("]) {display:none!important;}
+    #guide-view[data-share-role="user"] :is(button[onclick^="openTripHistory("],button[onclick^="openTripEditor("],button[onclick^="openTimelineEventEditor("],button[onclick^="addManualPlace("],button[onclick^="addDiningToTrip("],button[onclick^="loadMoreCategoryPlaces("],button[onclick^="addManualHub("],button[onclick^="removeManualHub("],button[onclick^="addCustomCategory("],.place-add-actions,.event-insert,.event-insert-bottom,.place-actions-row,button[onclick^="toggleBookingForm("],button[onclick^="editUserBooking("],button[onclick^="deleteUserBooking("],button[onclick^="saveUserBooking("]) {display:none!important;}
     #guide-view[data-share-role="user"] #edit-header-title{cursor:default;pointer-events:none;}
     #guide-access-status:empty{display:none;}
 </style>
@@ -1949,7 +1973,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v43</div>
+    <div class="mt-2" aria-label="앱 버전">v44</div>
   </footer>
 
   <script>
@@ -7019,6 +7043,37 @@ function parseMinutesSafe(hhmm){
   return h*60+min;
 }
 
+function minutesToHHMM(mins){
+  const clamped=Math.max(0,Math.min(23*60+55,Math.round(mins)));
+  const h=Math.floor(clamped/60),m=clamped%60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+
+function suggestNewEventTimes(events,insertIndex){
+  const list=Array.isArray(events)?events:[];
+  const prevEv=list[insertIndex-1];
+  const nextEv=list[insertIndex];
+  const prevPair=prevEv?parseEventTimePair(prevEv.time):null;
+  const nextPair=nextEv?parseEventTimePair(nextEv.time):null;
+  const prevEnd=prevPair&&prevPair.hasStart?parseMinutesSafe(prevPair.hasEnd?prevPair.end:prevPair.start):null;
+  const nextStart=nextPair&&nextPair.hasStart?parseMinutesSafe(nextPair.start):null;
+
+  if(prevEnd!==null&&nextStart!==null){
+    if(nextStart-prevEnd>=15){
+      return {start:minutesToHHMM(prevEnd),end:minutesToHHMM(Math.min(nextStart,prevEnd+60))};
+    }
+    return {start:minutesToHHMM(prevEnd),end:minutesToHHMM(prevEnd+60)};
+  }
+  if(prevEnd!==null){
+    return {start:minutesToHHMM(prevEnd),end:minutesToHHMM(prevEnd+60)};
+  }
+  if(nextStart!==null){
+    const s=Math.max(0,nextStart-60);
+    return {start:minutesToHHMM(s),end:minutesToHHMM(Math.max(s+30,nextStart))};
+  }
+  return {start:'09:00',end:'10:00'};
+}
+
 function detectEventOverlapWarning(events,evIdx){
   const ev=events?.[evIdx];
   if(!ev)return '';
@@ -7030,6 +7085,25 @@ function detectEventOverlapWarning(events,evIdx){
   if(s1>=e1)warnings.push('시작·종료 시간 역전');
   (events||[]).forEach((other,idx)=>{
     if(idx===evIdx)return;
+    const op=parseEventTimePair(other.time);
+    if(!op.hasStart||!op.hasEnd)return;
+    const s2=parseMinutesSafe(op.start),e2=parseMinutesSafe(op.end);
+    if(s2===null||e2===null)return;
+    const a1=Math.min(s1,e1),b1=Math.max(s1,e1);
+    const a2=Math.min(s2,e2),b2=Math.max(s2,e2);
+    if(a1<b2&&b1>a2){
+      warnings.push(`일정 ${idx+1}(${other.title||'일정'})과 시간 겹침`);
+    }
+  });
+  return warnings.join(' · ');
+}
+
+function detectDraftOverlapWarning(events,startTime,endTime){
+  const s1=parseMinutesSafe(startTime),e1=parseMinutesSafe(endTime);
+  if(s1===null||e1===null)return '';
+  const warnings=[];
+  if(s1>=e1)warnings.push('시작·종료 시간 역전');
+  (events||[]).forEach((other,idx)=>{
     const op=parseEventTimePair(other.time);
     if(!op.hasStart||!op.hasEnd)return;
     const s2=parseMinutesSafe(op.start),e2=parseMinutesSafe(op.end);
@@ -7111,11 +7185,10 @@ function normalizeInlineBadge(rawBadge){
   return matched||cur;
 }
 
-function syncInlineBadgeTriggerDom(dayIndex,eventIndex){
+function syncInlineBadgeTriggerDom(evKey){
   if(!inlineEditDraft)return;
-  const key=`${dayIndex}_${eventIndex}`;
-  const btn=document.getElementById(`inline-badge-btn-${key}`);
-  const pop=document.getElementById(`inline-badge-popover-${key}`);
+  const btn=document.getElementById(`inline-badge-btn-${evKey}`);
+  const pop=document.getElementById(`inline-badge-popover-${evKey}`);
   const curBadge=normalizeInlineBadge(inlineEditDraft.badge);
   const pres=eventBadgePresentation(curBadge);
   if(btn){
@@ -7127,8 +7200,8 @@ function syncInlineBadgeTriggerDom(dayIndex,eventIndex){
     const kindList=typeof EVENT_KIND_OPTIONS!=='undefined'?EVENT_KIND_OPTIONS:['📍 일정','🚆 이동','🍽️ 식당','☕ 카페','🍸 바','🛍️ 쇼핑','🏞️ 명소','🎡 체험','🏛️ 전시','🏨 숙소','🌿 휴식','🎫 예약'];
     const activeKind=isMove?'🚆 이동':(kindList.includes(curBadge)?curBadge:'__new_kind__');
     pop.querySelectorAll('[data-kind-choice]').forEach(el=>el.classList.toggle('is-active',el.dataset.kindChoice===activeKind));
-    const moveSub=document.getElementById(`inline-popover-move-${key}`);
-    const customSub=document.getElementById(`inline-popover-custom-${key}`);
+    const moveSub=document.getElementById(`inline-popover-move-${evKey}`);
+    const customSub=document.getElementById(`inline-popover-custom-${evKey}`);
     if(moveSub){
       moveSub.hidden=!isMove;
       const ic=moveBadgeIcon(curBadge);
@@ -7140,18 +7213,17 @@ function syncInlineBadgeTriggerDom(dayIndex,eventIndex){
   }
 }
 
-function toggleInlineBadgePopover(dayIndex,eventIndex,evt){
+function toggleInlineBadgePopover(evKey,evt){
   if(evt)evt.stopPropagation();
   if(!inlineEditDraft)return;
-  const key=`${dayIndex}_${eventIndex}`;
-  const pop=document.getElementById(`inline-badge-popover-${key}`);
-  const btn=document.getElementById(`inline-badge-btn-${key}`);
+  const pop=document.getElementById(`inline-badge-popover-${evKey}`);
+  const btn=document.getElementById(`inline-badge-btn-${evKey}`);
   if(!pop)return;
   const nextOpen=pop.hidden;
   pop.hidden=!nextOpen;
   inlineEditDraft.badgePopoverOpen=nextOpen;
   btn?.setAttribute('aria-expanded',String(nextOpen));
-  if(nextOpen)syncInlineBadgeTriggerDom(dayIndex,eventIndex);
+  if(nextOpen)syncInlineBadgeTriggerDom(evKey);
 }
 
 function closeInlineBadgePopovers(){
@@ -7173,55 +7245,54 @@ if(!window.__inlineBadgePopoverBound){
   });
 }
 
-function selectInlineKindChoice(dayIndex,eventIndex,choice,evt){
+function selectInlineKindChoice(evKey,choice,evt){
   if(evt)evt.stopPropagation();
   if(!inlineEditDraft)return;
-  const key=`${dayIndex}_${eventIndex}`;
   if(choice==='__new_kind__'){
     inlineEditDraft.customBadgeOpen=true;
-    const customSub=document.getElementById(`inline-popover-custom-${key}`);
-    const moveSub=document.getElementById(`inline-popover-move-${key}`);
+    const customSub=document.getElementById(`inline-popover-custom-${evKey}`);
+    const moveSub=document.getElementById(`inline-popover-move-${evKey}`);
     if(moveSub)moveSub.hidden=true;
     if(customSub){
       customSub.hidden=false;
-      document.getElementById(`inline-badge-custom-${key}`)?.focus();
+      document.getElementById(`inline-badge-custom-${evKey}`)?.focus();
     }
-    document.getElementById(`inline-badge-popover-${key}`)?.querySelectorAll('[data-kind-choice]').forEach(el=>el.classList.toggle('is-active',el.dataset.kindChoice==='__new_kind__'));
+    document.getElementById(`inline-badge-popover-${evKey}`)?.querySelectorAll('[data-kind-choice]').forEach(el=>el.classList.toggle('is-active',el.dataset.kindChoice==='__new_kind__'));
     return;
   }
   inlineEditDraft.customBadgeOpen=false;
   if(choice==='🚆 이동'){
     if(!isMoveBadge(inlineEditDraft.badge))inlineEditDraft.badge='🚆 이동';
-    syncInlineBadgeTriggerDom(dayIndex,eventIndex);
+    syncInlineBadgeTriggerDom(evKey);
     return;
   }
   inlineEditDraft.badge=choice;
-  syncInlineBadgeTriggerDom(dayIndex,eventIndex);
+  syncInlineBadgeTriggerDom(evKey);
   closeInlineBadgePopovers();
 }
 
-function selectInlineMoveIcon(dayIndex,eventIndex,icon,evt){
+function selectInlineMoveIcon(evKey,icon,evt){
   if(evt)evt.stopPropagation();
   if(!inlineEditDraft)return;
   inlineEditDraft.badge=`${icon} 이동`;
   inlineEditDraft.customBadgeOpen=false;
-  syncInlineBadgeTriggerDom(dayIndex,eventIndex);
+  syncInlineBadgeTriggerDom(evKey);
   closeInlineBadgePopovers();
 }
 
-function applyInlineCustomBadge(dayIndex,eventIndex,evt){
+function applyInlineCustomBadge(evKey,evt){
   if(evt)evt.stopPropagation();
   if(!inlineEditDraft)return;
-  const inp=document.getElementById(`inline-badge-custom-${dayIndex}_${eventIndex}`);
+  const inp=document.getElementById(`inline-badge-custom-${evKey}`);
   const val=(inp?inp.value:'').trim();
   if(!val){showToast('범주 이름을 입력해 주세요.',true);inp?.focus();return;}
   inlineEditDraft.badge=val;
   inlineEditDraft.customBadgeOpen=false;
-  syncInlineBadgeTriggerDom(dayIndex,eventIndex);
+  syncInlineBadgeTriggerDom(evKey);
   closeInlineBadgePopovers();
 }
 
-function toggleInlineTransitEditor(dayIndex,eventIndex,enable){
+function toggleInlineTransitEditor(evKey,enable){
   if(!inlineEditDraft)return;
   inlineEditDraft.hasTransit=!!enable;
   if(enable&&!inlineEditDraft.transitModeSelect){
@@ -7230,23 +7301,23 @@ function toggleInlineTransitEditor(dayIndex,eventIndex,enable){
   }
   renderDaySelectorAndTimeline();
   if(enable){
-    document.getElementById(`inline-transit-dur-${dayIndex}_${eventIndex}`)?.focus();
+    document.getElementById(`inline-transit-dur-${evKey}`)?.focus();
   }
 }
 
-function onInlineTransitModeChange(dayIndex,eventIndex,sel){
+function onInlineTransitModeChange(evKey,sel){
   if(!inlineEditDraft)return;
   inlineEditDraft.transitModeSelect=sel.value;
-  const customEl=document.getElementById(`inline-transit-custom-${dayIndex}_${eventIndex}`);
+  const customEl=document.getElementById(`inline-transit-custom-${evKey}`);
   if(customEl){
     customEl.hidden=sel.value!=='__custom__';
     if(!customEl.hidden)customEl.focus();
   }
 }
 
-function insertArrowInTransitRoute(dayIndex,eventIndex){
+function insertArrowInTransitRoute(evKey){
   if(!inlineEditDraft)return;
-  const inp=document.getElementById(`inline-transit-route-${dayIndex}_${eventIndex}`);
+  const inp=document.getElementById(`inline-transit-route-${evKey}`);
   const cur=inp?inp.value:(inlineEditDraft.transitRoute||'');
   const start=inp&&typeof inp.selectionStart==='number'?inp.selectionStart:cur.length;
   const end=inp&&typeof inp.selectionEnd==='number'?inp.selectionEnd:start;
@@ -7265,6 +7336,156 @@ function insertArrowInTransitRoute(dayIndex,eventIndex){
   }
 }
 
+function renderInlineEditorParts(evKey,draft){
+  const kindChoices=typeof EVENT_KIND_OPTIONS!=='undefined'?EVENT_KIND_OPTIONS:['📍 일정','🚆 이동','🍽️ 식당','☕ 카페','🍸 바','🛍️ 쇼핑','🏞️ 명소','🎡 체험','🏛️ 전시','🏨 숙소','🌿 휴식','🎫 예약'];
+  const curBadge=normalizeInlineBadge(draft.badge);
+  const curBadgePres=eventBadgePresentation(curBadge);
+  const isMoveCategory=isMoveBadge(curBadge);
+  const curMoveIcon=moveBadgeIcon(curBadge);
+  const activeKindChoice=isMoveCategory?'🚆 이동':(kindChoices.includes(curBadge)?curBadge:'__new_kind__');
+  const showCustomBadgeInput=activeKindChoice==='__new_kind__'||!!draft.customBadgeOpen;
+  const saveLabel=draft.isNew?'일정 추가':'저장';
+
+  const headerTitleHtml = `
+    <div class="inline-header-edit-row">
+      <input id="inline-title-${evKey}" class="inline-title-input" value="${escapeHtml(draft.title)}" oninput="inlineEditDraft.title=this.value" placeholder="${draft.isNew?'새 일정 제목 (예: 후쿠오카 타워 관람)':'일정 제목'}">
+      <div class="inline-badge-wrap">
+        <button type="button" id="inline-badge-btn-${evKey}" class="place-tone place-kind event-kind inline-badge-trigger" data-place-category="${curBadgePres.category}" aria-haspopup="true" aria-expanded="${draft.badgePopoverOpen?'true':'false'}" onclick="toggleInlineBadgePopover('${evKey}',event)" title="범주 및 이동 아이콘 변경">
+          <span>${escapeHtml(curBadgePres.text)}</span><span class="inline-badge-caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="inline-badge-popover-${evKey}" class="inline-badge-popover" ${draft.badgePopoverOpen?'':'hidden'} onclick="event.stopPropagation()">
+          <div class="inline-popover-title">일정 범주 선택</div>
+          <div class="inline-popover-grid">
+            ${kindChoices.map(k=>`<button type="button" class="inline-popover-chip${k===activeKindChoice?' is-active':''}" data-kind-choice="${escapeHtml(k)}" onclick="selectInlineKindChoice('${evKey}',${jsStringAttr(k)},event)">${escapeHtml(k)}</button>`).join('')}
+            <button type="button" class="inline-popover-chip${activeKindChoice==='__new_kind__'?' is-active':''}" data-kind-choice="__new_kind__" onclick="selectInlineKindChoice('${evKey}','__new_kind__',event)">＋ 직접 입력</button>
+          </div>
+          <div id="inline-popover-move-${evKey}" class="inline-popover-sub" ${isMoveCategory?'':'hidden'}>
+            <div class="inline-popover-title">이동 배지 아이콘</div>
+            <div class="inline-popover-grid">
+              ${MOVE_BADGE_ICONS.map(m=>`<button type="button" class="inline-popover-chip${m.icon===curMoveIcon?' is-active':''}" data-move-icon="${escapeHtml(m.icon)}" onclick="selectInlineMoveIcon('${evKey}',${jsStringAttr(m.icon)},event)">${m.icon}<span>${escapeHtml(m.label)}</span></button>`).join('')}
+            </div>
+          </div>
+          <div id="inline-popover-custom-${evKey}" class="inline-popover-sub" ${showCustomBadgeInput?'':'hidden'}>
+            <div class="inline-popover-title">새 범주 이름</div>
+            <div class="inline-popover-custom-row">
+              <input id="inline-badge-custom-${evKey}" class="inline-popover-custom-input" value="${escapeHtml(activeKindChoice==='__new_kind__'?curBadge:'')}" placeholder="예: 야경, 온천" onkeydown="if(event.key==='Enter'){event.preventDefault();applyInlineCustomBadge('${evKey}',event);}">
+              <button type="button" class="inline-btn-save" onclick="applyInlineCustomBadge('${evKey}',event)">적용</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  const headerActionsHtml = `
+    <div class="event-actions">
+      <button type="button" class="inline-btn-cancel" onclick="cancelInlineEventEdit()">취소</button>
+      <button type="button" class="inline-btn-save" onclick="saveInlineEventEdit('${evKey}')">${saveLabel}</button>
+    </div>`;
+
+  const transitEditorHtml = draft.hasTransit ? `
+    <div class="inline-transit-editor" aria-label="이동 안내 편집">
+      <select id="inline-transit-mode-${evKey}" class="inline-transit-select" aria-label="이동 수단" onchange="onInlineTransitModeChange('${evKey}',this)">
+        ${TRANSIT_MODE_OPTIONS.map(o=>`<option value="${escapeHtml(o.value)}" ${o.value===draft.transitModeSelect?'selected':''}>${escapeHtml(o.label)}</option>`).join('')}
+        <option value="__custom__" ${draft.transitModeSelect==='__custom__'?'selected':''}>🧭 직접 입력</option>
+      </select>
+      <input id="inline-transit-custom-${evKey}" class="inline-transit-custom" ${draft.transitModeSelect==='__custom__'?'':'hidden'} value="${escapeHtml(draft.transitModeCustom)}" oninput="inlineEditDraft.transitModeCustom=this.value" placeholder="이동 수단">
+      <input id="inline-transit-dur-${evKey}" class="inline-transit-dur" value="${escapeHtml(draft.transitDuration)}" oninput="inlineEditDraft.transitDuration=this.value" placeholder="소요 (예: 약 15분)">
+      <div class="inline-transit-route-wrap">
+        <input id="inline-transit-route-${evKey}" class="inline-transit-route" value="${escapeHtml(draft.transitRoute)}" oninput="inlineEditDraft.transitRoute=this.value" placeholder="경로 (예: 출발지 → 도착지)">
+        <button type="button" class="inline-route-arrow-btn" onclick="insertArrowInTransitRoute('${evKey}')" title="화살표(→) 삽입">→</button>
+      </div>
+      <button type="button" class="inline-transit-remove" onclick="toggleInlineTransitEditor('${evKey}',false)" title="이동 안내 제거">이동 삭제</button>
+    </div>` : `
+    <div class="inline-add-transit-row">
+      <button type="button" class="inline-add-transit-btn" onclick="toggleInlineTransitEditor('${evKey}',true)">＋ 이동 경로 추가</button>
+    </div>`;
+
+  const footerLeftHtml = draft.isNew
+    ? `<span class="inline-new-hint">왼쪽 시간을 눌러 시작·종료 시간을 바꿀 수 있어요</span>`
+    : `<button type="button" class="inline-btn-mini" onclick="moveTimelineEventOrder(${draft.dayIndex},${draft.eventIndex},-1)" title="위로 이동">↑</button>
+       <button type="button" class="inline-btn-mini" onclick="moveTimelineEventOrder(${draft.dayIndex},${draft.eventIndex},1)" title="아래로 이동">↓</button>
+       <button type="button" class="inline-btn-mini ux-danger" onclick="deleteTimelineEventInline(${draft.dayIndex},${draft.eventIndex})">삭제</button>`;
+
+  const inlineBodyEditorHtml = `
+    <div class="inline-inplace-body">
+      ${transitEditorHtml}
+      <textarea id="inline-body-${evKey}" class="inline-edit-textarea" oninput="inlineEditDraft.bodyText=this.value" placeholder="일정 설명을 적고, 팁은 새 줄에 '- '로 시작해 적어주세요.">${escapeHtml(draft.bodyText)}</textarea>
+      <div class="inline-tag-chips is-scroll-row">
+        <span class="inline-chips-label">기호 삽입</span>
+        ${INLINE_SYMBOL_CHIPS.map((c,idx)=>`<button type="button" class="inline-symbol-chip" onclick="insertInlineSymbol(${idx})" title="${escapeHtml(c.title)}">${escapeHtml(c.label)}</button>`).join('')}
+      </div>
+      <div class="inline-edit-footer">
+        <div class="inline-edit-left">${footerLeftHtml}</div>
+        <div class="inline-edit-right">
+          <button type="button" class="inline-btn-cancel" onclick="cancelInlineEventEdit()">취소</button>
+          <button type="button" class="inline-btn-save" onclick="saveInlineEventEdit('${evKey}')">${saveLabel}</button>
+        </div>
+      </div>
+    </div>`;
+
+  return {headerTitleHtml,headerActionsHtml,inlineBodyEditorHtml};
+}
+
+function renderInlineNewEventCardHtml(events,dayIndex,insertIndex){
+  if(!inlineEditDraft||!inlineEditDraft.isNew)return '';
+  const evKey=inlineEditDraft.evKey;
+  if(inlineEditingKey!==evKey||inlineEditDraft.dayIndex!==dayIndex||inlineEditDraft.insertIndex!==insertIndex)return '';
+  const warn=detectDraftOverlapWarning(events,inlineEditDraft.startTime,inlineEditDraft.endTime);
+  const {headerTitleHtml,headerActionsHtml,inlineBodyEditorHtml}=renderInlineEditorParts(evKey,inlineEditDraft);
+  return `
+    <article class="timeline-event is-editing is-new-inline" id="inline-new-card-${evKey}">
+      <div class="event-time">
+        <div class="event-time-stack">
+          <button type="button" class="event-time-btn" onclick="openInlineDraftTimeClock('start')" title="시작 시간 변경">${escapeHtml(inlineEditDraft.startTime)}</button>
+          <span class="event-time-sep">~</span>
+          <button type="button" class="event-time-btn" onclick="openInlineDraftTimeClock('end')" title="종료 시간 변경">${escapeHtml(inlineEditDraft.endTime)}</button>
+        </div>
+        ${warn?`<div class="event-overlap-warn">${escapeHtml(warn)}</div>`:''}
+      </div>
+      <div class="event-content is-editing">
+        <div class="event-card-header">
+          ${headerTitleHtml}
+          ${headerActionsHtml}
+        </div>
+        ${inlineBodyEditorHtml}
+      </div>
+    </article>`;
+}
+
+function openInlineTimelineInsert(dayIndex,insertIndex){
+  if(!mayEditGuide()||tripEditBusy||working)return;
+  const day=currentTripData?.timelineDays?.[dayIndex];
+  const events=day?.events||[];
+  if(!day||insertIndex<0||insertIndex>events.length)return;
+  const suggested=suggestNewEventTimes(events,insertIndex);
+  const evKey=`new_${dayIndex}_${insertIndex}`;
+  inlineEditingKey=evKey;
+  inlineEditDraft={
+    isNew:true,
+    evKey,
+    dayIndex,
+    insertIndex,
+    eventIndex:-1,
+    startTime:suggested.start,
+    endTime:suggested.end,
+    title:'',
+    badge:'📍 일정',
+    badgePopoverOpen:false,
+    customBadgeOpen:false,
+    hasTransit:false,
+    transitModeSelect:'도보',
+    transitModeCustom:'',
+    transitDuration:'',
+    transitRoute:'',
+    bodyText:''
+  };
+  renderDaySelectorAndTimeline();
+  const card=document.getElementById(`inline-new-card-${evKey}`);
+  const titleEl=document.getElementById(`inline-title-${evKey}`);
+  if(card)card.scrollIntoView({behavior:'smooth',block:'nearest'});
+  titleEl?.focus({preventScroll:true});
+}
+
 function openTimelineEventEditor(dayIndex,eventIndex){
   if(!mayEditGuide())return;
   if(tripEditBusy)return;
@@ -7274,9 +7495,13 @@ function openTimelineEventEditor(dayIndex,eventIndex){
   const tr=ev.transit;
   const hasTransit=!!(tr&&(tr.mode||tr.duration||tr.route));
   const resolvedMode=hasTransit?resolveTransitModeDraft(tr.mode):{modeSelect:defaultTransitModeForBadge(ev.badge),modeCustom:''};
-  inlineEditingKey=`${dayIndex}_${eventIndex}`;
+  const evKey=`${dayIndex}_${eventIndex}`;
+  inlineEditingKey=evKey;
   inlineEditDraft={
+    isNew:false,
+    evKey,
     dayIndex,
+    insertIndex:-1,
     eventIndex,
     startTime:pair.start,
     endTime:pair.end,
@@ -7292,7 +7517,7 @@ function openTimelineEventEditor(dayIndex,eventIndex){
     bodyText:serializeEventToMemoText(ev)
   };
   renderDaySelectorAndTimeline();
-  document.getElementById(`inline-title-${dayIndex}_${eventIndex}`)?.focus();
+  document.getElementById(`inline-title-${evKey}`)?.focus();
 }
 
 function cancelInlineEventEdit(){
@@ -7303,7 +7528,7 @@ function cancelInlineEventEdit(){
 
 function insertTextAtInlineCursor(rawText,opts={}){
   if(!inlineEditDraft)return;
-  const ta=document.getElementById(`inline-body-${inlineEditDraft.dayIndex}_${inlineEditDraft.eventIndex}`);
+  const ta=document.getElementById(`inline-body-${inlineEditDraft.evKey}`);
   const cur=ta?ta.value:(inlineEditDraft.bodyText||'');
   const start=ta&&typeof ta.selectionStart==='number'?ta.selectionStart:cur.length;
   const end=ta&&typeof ta.selectionEnd==='number'?ta.selectionEnd:start;
@@ -7334,16 +7559,17 @@ function insertInlineSymbol(idx){
   insertTextAtInlineCursor(chip.text,{padSpaces:!!chip.padSpaces,lineStart:!!chip.lineStart});
 }
 
-async function saveInlineEventEdit(dayIndex,eventIndex){
+async function saveInlineEventEdit(evKey){
   if(!mayEditGuide()||tripEditBusy)return;
   const rec=getCurrentTripRecord();if(!rec)return;
-  const key=`${dayIndex}_${eventIndex}`;
-  const titleInput=document.getElementById(`inline-title-${key}`);
-  const bodyTextarea=document.getElementById(`inline-body-${key}`);
-  const draft=inlineEditDraft||{};
+  const draft=inlineEditDraft;
+  if(!draft||draft.evKey!==evKey)return;
+  const dayIndex=draft.dayIndex;
+  const titleInput=document.getElementById(`inline-title-${evKey}`);
+  const bodyTextarea=document.getElementById(`inline-body-${evKey}`);
 
   const title=(titleInput?titleInput.value:draft.title||'').trim();
-  if(!title){showToast('일정 제목을 입력해 주세요.',true);return;}
+  if(!title){showToast('일정 제목을 입력해 주세요.',true);titleInput?.focus();return;}
   let badge=(draft.badge||'📍 일정').trim()||'📍 일정';
   const bodyText=bodyTextarea?bodyTextarea.value:(draft.bodyText||'');
   const parsed=parseMemoTextToDescAndTips(bodyText);
@@ -7352,10 +7578,10 @@ async function saveInlineEventEdit(dayIndex,eventIndex){
 
   let transit=null;
   if(draft.hasTransit){
-    const selEl=document.getElementById(`inline-transit-mode-${key}`);
-    const custEl=document.getElementById(`inline-transit-custom-${key}`);
-    const durEl=document.getElementById(`inline-transit-dur-${key}`);
-    const routeEl=document.getElementById(`inline-transit-route-${key}`);
+    const selEl=document.getElementById(`inline-transit-mode-${evKey}`);
+    const custEl=document.getElementById(`inline-transit-custom-${evKey}`);
+    const durEl=document.getElementById(`inline-transit-dur-${evKey}`);
+    const routeEl=document.getElementById(`inline-transit-route-${evKey}`);
     const selVal=selEl?selEl.value:(draft.transitModeSelect||'도보');
     const mode=(selVal==='__custom__'?(custEl?custEl.value:draft.transitModeCustom||''):selVal).trim();
     const duration=(durEl?durEl.value:draft.transitDuration||'').trim();
@@ -7366,15 +7592,27 @@ async function saveInlineEventEdit(dayIndex,eventIndex){
   }
 
   const data=editClone(rec.data);
-  const ev=data.timelineDays?.[dayIndex]?.events?.[eventIndex];
-  if(!ev)return;
-  ev.time=`${startTime} ~ ${endTime}`;
-  ev.title=title;
-  ev.badge=badge;
-  ev.desc=parsed.desc;
-  ev.tips=parsed.tips;
-  if(transit)ev.transit=transit;
-  else delete ev.transit;
+  const day=data.timelineDays?.[dayIndex];
+  if(!day)return;
+  const events=day.events||=[];
+  let savedIdx=draft.eventIndex;
+
+  if(draft.isNew){
+    const newEv={time:`${startTime} ~ ${endTime}`,title,badge,desc:parsed.desc,tips:parsed.tips,places:[]};
+    if(transit)newEv.transit=transit;
+    savedIdx=Math.max(0,Math.min(events.length,draft.insertIndex));
+    events.splice(savedIdx,0,newEv);
+  }else{
+    const ev=events[draft.eventIndex];
+    if(!ev)return;
+    ev.time=`${startTime} ~ ${endTime}`;
+    ev.title=title;
+    ev.badge=badge;
+    ev.desc=parsed.desc;
+    ev.tips=parsed.tips;
+    if(transit)ev.transit=transit;
+    else delete ev.transit;
+  }
 
   const base=editProjection(rec.data);
   const next=editProjection(data);
@@ -7386,13 +7624,14 @@ async function saveInlineEventEdit(dayIndex,eventIndex){
       rec.data=editApply(rec.data,next);
       upsertTrip(rec);
     }
+    const wasNew=!!draft.isNew;
     inlineEditingKey=null;
     inlineEditDraft=null;
     currentTripData=getCurrentTripRecord().data;
     renderDaySelectorAndTimeline();
-    const warn=detectEventOverlapWarning(currentTripData.timelineDays[dayIndex].events,eventIndex);
-    if(warn)showToast(`저장되었지만 시간 경고가 있습니다: ${warn}`,true);
-    else showToast('일정을 저장했습니다.');
+    const warn=detectEventOverlapWarning(currentTripData.timelineDays[dayIndex].events,savedIdx);
+    if(warn)showToast(`${wasNew?'추가':'저장'}되었지만 시간 경고가 있습니다: ${warn}`,true);
+    else showToast(wasNew?'새 일정을 추가했습니다.':'일정을 저장했습니다.');
   }catch(e){
     showToast(e.message||'저장에 실패했습니다.',true);
   }finally{
@@ -7415,8 +7654,12 @@ async function moveTimelineEventOrder(dayIndex,eventIndex,delta){
   try{
     if(liveRead(LIVE_ROOMS)[rec.id])await editCommit(rec.id,base,next);
     else{rec.data=editApply(rec.data,next);upsertTrip(rec);}
-    inlineEditingKey=`${dayIndex}_${targetIdx}`;
-    if(inlineEditDraft){inlineEditDraft.eventIndex=targetIdx;}
+    const nextKey=`${dayIndex}_${targetIdx}`;
+    inlineEditingKey=nextKey;
+    if(inlineEditDraft){
+      inlineEditDraft.evKey=nextKey;
+      inlineEditDraft.eventIndex=targetIdx;
+    }
     currentTripData=getCurrentTripRecord().data;
     renderDaySelectorAndTimeline();
     showToast('일정 순서를 변경했습니다.');
@@ -7539,6 +7782,17 @@ function confirmClockWheelSheet(){
   if(typeof cb==='function')cb(result);
 }
 
+function openInlineDraftTimeClock(slot){
+  if(!inlineEditDraft||!inlineEditDraft.isNew)return;
+  const cur=slot==='start'?inlineEditDraft.startTime:inlineEditDraft.endTime;
+  openClockWheelSheet(cur,slot==='start'?'시작 시간':'종료 시간',newTime=>{
+    if(!inlineEditDraft||!inlineEditDraft.isNew)return;
+    if(slot==='start')inlineEditDraft.startTime=newTime;
+    else inlineEditDraft.endTime=newTime;
+    renderDaySelectorAndTimeline();
+  });
+}
+
 async function openTimelineTimeDirect(dayIndex,eventIndex,slot){
   if(!mayEditGuide()||tripEditBusy)return;
   const rec=getCurrentTripRecord();if(!rec)return;
@@ -7558,7 +7812,7 @@ async function openTimelineTimeDirect(dayIndex,eventIndex,slot){
     try{
       if(liveRead(LIVE_ROOMS)[rec.id])await editCommit(rec.id,base,next);
       else{rec.data=editApply(rec.data,next);upsertTrip(rec);}
-      if(inlineEditDraft&&inlineEditingKey===`${dayIndex}_${eventIndex}`){
+      if(inlineEditDraft&&!inlineEditDraft.isNew&&inlineEditingKey===`${dayIndex}_${eventIndex}`){
         inlineEditDraft.startTime=nextStart;
         inlineEditDraft.endTime=nextEnd;
       }
@@ -7599,17 +7853,32 @@ async function openTimelineTimeDirect(dayIndex,eventIndex,slot){
 
 const gapCount=guideShareRole(currentTripId)==='user'?0:diningGaps(currentTripData).length;
 
-const insertAt=i=>mayEditGuide()?'<div class="event-insert"><button type="button" onclick="openTimelineInsert('+currentDayIndex+','+i+')">＋ 일정 추가</button></div>':'';
-container.innerHTML=(gapCount?'<p class="text-sm text-sage font-bold p-2">일부 일정에 식당이나 카페를 충분히 추천하지 못했어요. 아래 버튼으로 더 찾아볼 수 있어요.</p><button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage font-bold" onclick="addDiningToTrip()">전체 일정에서 부족한 곳 채우기 · '+gapCount+'개 일정</button>':'')+insertAt(0)+events.map((ev, evIdx) => {
+const canEditDay=mayEditGuide();
+const isNewAt=idx=>canEditDay&&!!inlineEditDraft?.isNew&&inlineEditDraft.dayIndex===currentDayIndex&&inlineEditDraft.insertIndex===idx;
+const renderAxisInsert=idx=>{
+  if(!canEditDay)return '';
+  if(isNewAt(idx))return renderInlineNewEventCardHtml(events,currentDayIndex,idx);
+  if(idx===0&&events.length===0)return '';
+  const isTop=idx===0;
+  const label=isTop?'맨 앞에 추가':'일정 추가';
+  return `<div class="event-insert${isTop?' is-top':''}"><button type="button" class="event-insert-axis-btn" onclick="openInlineTimelineInsert(${currentDayIndex},${idx})" aria-label="${label}" title="${label}"><span class="event-insert-pill"><span class="event-insert-plus" aria-hidden="true">＋</span><span class="event-insert-label">${label}</span></span></button></div>`;
+};
+const bottomInsertHtml=canEditDay
+  ?(isNewAt(events.length)
+    ?renderInlineNewEventCardHtml(events,currentDayIndex,events.length)
+    :`<div class="event-insert-bottom${events.length===0?' is-empty-day':''}"><button type="button" class="event-insert-bottom-btn" onclick="openInlineTimelineInsert(${currentDayIndex},${events.length})"><span aria-hidden="true">＋</span><span>새 일정 추가</span></button></div>`)
+  :'';
+container.innerHTML=(gapCount?'<p class="text-sm text-sage font-bold p-2">일부 일정에 식당이나 카페를 충분히 추천하지 못했어요. 아래 버튼으로 더 찾아볼 수 있어요.</p><button type="button" class="w-full p-3 rounded-xl bg-sageLight text-sage font-bold" onclick="addDiningToTrip()">전체 일정에서 부족한 곳 채우기 · '+gapCount+'개 일정</button>':'')+renderAxisInsert(0)+events.map((ev, evIdx) => {
  const places=rankPlaces(ev.places,placeProfile(currentTripData),null,ev);
 const dining=diningInfo({...ev,places});
         const wishInEv = places.filter(p => isSpotWishlisted((p.name || '').trim())).length;
 
-        const canEdit=mayEditGuide();
+        const canEdit=canEditDay;
         const transitHtml=renderEventTransitHtml(ev,isDomestic);
         const overlapWarn=detectEventOverlapWarning(events,evIdx);
         const timePair=parseEventTimePair(ev.time);
-        const isInlineEditing=canEdit&&inlineEditingKey===`${currentDayIndex}_${evIdx}`&&!!inlineEditDraft;
+        const evKey=`${currentDayIndex}_${evIdx}`;
+        const isInlineEditing=canEdit&&inlineEditingKey===evKey&&!!inlineEditDraft&&!inlineEditDraft.isNew;
         const tipsHtml=(ev.tips||[]).length?`<ul class="event-note" aria-label="일정 팁">${ev.tips.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul>`:'';
         const placesHtml = places.length ? renderTimelinePlaceGroups(places,ev,evIdx,isDomestic) : '';
 
@@ -7624,100 +7893,29 @@ const dining=diningInfo({...ev,places});
             </div>`
           : `<div class="event-time"><span>${escapeHtml(ev.time||'')}</span>${overlapWarn?`<div class="event-overlap-warn">${escapeHtml(overlapWarn)}</div>`:''}</div>`;
 
-        const evKey=`${currentDayIndex}_${evIdx}`;
-        const kindChoices=typeof EVENT_KIND_OPTIONS!=='undefined'?EVENT_KIND_OPTIONS:['📍 일정','🚆 이동','🍽️ 식당','☕ 카페','🍸 바','🛍️ 쇼핑','🏞️ 명소','🎡 체험','🏛️ 전시','🏨 숙소','🌿 휴식','🎫 예약'];
-        const curBadge=normalizeInlineBadge(inlineEditDraft?.badge||ev.badge);
-        const curBadgePres=eventBadgePresentation(curBadge);
-        const isMoveCategory=isMoveBadge(curBadge);
-        const curMoveIcon=moveBadgeIcon(curBadge);
-        const activeKindChoice=isMoveCategory?'🚆 이동':(kindChoices.includes(curBadge)?curBadge:'__new_kind__');
-        const showCustomBadgeInput=activeKindChoice==='__new_kind__'||!!inlineEditDraft?.customBadgeOpen;
-
-        const headerTitleHtml = isInlineEditing ? `
-          <div class="inline-header-edit-row">
-            <input id="inline-title-${evKey}" class="inline-title-input" value="${escapeHtml(inlineEditDraft.title)}" oninput="inlineEditDraft.title=this.value" placeholder="일정 제목">
-            <div class="inline-badge-wrap">
-              <button type="button" id="inline-badge-btn-${evKey}" class="place-tone place-kind event-kind inline-badge-trigger" data-place-category="${curBadgePres.category}" aria-haspopup="true" aria-expanded="${inlineEditDraft.badgePopoverOpen?'true':'false'}" onclick="toggleInlineBadgePopover(${currentDayIndex},${evIdx},event)" title="범주 및 이동 아이콘 변경">
-                <span>${escapeHtml(curBadgePres.text)}</span><span class="inline-badge-caret" aria-hidden="true">▾</span>
-              </button>
-              <div id="inline-badge-popover-${evKey}" class="inline-badge-popover" ${inlineEditDraft.badgePopoverOpen?'':'hidden'} onclick="event.stopPropagation()">
-                <div class="inline-popover-title">일정 범주 선택</div>
-                <div class="inline-popover-grid">
-                  ${kindChoices.map(k=>`<button type="button" class="inline-popover-chip${k===activeKindChoice?' is-active':''}" data-kind-choice="${escapeHtml(k)}" onclick="selectInlineKindChoice(${currentDayIndex},${evIdx},${jsStringAttr(k)},event)">${escapeHtml(k)}</button>`).join('')}
-                  <button type="button" class="inline-popover-chip${activeKindChoice==='__new_kind__'?' is-active':''}" data-kind-choice="__new_kind__" onclick="selectInlineKindChoice(${currentDayIndex},${evIdx},'__new_kind__',event)">＋ 직접 입력</button>
-                </div>
-                <div id="inline-popover-move-${evKey}" class="inline-popover-sub" ${isMoveCategory?'':'hidden'}>
-                  <div class="inline-popover-title">이동 배지 아이콘</div>
-                  <div class="inline-popover-grid">
-                    ${MOVE_BADGE_ICONS.map(m=>`<button type="button" class="inline-popover-chip${m.icon===curMoveIcon?' is-active':''}" data-move-icon="${escapeHtml(m.icon)}" onclick="selectInlineMoveIcon(${currentDayIndex},${evIdx},${jsStringAttr(m.icon)},event)">${m.icon}<span>${escapeHtml(m.label)}</span></button>`).join('')}
-                  </div>
-                </div>
-                <div id="inline-popover-custom-${evKey}" class="inline-popover-sub" ${showCustomBadgeInput?'':'hidden'}>
-                  <div class="inline-popover-title">새 범주 이름</div>
-                  <div class="inline-popover-custom-row">
-                    <input id="inline-badge-custom-${evKey}" class="inline-popover-custom-input" value="${escapeHtml(activeKindChoice==='__new_kind__'?curBadge:'')}" placeholder="예: 야경, 온천" onkeydown="if(event.key==='Enter'){event.preventDefault();applyInlineCustomBadge(${currentDayIndex},${evIdx},event);}">
-                    <button type="button" class="inline-btn-save" onclick="applyInlineCustomBadge(${currentDayIndex},${evIdx},event)">적용</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>` : `
+        let headerTitleHtml, headerActionsHtml, inlineBodyEditorHtml;
+        if(isInlineEditing){
+          const parts=renderInlineEditorParts(evKey,inlineEditDraft);
+          headerTitleHtml=parts.headerTitleHtml;
+          headerActionsHtml=parts.headerActionsHtml;
+          inlineBodyEditorHtml=parts.inlineBodyEditorHtml;
+        }else{
+          headerTitleHtml=`
           <div class="event-title-row">
             <h3 class="font-serif">${escapeHtml(ev.title||'')}</h3>
             ${renderEventKind(ev)}
             ${wishInEv>0?`<span class="event-wishlist-count">★ 찜 ${wishInEv}</span>`:''}
           </div>`;
-
-        const headerActionsHtml = isInlineEditing ? `
-          <div class="event-actions">
-            <button type="button" class="inline-btn-cancel" onclick="cancelInlineEventEdit()">취소</button>
-            <button type="button" class="inline-btn-save" onclick="saveInlineEventEdit(${currentDayIndex},${evIdx})">저장</button>
-          </div>` : `
+          headerActionsHtml=`
           <div class="event-actions">
             ${canEdit?`<button type="button" class="manual-place-button" onclick="addManualPlace('day',${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+'에 장소 직접 추가')}">장소 직접 추가</button>`:''}
             ${canEdit?`<button type="button" class="event-edit-button" onclick="openTimelineEventEditor(${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+' 수정하기')}">이 일정 수정</button>`:''}
             <button type="button" class="event-collapse-button" onclick="toggleEventCollapse(${evIdx})" aria-expanded="true" aria-controls="ev-body-${evIdx}" id="ev-toggle-btn-${evIdx}">접기 ▴</button>
           </div>`;
+          inlineBodyEditorHtml='';
+        }
 
-        const transitEditorHtml = isInlineEditing ? (inlineEditDraft.hasTransit ? `
-          <div class="inline-transit-editor" aria-label="이동 안내 편집">
-            <select id="inline-transit-mode-${evKey}" class="inline-transit-select" aria-label="이동 수단" onchange="onInlineTransitModeChange(${currentDayIndex},${evIdx},this)">
-              ${TRANSIT_MODE_OPTIONS.map(o=>`<option value="${escapeHtml(o.value)}" ${o.value===inlineEditDraft.transitModeSelect?'selected':''}>${escapeHtml(o.label)}</option>`).join('')}
-              <option value="__custom__" ${inlineEditDraft.transitModeSelect==='__custom__'?'selected':''}>🧭 직접 입력</option>
-            </select>
-            <input id="inline-transit-custom-${evKey}" class="inline-transit-custom" ${inlineEditDraft.transitModeSelect==='__custom__'?'':'hidden'} value="${escapeHtml(inlineEditDraft.transitModeCustom)}" oninput="inlineEditDraft.transitModeCustom=this.value" placeholder="이동 수단">
-            <input id="inline-transit-dur-${evKey}" class="inline-transit-dur" value="${escapeHtml(inlineEditDraft.transitDuration)}" oninput="inlineEditDraft.transitDuration=this.value" placeholder="소요 (예: 약 15분)">
-            <div class="inline-transit-route-wrap">
-              <input id="inline-transit-route-${evKey}" class="inline-transit-route" value="${escapeHtml(inlineEditDraft.transitRoute)}" oninput="inlineEditDraft.transitRoute=this.value" placeholder="경로 (예: 출발지 → 도착지)">
-              <button type="button" class="inline-route-arrow-btn" onclick="insertArrowInTransitRoute(${currentDayIndex},${evIdx})" title="화살표(→) 삽입">→</button>
-            </div>
-            <button type="button" class="inline-transit-remove" onclick="toggleInlineTransitEditor(${currentDayIndex},${evIdx},false)" title="이동 안내 제거">이동 삭제</button>
-          </div>` : `
-          <div class="inline-add-transit-row">
-            <button type="button" class="inline-add-transit-btn" onclick="toggleInlineTransitEditor(${currentDayIndex},${evIdx},true)">＋ 이동 경로 추가</button>
-          </div>`) : '';
-
-        const inlineBodyEditorHtml = isInlineEditing ? `
-          <div class="inline-inplace-body">
-            ${transitEditorHtml}
-            <textarea id="inline-body-${evKey}" class="inline-edit-textarea" oninput="inlineEditDraft.bodyText=this.value" placeholder="일정 설명을 적고, 팁은 새 줄에 '- '로 시작해 적어주세요.">${escapeHtml(inlineEditDraft.bodyText)}</textarea>
-            <div class="inline-tag-chips is-scroll-row">
-              <span class="inline-chips-label">기호 삽입</span>
-              ${INLINE_SYMBOL_CHIPS.map((c,idx)=>`<button type="button" class="inline-symbol-chip" onclick="insertInlineSymbol(${idx})" title="${escapeHtml(c.title)}">${escapeHtml(c.label)}</button>`).join('')}
-            </div>
-            <div class="inline-edit-footer">
-              <div class="inline-edit-left">
-                <button type="button" class="inline-btn-mini" onclick="moveTimelineEventOrder(${currentDayIndex},${evIdx},-1)" title="위로 이동">↑</button>
-                <button type="button" class="inline-btn-mini" onclick="moveTimelineEventOrder(${currentDayIndex},${evIdx},1)" title="아래로 이동">↓</button>
-                <button type="button" class="inline-btn-mini ux-danger" onclick="deleteTimelineEventInline(${currentDayIndex},${evIdx})">삭제</button>
-              </div>
-              <div class="inline-edit-right">
-                <button type="button" class="inline-btn-cancel" onclick="cancelInlineEventEdit()">취소</button>
-                <button type="button" class="inline-btn-save" onclick="saveInlineEventEdit(${currentDayIndex},${evIdx})">저장</button>
-              </div>
-            </div>
-          </div>` : '';
-
+        const betweenInsertHtml=evIdx<events.length-1?renderAxisInsert(evIdx+1):'';
         return `
           <article class="timeline-event${isInlineEditing?' is-editing':''}">
             ${timeColumnHtml}
@@ -7736,8 +7934,8 @@ const dining=diningInfo({...ev,places});
                 ${canEdit&&(dining.restaurants||dining.cafes)?'<div class="place-add-actions"><button type="button" class="event-more-button" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button></div>':''}
               </div>
             </div>
-          </article>${insertAt(evIdx+1)}`;
-      }).join('');
+          </article>${betweenInsertHtml}`;
+      }).join('')+bottomInsertHtml;
     }
 
     function selectTimelineDay(idx) {
@@ -10827,21 +11025,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     }
 
     function openTimelineInsert(dayIndex,index){
-      if(!mayEditGuide()||tripEditBusy||working)return;
-      const day=currentTripData?.timelineDays?.[dayIndex];if(!day||index<0||index>(day.events||[]).length)return;
-      openDirectEditor(null,dayIndex);if(!tripEditDraft)return;
-      const draft=tripEditDraft.timelineDays[dayIndex];
-      (draft.events||=[]).splice(index,0,{time:'',title:'',badge:'📍 일정',desc:'',places:[],tips:[],_newEvent:true});
-      editActiveDayIndex=dayIndex;
-      editSavedEventKeys.clear();
-      renderTripEditor();
-      const body=document.getElementById('trip-edit-body'),target=body?.querySelector(`[data-edit-day="${dayIndex}"] [data-edit-event="${index}"]`);
-      if(target){
-        target.classList.add('event-edit-target');
-        target.insertAdjacentHTML('afterbegin','<p class="text-sm text-sage">새 일정을 입력하세요. 앞뒤 일정 시간은 자동 변경되지 않습니다.</p>');
-        body.scrollTop+=target.getBoundingClientRect().top-body.getBoundingClientRect().top-10;
-        target.querySelector('input')?.focus({preventScroll:true});
-      }
+      openInlineTimelineInsert(dayIndex,index);
     }
 
     function openDirectEditor(id,initialDayIndex=null){
