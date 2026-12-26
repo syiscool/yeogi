@@ -449,9 +449,11 @@
     .spotPreview label { display: block; text-align: left; }
     .spotPreview .place-card-title { justify-content: center; }
     .spotPreview .place-rating { margin: 6px 0; }
-    .place-actions-row { display: grid; grid-template-columns: minmax(0, 1fr) 68px; gap: 6px; }
+    .place-actions-row { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
     .place-card .swapPlace { margin: 0; }
-    .place-actions-row .swapPlace { background: rgb(var(--theme-sageLight)); color: rgb(var(--theme-sage)); border: 1px solid var(--place-action-edge); font-size: 13px; }
+    .place-actions-row .swapPlace { background: rgb(var(--theme-sageLight)); color: rgb(var(--theme-sage)); border: 1px solid var(--place-action-edge); font-size: 13px; padding: 6px 10px; min-height: 40px; }
+    .place-actions-row .place-schedule-inline { background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); border-color: var(--ux-accent-edge); }
+    .place-actions-row .place-schedule-inline:hover { background: rgb(var(--theme-terracotta)); color: #FFFFFF; }
     .place-actions-row .place-delete { background: var(--place-delete-bg); color: var(--place-delete-ink); border-color: var(--place-delete-edge); }
     .place-map-actions { display: grid; gap: 7px; }
     .place-navi-link, .place-map-link { display: flex; align-items: center; justify-content: center; padding: 9px 6px; min-height: 42px; font-weight: 700; font-size: 13px; border-radius: 10px; text-align: center; color: #fff; text-decoration: none; }
@@ -1812,6 +1814,7 @@
             <div class="pt-3 border-t border-gray-200 space-y-1">
               <h3 class="font-bold text-terracotta">⚠️ AI 추천 장소 확인 안내</h3>
               <p>AI가 실제로 존재하지 않는 장소를 추천하거나 위치, 영업 여부 등 잘못된 정보를 제공할 수 있습니다. 방문 전에 지도에서 확인하고, 잘못된 장소는 <b>다른 장소로 교체</b>하거나 <b>삭제</b>해 주세요.</p>
+              <p>해외여행은 장소 추천에 크레딧이 사용되며, 크레딧 사용을 최소화하기 위해 처음에는 <b>식당과 카페</b>만 추천합니다. 명소·체험·전시·쇼핑·바 등 <b>추가 추천에는 크레딧이 사용</b>됩니다.</p>
             </div>
             <div class="pt-3 border-t border-gray-200 space-y-1">
               <h3 class="font-bold text-navy">🤖 AI 이용 요금 안내</h3>
@@ -2069,7 +2072,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v52</div>
+    <div class="mt-2" aria-label="앱 버전">v53</div>
   </footer>
 
   <script>
@@ -6075,9 +6078,9 @@ function spotAction(item,raw,group,a,b){
  const index=raw.findIndex(x=>x.name===item.name&&x.localName===item.localName&&x.mapQuery===item.mapQuery);
  if(index<0)return '';
  const assignBtn=group==='hub'
-  ?'<button class="place-schedule-add" type="button" data-a="'+a+'" data-b="'+escapeHtml(b)+'" data-index="'+index+'" onclick="openAssignPlaceModal(this)">📅 일정에 넣기</button>'
+  ?'<button class="swapPlace place-schedule-inline" type="button" data-a="'+a+'" data-b="'+escapeHtml(b)+'" data-index="'+index+'" onclick="openAssignPlaceModal(this)">일정에 넣기</button>'
   :'';
- return assignBtn+'<div class="place-actions-row"><button class="swapPlace" type="button" data-group="'+group+'" data-a="'+a+'" data-b="'+b+'" data-index="'+index+'" data-name="'+escapeHtml(item.name)+'" onclick="replaceSpot(this)">다른 장소로 교체</button><button class="swapPlace place-delete" type="button" onclick="removeSpot(this)">삭제</button></div>';
+ return '<div class="place-actions-row">'+assignBtn+'<button class="swapPlace" type="button" data-group="'+group+'" data-a="'+a+'" data-b="'+b+'" data-index="'+index+'" data-name="'+escapeHtml(item.name)+'" onclick="replaceSpot(this)">다른 장소로 교체</button><button class="swapPlace place-delete" type="button" onclick="removeSpot(this)">삭제</button></div>';
 }
 
 let assignPlaceCtx = null;
@@ -7965,9 +7968,9 @@ async function addManualPlace(group,a,b){
  try{
   const pending=ui.ask('장소 직접 추가',event?event.title:hub.hubName+' · '+categories.find(c=>c.key===b).label,[['ok','장소 추가',true],['cancel','취소']]);
   const form=document.createElement('div');form.className='manual-place-form';
-  form.innerHTML=`<label>분류<select id="manual-category" ${hub?'disabled':''}>${categories.map(c=>'<option value="'+escapeHtml(c.key)+'" '+(initial===c.key?'selected':'')+'>'+escapeHtml(c.label)+'</option>').join('')}</select></label>
-   <label>${dom?'네이버':'구글'} 지도 공유 링크 (선택)<input id="manual-map" maxlength="4096" placeholder="https://..."></label>
-   <small id="manual-map-status" role="status"></small>
+  form.innerHTML=`<label class="manual-image-button" id="manual-shot-label">지도 스크린샷에서 정보 읽기 (무료 API 사용)<input type="file" accept="image/*" id="manual-shot"><small>이미지에 보이는 정보만 읽으며 무료 API를 사용합니다.</small></label>
+   <small id="manual-shot-status" role="status"></small>
+   <label>분류<select id="manual-category" ${hub?'disabled':''}>${categories.map(c=>'<option value="'+escapeHtml(c.key)+'" '+(initial===c.key?'selected':'')+'>'+escapeHtml(c.label)+'</option>').join('')}</select></label>
    <label>장소 이름<input id="manual-name" maxlength="100" placeholder="상호 또는 장소명"></label>
    <label>위치 / 주소 (선택)<input id="manual-area" maxlength="140" placeholder="지도에 표시된 주소"></label>
    <label>이동 소요시간 (선택)<input id="manual-duration" maxlength="80" placeholder="예: 도보 약 10분"></label>
@@ -7975,8 +7978,8 @@ async function addManualPlace(group,a,b){
    ${dom?'<div class="grid grid-cols-2 gap-2"><label>카카오맵 별점 (선택)<input id="manual-rating" type="number" min="1" max="5" step="0.1" placeholder="4.5"></label><label>카카오맵 리뷰 수 (선택)<input id="manual-reviews" type="number" min="1" step="1" placeholder="100"></label></div>':''}
    ${dom?'<label>네이버 방문자 리뷰 수 (선택)<input id="manual-naver" type="number" min="1" step="1"></label>':''}
    <label>메모 (선택)<textarea id="manual-note" rows="2" maxlength="500" placeholder="먹고 싶은 메뉴, 방문 목적 등"></textarea></label>
-   <label class="manual-image-button" id="manual-shot-label">지도 스크린샷에서 정보 읽기 (AI)<input type="file" accept="image/*" id="manual-shot"><small>이미지에 보이는 정보만 읽습니다. 기존 스크린샷 입력처럼 체험 횟수는 차감하지 않아요.</small></label>
-   <small id="manual-shot-status" role="status"></small>`;
+   <label>${dom?'네이버':'구글'} 지도 공유 링크 (선택)<input id="manual-map" maxlength="4096" placeholder="https://..."></label>
+   <small id="manual-map-status" role="status"></small>`;
   document.querySelector('#updateProgress [role=status]').append(form);
   const $=id=>form.querySelector('#manual-'+id),save=document.querySelector('#updateProgress section button');
   let reading=false,autoName='',active=true;
@@ -8015,7 +8018,8 @@ async function addManualPlace(group,a,b){
   const action=await pending;active=false;if(action!=='ok'||!validate())return;
   const map=manualMapData($('map').value,dom),name=placeText($('name').value),area=placeText($('area').value),cat=$('category').value;
   if(!categories.some(c=>c.key===cat)||hub&&cat!==b)return;
-  const item={name,localName:name,localArea:area,tag:cat,manualPlace:true,manualDetails:true,ratingSource:'manual',mapLink:map?.href||'',distance:placeText($('duration').value),hours:placeText($('hours').value),desc:$('note').value.trim().slice(0,500)};
+  const naviQuery=[name,area].filter(Boolean).join(' ').trim();
+  const item={name,localName:name,localArea:area,tag:cat,manualPlace:true,manualDetails:true,ratingSource:'manual',mapLink:map?.href||'',mapQuery:naviQuery,distance:placeText($('duration').value),hours:placeText($('hours').value),desc:$('note').value.trim().slice(0,500)};
   item.mapQuery=placeQuery(item,area||hub?.hubName||event?.basePoint||'');
   if($('rating')?.value)item[dom?'kakaoRating':'rating']=Number($('rating').value);
   if($('reviews')?.value)item[dom?'kakaoReviewCount':'reviewCount']=Number($('reviews').value);
