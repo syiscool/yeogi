@@ -1321,6 +1321,9 @@
           <p class="text-xs text-gray-600 mt-1 leading-relaxed">
 여행 설계 단계에서 등록한 숙소와 희망 방문 장소, 직접 추가한 거점을 기준으로 도보·대중교통·차량으로 약 20분 이내에 갈 수 있는 주변 장소를 추천합니다.
           </p>
+          <p class="text-xs text-terracotta font-semibold mt-1 leading-relaxed">
+💡 크레딧 절약을 위해 초기 생성 시에는 <b>식당과 카페</b>만 먼저 추천합니다. 명소·체험·전시·쇼핑·바는 각 분류의 <b>＋ 추가 추천받기</b>를 눌러 필요할 때만 조회해 주세요.
+          </p>
         </div>
 
 
@@ -2066,7 +2069,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v51</div>
+    <div class="mt-2" aria-label="앱 버전">v52</div>
   </footer>
 
   <script>
@@ -2264,7 +2267,7 @@
           const hasUserLimit = uLimit > 0;
           const remain = hasUserLimit ? Math.max(0, uLimit - uUsed) : Math.max(0, gLimit - gUsed);
           const total = hasUserLimit ? uLimit : gLimit;
-          txt.textContent = `✨ Google Places 실재 검증 연결됨 · 내 잔여 ${remain}/${total}크레딧 (가이드북 1권당 여러 크레딧 차감 · 캐시 무료)` + (auth ? ` · ${auth.name}님` : '');
+          txt.textContent = `✨ Google Places 실재 검증 연결됨 · 내 잔여 ${remain}/${total}크레딧 (초기 식당·카페 위주 · 소진 시 무료 기본 자동 전환)` + (auth ? ` · ${auth.name}님` : '');
         } else {
           bar.hidden = true;
         }
@@ -6747,7 +6750,7 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
  for(const h of hubs){
   if(onlyHub&&h.hubId!==onlyHub.hubId)continue;
   if(mode==='build'&&PLACE_CATEGORIES.some(c=>(h.categories[c.key]||[]).some(x=>!x.manualPlace)))continue;
-  const count=cat?{[cat]:3}:{food:2,cafe:2,nature:2,activity:1,indoor:1,shopping:1,bar:1};
+  const count=cat?{[cat]:3}:(mode==='build'?{food:2,cafe:2}:{food:2,cafe:2,nature:2,activity:1,indoor:1,shopping:1,bar:1});
 
   if(Object.keys(count).length)jobs.push({h,request:{hubId:h.hubId,hubName:h.hubName,count}});
  }
@@ -6762,13 +6765,16 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
   await runWithConcurrency(jobs,jobs.length>1?2:1,async(job)=>{
    const {h,request}=job;
    const hubLoc=buildPlacesLocationQuery(p.destination,h.basePoint||h.hubName);
+   const buildOnlyDining = mode === 'build' && !cat;
    const qList=cat
     ?[{key:'single',textQuery:`${hubLoc} ${PLACES_CAT_SEARCH_HINT[cat]||'인기 장소'}`,pageSize:15}]
-    :[
-      {key:'fc',textQuery:`${hubLoc} 인기 맛집 식당 카페`,pageSize:16},
-      {key:'sn',textQuery:`${hubLoc} 관광 명소 공원 박물관 체험`,pageSize:15},
-      {key:'sb',textQuery:`${hubLoc} 쇼핑 기념품 이자카야 바`,pageSize:12}
-     ];
+    :buildOnlyDining
+      ?[{key:'fc',textQuery:`${hubLoc} 인기 맛집 식당 카페`,pageSize:16}]
+      :[
+        {key:'fc',textQuery:`${hubLoc} 인기 맛집 식당 카페`,pageSize:16},
+        {key:'sn',textQuery:`${hubLoc} 관광 명소 공원 박물관 체험`,pageSize:15},
+        {key:'sb',textQuery:`${hubLoc} 쇼핑 기념품 이자카야 바`,pageSize:12}
+       ];
    ui.show('Google Places에서 거점 주변 실존 장소를 조회하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
    try{
     const dbRes=await fetchPlacesDbBatch(qList);
