@@ -1183,7 +1183,38 @@
 
     /* Role controls apply consistently to all browsers; owner and editor layout unchanged. */
     .saved-book[data-share-role="user"] .saved-guide-edit,
-    #guide-view[data-share-role="user"] :is(button[onclick^="openTripHistory("],button[onclick^="openTripEditor("],button[onclick^="openTimelineEventEditor("],button[onclick^="addManualPlace("],button[onclick^="addDiningToTrip("],button[onclick^="loadMoreCategoryPlaces("],button[onclick^="addManualHub("],button[onclick^="removeManualHub("],button[onclick^="addCustomCategory("],.place-add-actions,.event-insert,.event-insert-bottom,.place-actions-row,button[onclick^="toggleBookingForm("],button[onclick^="editUserBooking("],button[onclick^="deleteUserBooking("],button[onclick^="saveUserBooking("]) {display:none!important;}
+    .place-schedule-add { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:42px; padding:8px 12px; border-radius:9px; border:1px solid var(--ux-accent-edge); background:rgb(var(--theme-terracottaLight)); color:rgb(var(--theme-terracotta)); font-size:13.5px; font-weight:750; cursor:pointer; transition:background .15s, color .15s, border-color .15s; }
+    .place-schedule-add:hover { background:rgb(var(--theme-terracotta)); border-color:rgb(var(--theme-terracotta)); color:#FFFFFF; }
+    .place-schedule-add:focus-visible { outline:2px solid var(--ux-focus); outline-offset:2px; }
+    #assign-place-dialog { margin:auto; width:min(480px, 95vw); max-height:88dvh; overflow:hidden; border-radius:24px; background:#FFFFFF; color:rgb(var(--theme-navy)); padding:0; box-shadow:0 24px 64px rgba(15,23,42,.22); border:1px solid var(--ux-line); }
+    #assign-place-dialog[open] { display:flex; flex-direction:column; }
+    #assign-place-dialog::backdrop { background:rgba(15,23,42,.48); backdrop-filter:blur(4px); }
+    .ap-head { padding:18px 20px 14px; border-bottom:1px solid #EEF0F4; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex:none; }
+    .ap-head h2 { font-size:18px; font-weight:800; line-height:1.3; margin:0; }
+    .ap-place-chip { display:inline-flex; align-items:center; gap:5px; margin-top:6px; padding:4px 10px; border-radius:9999px; background:rgb(var(--theme-terracottaLight)); color:rgb(var(--theme-terracotta)); font-size:12.5px; font-weight:750; max-width:100%; }
+    .ap-place-chip span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ap-day-bar { padding:12px 18px 10px; border-bottom:1px solid #EEF0F4; background:rgb(var(--theme-ivory)); display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; flex:none; }
+    .ap-day-bar::-webkit-scrollbar { display:none; }
+    .ap-day-tab { flex:none; min-height:40px !important; padding:7px 13px; border-radius:10px; border:1px solid var(--ux-line); background:#FFFFFF; color:rgb(var(--theme-navy)); font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; transition:background .15s, border-color .15s, color .15s; }
+    .ap-day-tab:hover:not([aria-selected="true"]) { border-color:var(--ux-accent-edge); background:rgb(var(--theme-terracottaLight) / .6); }
+    .ap-day-tab[aria-selected="true"] { background:rgb(var(--theme-terracotta)); border-color:rgb(var(--theme-terracotta)); color:#FFFFFF; }
+    .ap-body { padding:14px 18px 18px; overflow-y:auto; flex:1 1 auto; display:grid; gap:10px; align-content:start; min-height:180px; }
+    .ap-day-theme { font-size:12.5px; font-weight:700; color:var(--ux-muted); padding:0 2px; }
+    .ap-event-list { display:grid; gap:8px; }
+    .ap-event-card { width:100%; text-align:left; padding:12px 14px; border-radius:14px; border:1px solid var(--ux-line); background:#FFFFFF; color:rgb(var(--theme-navy)); display:grid; gap:5px; cursor:pointer; transition:border-color .15s, background .15s, transform .1s; min-height:44px; }
+    .ap-event-card:hover:not(.is-added) { border-color:rgb(var(--theme-terracotta)); background:rgb(var(--theme-terracottaLight) / .45); }
+    .ap-event-card:active:not(.is-added) { transform:scale(.995); }
+    .ap-event-card.is-added { background:var(--ux-neutral); border-color:var(--ux-line); opacity:.72; cursor:default; }
+    .ap-event-top { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .ap-event-meta { display:inline-flex; align-items:center; gap:6px; min-width:0; }
+    .ap-event-time { font-size:12.5px; font-weight:800; color:rgb(var(--theme-terracotta)); font-variant-numeric:tabular-nums; }
+    .ap-event-badge { font-size:11.5px; font-weight:700; padding:2px 7px; border-radius:6px; background:var(--ux-neutral); color:var(--ux-muted); }
+    .ap-event-status { font-size:11.5px; font-weight:750; color:rgb(var(--theme-terracotta)); white-space:nowrap; }
+    .ap-event-card.is-added .ap-event-status { color:var(--ux-success); }
+    .ap-event-title { font-size:15px; font-weight:750; color:rgb(var(--theme-navy)); line-height:1.4; word-break:keep-all; }
+    .ap-empty { padding:28px 14px; text-align:center; font-size:13.5px; color:var(--ux-muted); background:rgb(var(--theme-ivory)); border-radius:14px; border:1px dashed var(--ux-line); }
+    .ap-foot { padding:12px 18px; border-top:1px solid #EEF0F4; background:#FFFFFF; display:flex; justify-content:flex-end; flex:none; }
+    #guide-view[data-share-role="user"] :is(button[onclick^="openTripHistory("],button[onclick^="openTripEditor("],button[onclick^="openTimelineEventEditor("],button[onclick^="addManualPlace("],button[onclick^="addDiningToTrip("],button[onclick^="loadMoreCategoryPlaces("],button[onclick^="addManualHub("],button[onclick^="removeManualHub("],button[onclick^="addCustomCategory("],.place-add-actions,.place-schedule-add,.event-insert,.event-insert-bottom,.place-actions-row,button[onclick^="toggleBookingForm("],button[onclick^="editUserBooking("],button[onclick^="deleteUserBooking("],button[onclick^="saveUserBooking("]) {display:none!important;}
     #guide-view[data-share-role="user"] #edit-header-title{cursor:default;pointer-events:none;}
     #guide-access-status:empty{display:none;}
 </style>
@@ -2014,9 +2045,28 @@
     </div>
   </dialog>
 
+  <!-- ==================== 8c. 가볼만한 곳 -> 일정에 넣기 모달 ==================== -->
+  <dialog id="assign-place-dialog" aria-labelledby="ap-title" onclick="if(event.target===this)closeAssignPlaceModal()">
+    <div class="ap-head">
+      <div class="min-w-0">
+        <h2 id="ap-title">일정에 넣기</h2>
+        <div id="ap-place-chip" class="ap-place-chip"></div>
+      </div>
+      <button type="button" class="shot-picker-close" onclick="closeAssignPlaceModal()" aria-label="닫기">✕</button>
+    </div>
+    <div id="ap-day-tabs" class="ap-day-bar" role="tablist" aria-label="날짜 선택"></div>
+    <div class="ap-body">
+      <div id="ap-day-theme" class="ap-day-theme"></div>
+      <div id="ap-event-list" class="ap-event-list"></div>
+    </div>
+    <div class="ap-foot">
+      <button type="button" class="dialog-choice text-xs px-5" onclick="closeAssignPlaceModal()">닫기</button>
+    </div>
+  </dialog>
+
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v49</div>
+    <div class="mt-2" aria-label="앱 버전">v50</div>
   </footer>
 
   <script>
@@ -5825,7 +5875,127 @@ function searchSpotLinks(item,area,dom){
 function spotAction(item,raw,group,a,b){
  const index=raw.findIndex(x=>x.name===item.name&&x.localName===item.localName&&x.mapQuery===item.mapQuery);
  if(index<0)return '';
- return '<div class="place-actions-row"><button class="swapPlace" type="button" data-group="'+group+'" data-a="'+a+'" data-b="'+b+'" data-index="'+index+'" data-name="'+escapeHtml(item.name)+'" onclick="replaceSpot(this)">다른 장소로 교체</button><button class="swapPlace place-delete" type="button" onclick="removeSpot(this)">삭제</button></div>';
+ const assignBtn=group==='hub'
+  ?'<button class="place-schedule-add" type="button" data-a="'+a+'" data-b="'+escapeHtml(b)+'" data-index="'+index+'" onclick="openAssignPlaceModal(this)">📅 일정에 넣기</button>'
+  :'';
+ return assignBtn+'<div class="place-actions-row"><button class="swapPlace" type="button" data-group="'+group+'" data-a="'+a+'" data-b="'+b+'" data-index="'+index+'" data-name="'+escapeHtml(item.name)+'" onclick="replaceSpot(this)">다른 장소로 교체</button><button class="swapPlace place-delete" type="button" onclick="removeSpot(this)">삭제</button></div>';
+}
+
+let assignPlaceCtx = null;
+
+function openAssignPlaceModal(btn){
+ if(!mayEditGuide()||working)return;
+ const rec=getCurrentTripRecord();
+ if(!rec?.data?.timelineDays?.length){showToast('추가할 일정이 없습니다.',true);return}
+ const a=Number(btn.dataset.a),b=btn.dataset.b,index=Number(btn.dataset.index);
+ const hubs=visibleHubs(rec.data);
+ const hub=hubs[a];
+ const list=hub?normalizeHubCategories(hub)[b]:null;
+ const item=list?.[index];
+ if(!item){showToast('장소 정보를 찾지 못했습니다. 화면을 새로고침해 주세요.',true);return}
+ const defaultDay=Math.max(0,Math.min(currentDayIndex||0,rec.data.timelineDays.length-1));
+ assignPlaceCtx={tripId:rec.id,hubIdx:a,catKey:b,itemIdx:index,item:editClone(item),dayIdx:defaultDay};
+ const dlg=document.getElementById('assign-place-dialog');
+ if(!dlg)return;
+ renderAssignPlaceModal();
+ if(!dlg.open)dlg.showModal();
+}
+
+function closeAssignPlaceModal(){
+ const dlg=document.getElementById('assign-place-dialog');
+ if(dlg?.open)dlg.close();
+ assignPlaceCtx=null;
+}
+
+function selectAssignPlaceDay(dayIdx){
+ if(!assignPlaceCtx)return;
+ assignPlaceCtx.dayIdx=dayIdx;
+ renderAssignPlaceModal();
+}
+
+function renderAssignPlaceModal(){
+ if(!assignPlaceCtx)return;
+ const rec=getCurrentTripRecord();
+ if(!rec||rec.id!==assignPlaceCtx.tripId){closeAssignPlaceModal();return}
+ const days=rec.data?.timelineDays||[];
+ const catMeta=placeCategory(assignPlaceCtx.catKey);
+ const chipEl=document.getElementById('ap-place-chip');
+ if(chipEl){
+  chipEl.innerHTML=`<span>${catMeta.icon}</span><span>${escapeHtml(cardTitle(assignPlaceCtx.item)||assignPlaceCtx.item.name||'장소')}</span>`;
+ }
+ const tabsEl=document.getElementById('ap-day-tabs');
+ if(tabsEl){
+  tabsEl.innerHTML=days.map((d,idx)=>{
+   const label=d.dateLabel?`Day ${d.day||idx+1} · ${d.dateLabel}`:`Day ${d.day||idx+1}`;
+   const active=idx===assignPlaceCtx.dayIdx;
+   return `<button type="button" role="tab" aria-selected="${active?'true':'false'}" class="ap-day-tab" onclick="selectAssignPlaceDay(${idx})">${escapeHtml(label)}</button>`;
+  }).join('');
+ }
+ const day=days[assignPlaceCtx.dayIdx]||days[0];
+ const themeEl=document.getElementById('ap-day-theme');
+ if(themeEl){
+  const datePart=day?.dateLabel?` (${day.dateLabel})`:'';
+  themeEl.textContent=day?`Day ${day.day||assignPlaceCtx.dayIdx+1}${datePart}${day.themeTitle?' · '+day.themeTitle:''}`:'';
+ }
+ const listEl=document.getElementById('ap-event-list');
+ if(!listEl)return;
+ const events=Array.isArray(day?.events)?day.events:[];
+ if(!events.length){
+  listEl.innerHTML='<div class="ap-empty">이 날짜에는 아직 일정이 없습니다.<br/>일정 탭에서 일정을 먼저 추가해 주세요.</div>';
+  return;
+ }
+ listEl.innerHTML=events.map((ev,evIdx)=>{
+  const existing=Array.isArray(ev.places)?ev.places:[];
+  const already=overlapsSpot(assignPlaceCtx.item,existing);
+  const badge=String(ev.badge||'일정').trim();
+  const timeText=String(ev.time||'시간 미정').trim();
+  const statusText=already?'✓ 이미 포함됨':(existing.length?`장소 ${existing.length}곳 · ＋ 넣기`:'＋ 여기에 넣기');
+  return `<button type="button" class="ap-event-card${already?' is-added':''}" onclick="assignHubPlaceToEvent(${assignPlaceCtx.dayIdx},${evIdx})">
+   <div class="ap-event-top">
+    <div class="ap-event-meta">
+     <span class="ap-event-time">${escapeHtml(timeText)}</span>
+     <span class="ap-event-badge">${escapeHtml(badge)}</span>
+    </div>
+    <span class="ap-event-status">${escapeHtml(statusText)}</span>
+   </div>
+   <div class="ap-event-title">${escapeHtml(ev.title||'제목 없는 일정')}</div>
+  </button>`;
+ }).join('');
+}
+
+async function assignHubPlaceToEvent(dayIdx,evIdx){
+ if(!assignPlaceCtx||working||!mayEditGuide())return;
+ const rec=getCurrentTripRecord();
+ if(!rec||rec.id!==assignPlaceCtx.tripId){closeAssignPlaceModal();return}
+ const day=rec.data?.timelineDays?.[dayIdx];
+ const targetEv=day?.events?.[evIdx];
+ if(!targetEv){showToast('선택한 일정을 찾지 못했습니다.',true);return}
+ if(overlapsSpot(assignPlaceCtx.item,targetEv.places||[])){
+  showToast('이미 이 일정에 들어가 있는 장소예요.');
+  return;
+ }
+ working=true;
+ try{
+  const after=editClone(rec.data);
+  const evAfter=after.timelineDays[dayIdx].events[evIdx];
+  evAfter.places=Array.isArray(evAfter.places)?evAfter.places:[];
+  const placeCopy=editClone(assignPlaceCtx.item);
+  if(assignPlaceCtx.catKey)placeCopy.tag=assignPlaceCtx.catKey;
+  evAfter.places.push(placeCopy);
+  await saveSpot(rec,{group:'day'},null,after);
+  if(currentTripId===rec.id){
+   currentTripData=getCurrentTripRecord().data;
+   renderDaySelectorAndTimeline();
+  }
+  const pName=cardTitle(placeCopy)||placeCopy.name||'장소';
+  const dNum=day.day||dayIdx+1;
+  closeAssignPlaceModal();
+  showToast(`✅ '${pName}'을(를) Day ${dNum} · ${targetEv.title}에 넣었어요!`);
+ }catch(err){
+  showToast(wizardError(err),true);
+ }finally{
+  working=false;
+ }
 }
 function spotList(data,ref){
  if(ref.group==='day')return data.timelineDays[ref.a]?.events?.[ref.b]?.places;
