@@ -1288,7 +1288,7 @@
       </div>
       <input id="guidebook-file-input" type="file" class="hidden" accept=".json,application/json" onchange="importGuidebooks(event)">
       <div id="saved-trips-grid"></div>
-      <p class="home-storage-note">가이드북은 현재 브라우저에 저장됩니다. 다른 브라우저·기기에서는 자동으로 보이지 않으며, 사이트 데이터 삭제 시 사라질 수 있습니다. 파일을 저장해 불러오거나 실시간 공유를 이용하세요.</p>
+      <p id="home-storage-note" class="home-storage-note">가이드북은 현재 브라우저에 저장됩니다. 다른 브라우저·기기에서는 자동으로 보이지 않으며, 사이트 데이터 삭제 시 사라질 수 있습니다. 구글 로그인 시 클라우드 자동 동기화를 이용할 수 있습니다.</p>
     </section>
   </main>
 
@@ -2096,7 +2096,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v54</div>
+    <div class="mt-2" aria-label="앱 버전">v55</div>
   </footer>
 
   <script>
@@ -2126,6 +2126,7 @@
       maxUsers: 50,
       month: '',
       hasPlacesKey: false,
+      hasDb: false,
       placesUsed: 0,
       placesLimit: 4500,
       placesRemaining: 4500,
@@ -2253,6 +2254,7 @@
       if (typeof meta.maxUsers === 'number') proxyStatus.maxUsers = meta.maxUsers;
       if (typeof meta.month === 'string') proxyStatus.month = meta.month;
       if (typeof meta.hasPlacesKey === 'boolean') proxyStatus.hasPlacesKey = meta.hasPlacesKey;
+      if (typeof meta.hasDb === 'boolean') proxyStatus.hasDb = meta.hasDb;
       if (typeof meta.placesUsed === 'number') proxyStatus.placesUsed = meta.placesUsed;
       if (typeof meta.placesLimit === 'number') proxyStatus.placesLimit = meta.placesLimit;
       if (typeof meta.placesRemaining === 'number') proxyStatus.placesRemaining = meta.placesRemaining;
@@ -2277,7 +2279,7 @@
         if (!res.ok) return null;
         const data = await res.json();
         if (data?.quota) {
-          applyProxyMeta({ requireGoogleLogin: !!data.requireGoogleLogin, hasPlacesKey: !!data.hasPlacesKey, ...data.quota });
+          applyProxyMeta({ requireGoogleLogin: !!data.requireGoogleLogin, hasPlacesKey: !!data.hasPlacesKey, hasDb: !!data.hasDb, ...data.quota });
         }
         return data;
       } catch { return null; }
@@ -2329,6 +2331,16 @@
         }
       }
 
+      const noteEl = document.getElementById('home-storage-note');
+      if (noteEl) {
+        if (active && proxyStatus.hasDb && auth) {
+          noteEl.innerHTML = `☁️ <b>${escapeHtml(auth.email)}</b> 계정으로 클라우드 자동 동기화 중입니다. 어떤 브라우저·기기에서든 같은 구글 계정으로 로그인하면 내 가이드북이 자동으로 보입니다.`;
+        } else if (active && proxyStatus.hasDb) {
+          noteEl.textContent = '구글 계정으로 로그인하면 어떤 브라우저·기기에서든 내 가이드북이 자동으로 저장·동기화됩니다. 비로그인 상태에서는 현재 브라우저에만 보관됩니다.';
+        } else {
+          noteEl.textContent = '가이드북은 현재 브라우저에 저장됩니다. 다른 브라우저·기기에서는 자동으로 보이지 않으며, 사이트 데이터 삭제 시 사라질 수 있습니다. 파일을 저장해 불러오거나 실시간 공유를 이용하세요.';
+        }
+      }
       if (typeof updateStep1AiStatusBadge === 'function') updateStep1AiStatusBadge();
     }
 
@@ -2348,6 +2360,7 @@
       paintProxyUi();
       refreshProxyStatus().then(() => {
         if (document.getElementById('google-login-dialog')?.open) renderGoogleLoginDialogContent();
+        if (proxyStatus.hasDb) void syncTripsWithCloud({ promptUploadLocal: true, silent: false });
       });
       closeGoogleLoginDialog();
       showToast(`✅ ${auth.name}님으로 로그인되었습니다!`);
@@ -2487,9 +2500,15 @@
     }
 
     function signOutGoogleProxy() {
+      const hadDb = !!proxyStatus.hasDb;
       clearStoredGoogleAuth();
       if (typeof google !== 'undefined' && google.accounts?.id) {
         try { google.accounts.id.disableAutoSelect(); } catch {}
+      }
+      if (hadDb && getSavedTrips().length && confirm('로그아웃했습니다. 공용 PC 등 다른 사람이 쓰는 기기라면 이 브라우저에 남은 가이드북 캐시도 지울까요? (구글 계정 클라우드 원본은 유지됩니다)')) {
+        liveStop();
+        saveAllTrips([]);
+        showHomeView();
       }
       paintProxyUi();
       renderGoogleLoginDialogContent();
@@ -2927,6 +2946,194 @@
       }
       throw responseIssue('선별 응답을 읽지 못했어요.');
     }
+
+
+    // =========================================================================
+    // 0c. 구글 계정 기반 D1 클라우드 자동 동기화 엔진 (v55)
+    // =========================================================================
+    const cloudPushTimers = new Map();
+    let cloudSyncInFlight = false;
+    let lastCloudSyncAt = 0;
+
+    function canUseCloudSync() {
+      return isProxyMode() && !!proxyStatus.hasDb && !!getValidGoogleAuthToken();
+    }
+
+    function scheduleCloudPushTrip(record) {
+      if (!canUseCloudSync() || !record?.id) return;
+      const id = record.id;
+      if (cloudPushTimers.has(id)) clearTimeout(cloudPushTimers.get(id));
+      cloudPushTimers.set(id, setTimeout(() => {
+        cloudPushTimers.delete(id);
+        const latest = getSavedTrips().find(t => t.id === id) || record;
+        void cloudPushTrip(latest);
+      }, 1200));
+    }
+
+    async function cloudPushTrip(record) {
+      if (!canUseCloudSync() || !record?.id) return false;
+      try {
+        const clean = backupRecord(record);
+        clean.updatedAt = Number(record.updatedAt || Date.now());
+        const rooms = typeof liveRead === 'function' ? liveRead(LIVE_ROOMS) : {};
+        const room = rooms[record.id] || null;
+        const token = getValidGoogleAuthToken();
+        const res = await fetch(getProxyWorkerUrl() + '/api/trips/' + encodeURIComponent(record.id), {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + token
+          },
+          body: JSON.stringify({
+            record: clean,
+            updatedAt: clean.updatedAt,
+            liveRoom: room
+          })
+        });
+        if (res.status === 401) {
+          clearStoredGoogleAuth();
+          paintProxyUi();
+          return false;
+        }
+        return res.ok;
+      } catch (e) {
+        console.warn('[Yeogi] Cloud push failed:', e);
+        return false;
+      }
+    }
+
+    async function cloudDeleteTrip(id) {
+      if (!canUseCloudSync() || !id) return false;
+      if (cloudPushTimers.has(id)) {
+        clearTimeout(cloudPushTimers.get(id));
+        cloudPushTimers.delete(id);
+      }
+      try {
+        const token = getValidGoogleAuthToken();
+        const res = await fetch(getProxyWorkerUrl() + '/api/trips/' + encodeURIComponent(id), {
+          method: 'DELETE',
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        return res.ok;
+      } catch (e) {
+        console.warn('[Yeogi] Cloud delete failed:', e);
+        return false;
+      }
+    }
+
+    async function syncTripsWithCloud({ promptUploadLocal = false, silent = true } = {}) {
+      if (!canUseCloudSync() || cloudSyncInFlight) return;
+      cloudSyncInFlight = true;
+      try {
+        const token = getValidGoogleAuthToken();
+        const res = await fetch(getProxyWorkerUrl() + '/api/trips', {
+          method: 'GET',
+          headers: { Authorization: 'Bearer ' + token },
+          cache: 'no-store'
+        });
+        if (res.status === 401) {
+          clearStoredGoogleAuth();
+          paintProxyUi();
+          return;
+        }
+        if (!res.ok) return;
+        const data = await res.json().catch(() => null);
+        if (!data?.ok) return;
+
+        lastCloudSyncAt = Date.now();
+        const remoteList = Array.isArray(data.trips) ? data.trips : [];
+        const deletedList = Array.isArray(data.deleted) ? data.deleted : [];
+        const deletedMap = new Map(deletedList.map(d => [d.id, Number(d.deletedAt || 0)]));
+        const remoteMap = new Map(remoteList.map(r => [r.id, r]));
+
+        let localList = getSavedTrips();
+        const localMap = new Map(localList.map(t => [t.id, t]));
+        const rooms = typeof liveRead === 'function' ? liveRead(LIVE_ROOMS) : {};
+        let roomsChanged = false;
+        let localChanged = false;
+        const toPushNewer = [];
+
+        // 1. 서버에서 삭제된 여행 로컬에서도 정리
+        localList = localList.filter(t => {
+          const delAt = deletedMap.get(t.id);
+          if (delAt && Number(t.updatedAt || t.createdAt || 0) <= delAt) {
+            localChanged = true;
+            if (rooms[t.id]) { delete rooms[t.id]; roomsChanged = true; }
+            return false;
+          }
+          return true;
+        });
+
+        // 2. 서버 여행 병합 (없는 건 내려받고, 양쪽에 있으면 최신 updatedAt 우선)
+        const nextList = [...localList];
+        for (const r of remoteList) {
+          if (!r?.id || !r?.record?.data?.tripMeta) continue;
+          const idx = nextList.findIndex(t => t.id === r.id);
+          const remoteRec = { ...r.record, id: r.id, updatedAt: Number(r.updatedAt || Date.now()) };
+          if (idx < 0) {
+            nextList.push(remoteRec);
+            localChanged = true;
+            if (r.liveRoom && !rooms[r.id]) { rooms[r.id] = r.liveRoom; roomsChanged = true; }
+          } else {
+            const loc = nextList[idx];
+            const locTs = Number(loc.updatedAt || loc.createdAt || 0);
+            if (remoteRec.updatedAt > locTs) {
+              nextList[idx] = remoteRec;
+              localChanged = true;
+              if (r.liveRoom && !rooms[r.id]) { rooms[r.id] = r.liveRoom; roomsChanged = true; }
+            } else if (locTs > remoteRec.updatedAt) {
+              toPushNewer.push(loc);
+            }
+          }
+        }
+
+        // 최신순 정렬
+        nextList.sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
+
+        if (roomsChanged && typeof liveWrite === 'function') liveWrite(LIVE_ROOMS, rooms);
+        if (localChanged) {
+          saveAllTrips(nextList);
+          if (currentTripId) {
+            const cur = nextList.find(t => t.id === currentTripId);
+            if (cur) { currentTripData = cur.data; }
+          }
+          if (!document.getElementById('home-view')?.classList.contains('hidden')) {
+            renderSavedTripsHome();
+          }
+        }
+
+        // 3. 로컬이 더 최신인 항목 백그라운드 업로드
+        for (const item of toPushNewer) {
+          void cloudPushTrip(item);
+        }
+
+        // 4. 이 브라우저에만 있던 기존 여행 최초 업로드 확인
+        const localOnly = nextList.filter(t => !remoteMap.has(t.id) && !deletedMap.has(t.id));
+        if (promptUploadLocal && localOnly.length > 0) {
+          const auth = getStoredGoogleAuth();
+          const emailLabel = auth?.email ? `(${auth.email})` : '';
+          if (confirm(`이 브라우저에만 저장된 여행 ${localOnly.length}개가 있습니다.\n내 구글 계정${emailLabel}에 올려서 다른 기기에서도 보이게 동기화할까요?`)) {
+            let uploaded = 0;
+            for (const item of localOnly) {
+              if (await cloudPushTrip(item)) uploaded++;
+            }
+            if (uploaded > 0) showToast(`☁️ 기존 여행 ${uploaded}개를 내 계정에 동기화했어요!`);
+          }
+        } else if (!silent && localChanged) {
+          showToast('☁️ 구글 계정의 가이드북을 불러왔어요!');
+        }
+      } catch (e) {
+        console.warn('[Yeogi] Cloud sync failed:', e);
+      } finally {
+        cloudSyncInFlight = false;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && canUseCloudSync() && Date.now() - lastCloudSyncAt > 30000) {
+        void syncTripsWithCloud({ promptUploadLocal: false, silent: true });
+      }
+    });
 
     // =========================================================================
     // 1. 전역 상태 & 스토리지 유틸리티
@@ -3392,10 +3599,12 @@
         if(!liveEqual(safe,record))showToast('사용자 권한에서는 일정·장소·예약을 수정할 수 없어요.',true);
         record=safe;
       }
+      record = { ...record, updatedAt: Date.now() };
       if (idx >= 0) list[idx] = record;
       else list.unshift(record);
       saveAllTrips(list);
       liveQueueChange(before, record);
+      scheduleCloudPushTrip(record);
     }
 
     function getCurrentTripRecord() {
@@ -3603,10 +3812,14 @@ async function importGuidebooks(e){
     }
 
     function deleteSavedTrip(id) {
-      const rooms=liveRead(LIVE_ROOMS),q=liveRead(LIVE_QUEUE);
-      if(!confirm(rooms[id]?'이 브라우저에서만 여행을 삭제합니다. 가족의 공유방은 유지되며, 아직 공유하지 못한 변경사항은 사라집니다. 계속할까요?':'이 브라우저에 저장된 가이드북을 삭제할까요? 저장한 파일이 없다면 복구할 수 없어요.'))return;
+      const rooms=liveRead(LIVE_ROOMS),q=liveRead(LIVE_QUEUE),cloudOn=canUseCloudSync();
+      const msg=rooms[id]
+        ?(cloudOn?'내 구글 계정과 이 브라우저에서 여행을 삭제합니다. 가족의 공유방은 유지됩니다. 계속할까요?':'이 브라우저에서만 여행을 삭제합니다. 가족의 공유방은 유지되며, 아직 공유하지 못한 변경사항은 사라집니다. 계속할까요?')
+        :(cloudOn?'내 구글 계정(클라우드)과 이 브라우저에서 가이드북을 삭제할까요?':'이 브라우저에 저장된 가이드북을 삭제할까요? 저장한 파일이 없다면 복구할 수 없어요.');
+      if(!confirm(msg))return;
       if(liveSession?.id===id)liveStop();delete rooms[id];delete q[id];forgetGuideAccess(id);liveWrite(LIVE_ROOMS,rooms);liveWrite(LIVE_QUEUE,q);
       saveAllTrips(getSavedTrips().filter(t => t.id !== id));
+      if(cloudOn)void cloudDeleteTrip(id);
       renderSavedTripsHome();
       showToast('저장된 여행 가이드북을 삭제했습니다.');
     }
@@ -12805,7 +13018,10 @@ else if(hash.startsWith('#l=')){
       }
 if(!trialSession)await restoreTrial();
       paintProxyUi();
-      if(isProxyMode())await refreshProxyStatus();
+      if(isProxyMode()){
+        await refreshProxyStatus();
+        if(canUseCloudSync())void syncTripsWithCloud({promptUploadLocal:false,silent:true});
+      }
     });
   </script>
 <dialog id="dates" aria-labelledby="dateTitle">
