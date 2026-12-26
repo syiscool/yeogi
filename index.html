@@ -1890,7 +1890,7 @@
         </div>
 <section id="api-proxy-info" hidden class="p-4 rounded-2xl bg-terracottaLight/70 border border-[var(--ux-accent-edge)] text-xs text-navy space-y-1.5">
           <div class="font-bold text-terracotta">☁️ Cloudflare API 중계 연결됨</div>
-          <p id="api-proxy-info-desc" class="leading-relaxed">장소 추천은 유료 API(Google Maps·Search 그라운딩), 그 외 일정·번역·스크린샷은 무료 API로 자동 분기됩니다. 개인 API 키를 입력하지 않아도 바로 사용할 수 있습니다.</p>
+          <p id="api-proxy-info-desc" class="leading-relaxed">해외 장소 추천은 <b>Google Places API (Text Search Pro · 월 5,000건 무료)</b>로 실제 영업 장소만 조회한 뒤 <b>무료 Gemini</b>로 선별·설명합니다. 일정·번역·스크린샷도 무료 API로 동작합니다.</p>
         </section>
         <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 leading-relaxed">
           <b>💡 429 한도 초과 안내:</b> 공용 무료 API 요청이 일시적으로 몰려 <b>429 오류</b>가 뜨면, 이곳에 <b>본인 무료 Gemini API 키</b>를 등록해 바로 이어서 생성할 수 있습니다. (개인 키 등록 시 공용 60크레딧 대신 본인 키 기준이 적용됩니다.)
@@ -2066,7 +2066,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v50</div>
+    <div class="mt-2" aria-label="앱 버전">v51</div>
   </footer>
 
   <script>
@@ -2096,6 +2096,12 @@
       maxUsers: 50,
       month: '',
       hasPlacesKey: false,
+      placesUsed: 0,
+      placesLimit: 4500,
+      placesRemaining: 4500,
+      placesExhausted: false,
+      userPlacesUsed: 0,
+      userPlacesLimit: 60,
       fallbackToFree: false
     };
     let gisInitializedClientId = '';
@@ -2188,6 +2194,12 @@
       if (typeof meta.maxUsers === 'number') proxyStatus.maxUsers = meta.maxUsers;
       if (typeof meta.month === 'string') proxyStatus.month = meta.month;
       if (typeof meta.hasPlacesKey === 'boolean') proxyStatus.hasPlacesKey = meta.hasPlacesKey;
+      if (typeof meta.placesUsed === 'number') proxyStatus.placesUsed = meta.placesUsed;
+      if (typeof meta.placesLimit === 'number') proxyStatus.placesLimit = meta.placesLimit;
+      if (typeof meta.placesRemaining === 'number') proxyStatus.placesRemaining = meta.placesRemaining;
+      if (typeof meta.placesExhausted === 'boolean') proxyStatus.placesExhausted = meta.placesExhausted;
+      if (typeof meta.userPlacesUsed === 'number') proxyStatus.userPlacesUsed = meta.userPlacesUsed;
+      if (typeof meta.userPlacesLimit === 'number') proxyStatus.userPlacesLimit = meta.userPlacesLimit;
       if (typeof meta.fallbackToFree === 'boolean') proxyStatus.fallbackToFree = meta.fallbackToFree;
       proxyStatus.loaded = true;
       paintProxyUi();
@@ -2230,23 +2242,29 @@
       if (bar && txt) {
         if (!active) {
           bar.hidden = true;
-        } else if (proxyStatus.paidExhausted || proxyStatus.fallbackToFree) {
-          bar.hidden = false;
-          bar.classList.add('is-exhausted');
-          txt.innerHTML = 'ℹ️ 이번 달 고급 지도 검증(Google Maps·Search) 크레딧이 소진되어 <b>무료 기본 모드</b>로 자동 전환되었습니다. (장소 정확도가 낮아질 수 있음 · 429 시 <button type="button" onclick="openApiModal()" class="underline font-bold cursor-pointer">내 API 키 등록</button>)';
         } else if (needLoginUi && !auth) {
           bar.hidden = false;
           bar.classList.remove('is-exhausted');
           txt.innerHTML = '☁️ 공유 AI 서버 연결됨 · <b>구글 로그인</b> 후 가이드북 생성 및 장소 추천을 이용할 수 있습니다. <button type="button" onclick="openGoogleLoginDialog()" class="underline font-bold ml-1 cursor-pointer">로그인하기</button>';
+        } else if (proxyStatus.loaded && !proxyStatus.hasPlacesKey) {
+          bar.hidden = false;
+          bar.classList.remove('is-exhausted');
+          txt.innerHTML = 'ℹ️ 무료 기본 모드로 연결됨 · Worker에 <b>GOOGLE_PLACES_API_KEY</b>를 추가하면 해외 Google Places 실재 검증이 활성화됩니다.' + (auth ? ` · ${escapeHtml(auth.name)}님` : '');
+        } else if (proxyStatus.placesExhausted || proxyStatus.paidExhausted || proxyStatus.fallbackToFree) {
+          bar.hidden = false;
+          bar.classList.add('is-exhausted');
+          txt.innerHTML = 'ℹ️ 이번 달 Google Places 실재 검증 크레딧이 소진되어 <b>무료 기본 모드</b>로 자동 전환되었습니다. (장소 정확도가 낮아질 수 있음 · 429 시 <button type="button" onclick="openApiModal()" class="underline font-bold cursor-pointer">내 API 키 등록</button>)';
         } else if (proxyStatus.loaded) {
           bar.hidden = false;
           bar.classList.remove('is-exhausted');
-          const hasUserLimit = proxyStatus.userLimit > 0;
-          const remain = hasUserLimit
-            ? Math.max(0, proxyStatus.userLimit - proxyStatus.userUsed)
-            : (proxyStatus.paidLimit > 0 ? Math.max(0, proxyStatus.paidLimit - proxyStatus.paidUsed) : 60);
-          const total = hasUserLimit ? proxyStatus.userLimit : (proxyStatus.paidLimit > 0 ? proxyStatus.paidLimit : 60);
-          txt.textContent = `✨ 고급 지도 검증(Google Maps·Search) 연결됨 · 내 잔여 ${remain}/${total}크레딧 (가이드북 1권당 여러 크레딧 차감)` + (auth ? ` · ${auth.name}님` : '');
+          const uLimit = proxyStatus.userPlacesLimit || proxyStatus.userLimit || 0;
+          const uUsed = proxyStatus.userPlacesUsed || proxyStatus.userUsed || 0;
+          const gLimit = proxyStatus.placesLimit || proxyStatus.paidLimit || 4500;
+          const gUsed = proxyStatus.placesUsed || proxyStatus.paidUsed || 0;
+          const hasUserLimit = uLimit > 0;
+          const remain = hasUserLimit ? Math.max(0, uLimit - uUsed) : Math.max(0, gLimit - gUsed);
+          const total = hasUserLimit ? uLimit : gLimit;
+          txt.textContent = `✨ Google Places 실재 검증 연결됨 · 내 잔여 ${remain}/${total}크레딧 (가이드북 1권당 여러 크레딧 차감 · 캐시 무료)` + (auth ? ` · ${auth.name}님` : '');
         } else {
           bar.hidden = true;
         }
@@ -2293,11 +2311,17 @@
         if (nameEl) nameEl.textContent = auth.name;
         if (emailEl) emailEl.textContent = auth.email;
         if (qEl) {
-          qEl.textContent = proxyStatus.paidLimit > 0
-            ? (proxyStatus.paidExhausted
-              ? `이번 달 장소 추천 한도 소진 (${proxyStatus.paidUsed}/${proxyStatus.paidLimit}회)`
-              : `이번 달 유료 장소 추천 잔여: ${Math.max(0, proxyStatus.paidLimit - proxyStatus.paidUsed)}/${proxyStatus.paidLimit}회`)
-            : '로그인 완료 · AI 기능 이용 가능';
+          const uLimit = proxyStatus.userPlacesLimit || proxyStatus.userLimit || 0;
+          const uUsed = proxyStatus.userPlacesUsed || proxyStatus.userUsed || 0;
+          if (!proxyStatus.hasPlacesKey) {
+            qEl.textContent = '로그인 완료 · 무료 기본 모드 이용 가능';
+          } else if (uLimit > 0) {
+            qEl.textContent = (proxyStatus.placesExhausted || uUsed >= uLimit)
+              ? `이번 달 Places 검증 크레딧 소진 (${uUsed}/${uLimit}크레딧 · 무료 기본 모드 전환)`
+              : `이번 달 내 Places 검증 잔여: ${Math.max(0, uLimit - uUsed)}/${uLimit}크레딧`;
+          } else {
+            qEl.textContent = `이번 달 전체 Places 잔여: ${Math.max(0, proxyStatus.placesLimit - proxyStatus.placesUsed)}/${proxyStatus.placesLimit}크레딧`;
+          }
         }
       }
 
@@ -2362,9 +2386,9 @@
         return false;
       }
       if (!proxyStatus.loaded) await refreshProxyStatus();
-      if (proxyStatus.paidExhausted && (actionType === 'guide' || actionType === 'place')) {
+      if ((proxyStatus.placesExhausted || proxyStatus.paidExhausted) && (actionType === 'guide' || actionType === 'place')) {
         proxyStatus.fallbackToFree = true;
-        showToast('고급 지도 검증 크레딧이 소진되어 무료 기본 모드로 자동 전환됩니다.');
+        showToast('Google Places 검증 크레딧이 소진되어 무료 기본 모드로 자동 전환됩니다.');
       }
       return true;
     }
@@ -2616,6 +2640,173 @@
         }
       }));
       return results;
+    }
+
+    // =========================================================================
+    // 0b. 해외 DB 우선 추천 엔진 (Google Places Text Search Pro + 무료 Gemini 선별)
+    // =========================================================================
+    const PLACES_CAT_SEARCH_HINT = {
+      food: '인기 맛집 식당',
+      cafe: '인기 카페 디저트 베이커리',
+      bar: '이자카야 바 펍 야경',
+      shopping: '쇼핑 기념품 마트 드럭스토어',
+      nature: '관광 명소 자연 공원 전망',
+      activity: '체험 액티비티 테마파크 온천',
+      indoor: '박물관 미술관 실내 전시'
+    };
+    const sessionPlacesDbCache = new Map();
+
+    function canUsePlacesDb(key, mode) {
+      return isProxyKey(key) && isProxyMode() && mode !== 'domestic' && !!proxyStatus.hasPlacesKey && !proxyStatus.placesExhausted;
+    }
+
+    function buildPlacesLocationQuery(destination, place) {
+      const d = String(destination || '').trim();
+      const p = String(place || '').trim();
+      if (!p) return d;
+      if (!d) return p;
+      const dn = normalizeGroundKey(d), pn = normalizeGroundKey(p);
+      if (pn && dn && (pn.includes(dn) || dn.includes(pn))) return p;
+      return `${d} ${p}`;
+    }
+
+    async function fetchPlacesDbBatch(queries) {
+      if (!isProxyMode() || !Array.isArray(queries) || !queries.length) {
+        return { ok: false, enabled: false, results: {}, cacheHits: 0, apiCalls: 0, quotaExhausted: false };
+      }
+      const results = {};
+      const pending = [];
+      let cacheHits = 0;
+
+      for (const q of queries) {
+        const key = String(q?.key || '').trim();
+        const textQuery = String(q?.textQuery || '').trim();
+        const pageSize = Math.min(20, Math.max(5, Number(q?.pageSize || 15)));
+        if (!key || !textQuery) continue;
+        const memKey = `${textQuery.toLowerCase().replace(/\s+/g, ' ')}|${pageSize}`;
+        if (sessionPlacesDbCache.has(memKey)) {
+          results[key] = sessionPlacesDbCache.get(memKey);
+          cacheHits++;
+        } else {
+          pending.push({ key, textQuery, pageSize, memKey });
+        }
+      }
+
+      let apiCalls = 0;
+      let quotaExhausted = !!proxyStatus.placesExhausted;
+      let enabled = !!proxyStatus.hasPlacesKey;
+      let upstreamError = null;
+
+      for (let i = 0; i < pending.length; i += 6) {
+        if (quotaExhausted) break;
+        const slice = pending.slice(i, i + 6);
+        try {
+          const token = getValidGoogleAuthToken();
+          const headers = { 'Content-Type': 'application/json' };
+          if (token) headers.Authorization = 'Bearer ' + token;
+          const res = await fetch(getProxyWorkerUrl() + '/api/places/search', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ queries: slice.map(({ key, textQuery, pageSize }) => ({ key, textQuery, pageSize })) })
+          });
+          const data = await res.json().catch(() => null);
+          if (data?._yeogiMeta) applyProxyMeta(data._yeogiMeta);
+          if (!res.ok) {
+            if (res.status === 401) {
+              clearStoredGoogleAuth();
+              paintProxyUi();
+              openGoogleLoginDialog();
+              throw Error(data?.error?.message || '구글 로그인이 필요합니다.');
+            }
+            if (res.status === 403) {
+              throw Error(data?.error?.message || '접근 권한이 없거나 최대 이용 인원을 초과했습니다.');
+            }
+            continue;
+          }
+          if (!data?.enabled) { enabled = false; break; }
+          enabled = true;
+          cacheHits += Number(data.cacheHits || 0);
+          apiCalls += Number(data.apiCalls || 0);
+          if (data.quotaExhausted) quotaExhausted = true;
+          if (data.upstreamError) upstreamError = data.upstreamError;
+          for (const item of slice) {
+            const list = Array.isArray(data.results?.[item.key]) ? data.results[item.key] : [];
+            results[item.key] = list;
+            if (list.length) sessionPlacesDbCache.set(item.memKey, list);
+          }
+        } catch (err) {
+          if (/로그인|권한|인원/.test(err.message || '')) throw err;
+          console.warn('[Yeogi] Places DB batch fetch failed:', err);
+        }
+      }
+      if (upstreamError) {
+        console.warn('[Yeogi] Google Places upstream error:', upstreamError);
+      }
+      return { ok: enabled, enabled, results, cacheHits, apiCalls, quotaExhausted, upstreamError };
+    }
+
+    function compactDbCatalog(dbPlaces, maxCount = 36) {
+      const seenIds = new Set();
+      const catalog = [];
+      const byPid = new Map();
+      for (const p of dbPlaces) {
+        if (!p || !p.id || !p.name || !p.mapsUri || seenIds.has(p.id)) continue;
+        seenIds.add(p.id);
+        const pid = 'P' + catalog.length;
+        byPid.set(pid, p);
+        catalog.push({
+          pid,
+          name: p.name,
+          type: p.typeLabel || p.primaryType || '',
+          addr: p.address || ''
+        });
+        if (catalog.length >= maxCount) break;
+      }
+      return { catalog, byPid };
+    }
+
+    function hydrateDbPickedPlace(pick, byPid, catKey) {
+      if (!pick || typeof pick !== 'object') return null;
+      const pid = String(pick.pid || '').trim();
+      const db = byPid.get(pid);
+      if (!db) return null; // DB에 없는 환각 장소 원천 차단!
+      const koName = placeText(pick.name) || db.name;
+      const areaKo = koWords(pick.areaKo) || koWords(db.address) || '';
+      const out = {
+        name: koName,
+        localName: db.name,
+        localArea: db.address || db.fullAddress || areaKo || db.name,
+        areaKo,
+        tag: catKey,
+        known: true,
+        placesVerified: true,
+        groundedVerified: true,
+        groundedMapsUri: db.mapsUri,
+        groundedMapsTitle: db.name.slice(0, 140),
+        groundedMapsPlaceId: String(db.id || '').slice(0, 160)
+      };
+      if (typeof db.lat === 'number' && typeof db.lng === 'number') {
+        out.lat = db.lat;
+        out.lng = db.lng;
+      }
+      if (placeText(pick.cuisine)) out.cuisine = placeText(pick.cuisine).slice(0, 24);
+      if (typeof pick.desc === 'string' && pick.desc.trim()) out.desc = pick.desc.trim().slice(0, 180);
+      if (typeof pick.tip === 'string' && pick.tip.trim()) out.tip = pick.tip.trim().slice(0, 160);
+      if (typeof pick.distance === 'string' && pick.distance.trim()) out.distance = pick.distance.trim().slice(0, 40);
+      if (Array.isArray(pick.flags)) out.flags = pick.flags;
+      return out;
+    }
+
+    async function curateDbPlacesJson(key, prompt, ui, mode = 'international') {
+      const raw = await guideRequest(key, prompt, 'curate', ui, mode);
+      if (raw && typeof raw === 'object') return raw;
+      const s = String(raw || '').trim();
+      try { return JSON.parse(s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); } catch {}
+      const f = s.indexOf('{'), l = s.lastIndexOf('}');
+      if (f >= 0 && l > f) {
+        try { return parseGuidePart(s.slice(f, l + 1)); } catch {}
+      }
+      throw responseIssue('선별 응답을 읽지 못했어요.');
     }
 
     // =========================================================================
@@ -3487,18 +3678,22 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
       const savedKey = updating?guideActionKeyCached('edit',updating.id):availableKey();
       const provName = selectedProvider === 'gemini' ? 'Gemini' : (selectedProvider === 'openai' ? 'ChatGPT' : 'Claude');
       if (isProxyKey(savedKey)) {
-        if (proxyStatus.paidExhausted || proxyStatus.fallbackToFree) {
+        if (proxyStatus.placesExhausted || proxyStatus.paidExhausted || proxyStatus.fallbackToFree) {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border-amber-200';
           txt.className = 'font-bold text-amber-900';
-          txt.textContent = 'ℹ️ 고급 지도 검증 크레딧 소진 → 무료 기본 모드로 자동 생성합니다. (429 시 [내 API 키 등록] 권장)';
+          txt.textContent = 'ℹ️ Google Places 검증 크레딧 소진 → 무료 기본 모드로 자동 생성합니다. (429 시 [내 API 키 등록] 권장)';
         } else if (needsGoogleLoginForProxy()) {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border-amber-200';
           txt.className = 'font-bold text-amber-900';
-          txt.textContent = '🔐 구글 로그인 후 공유 AI(장소 추천 유료 그라운딩 + 기타 무료)를 바로 이용할 수 있습니다.';
+          txt.textContent = '🔐 구글 로그인 후 공유 AI + Google Places 실재 검증을 바로 이용할 수 있습니다.';
+        } else if (proxyStatus.hasPlacesKey) {
+          box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-sageLight/70 border-sage/30';
+          txt.className = 'font-bold text-sage';
+          txt.textContent = '✨ Google Places DB 실재 검증 + 무료 Gemini 선별 연결됨 (해외 별점·리뷰 생략)';
         } else {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-sageLight/70 border-sage/30';
           txt.className = 'font-bold text-sage';
-          txt.textContent = '☁️ Cloudflare AI 중계 연결됨 · 장소 추천(유료 Maps·Search 그라운딩) / 기타 기능(무료)';
+          txt.textContent = '☁️ Cloudflare 중계 연결됨 · 무료 기본 모드 (GOOGLE_PLACES_API_KEY 등록 시 해외 DB 검증 활성)';
         }
       } else if (savedKey) {
         box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-sageLight/70 border-sage/30';
@@ -4894,7 +5089,7 @@ function domesticTicketInvalid(p){
         inp.value = saved;
         if (msg) msg.textContent = saved ? '✅ 이 기기에 저장된 API 키가 자동으로 불러와졌습니다.' : 'API 키를 1번만 입력하면 이 브라우저에 자동 기억됩니다.';
 byInviteId('wiz-trial-key-notice').hidden=!liveRead(TRIAL_STORE).code;
-if(isProxyMode()&&getValidGoogleAuthToken()){inp.placeholder='Cloudflare 중계 연결됨 · 입력하지 않아도 됩니다';if(msg)msg.textContent='☁️ 구글 로그인됨 · Cloudflare 중계(장소 추천 유료 Maps 그라운딩 / 기타 무료)가 개인 키보다 우선 적용됩니다.'}
+if(isProxyMode()&&getValidGoogleAuthToken()){inp.placeholder='Cloudflare 중계 연결됨 · 입력하지 않아도 됩니다';if(msg)msg.textContent=proxyStatus.hasPlacesKey?'✨ 구글 로그인됨 · 해외 장소는 Google Places DB(실재 검증) + 무료 Gemini 선별로 생성됩니다.':'☁️ 구글 로그인됨 · Cloudflare 무료 기본 중계가 적용됩니다.'}
 else if(!saved&&updating&&guideShareAccess(updating.id)?.role==='editor'){inp.placeholder='공유 API 연결 · 입력하지 않아도 됩니다';if(msg)msg.textContent='이 여행의 공유자 API를 사용합니다. 개인 키를 입력하면 내 키를 사용합니다.'}
 else if(isProxyMode()){inp.placeholder='Cloudflare 중계 연결됨 · 입력하지 않아도 됩니다';if(msg)msg.textContent='☁️ Cloudflare 중계 서버를 통해 장소 추천은 유료 그라운딩, 그 외 기능은 무료 API로 자동 실행됩니다.'}
 else if(trialActive()){inp.placeholder='체험 중 · 입력하지 않아도 됩니다';if(msg)msg.textContent='체험용 Gemini를 사용합니다. 개인 키는 생성할 때 확인 후 등록됩니다.'}
@@ -5832,8 +6027,10 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
   if(![name,localName,localArea].every(v=>diningName(v)&&!/(^상호명$|실제 상호명|현지어 원문|^도시$|^지역$|미정|불명|확인 필요|unknown|^null$|^없음$|^n\/a$)/i.test(v)))continue;
   // An official name may use any script, including Latin lettering or digits.
   if(!/[\p{L}\p{N}]/u.test(localName)||!/\p{L}/u.test(localArea))continue;
-  if(p.mode!=='domestic'&&!/\p{L}/u.test((localName+' '+localArea).replace(/\p{Script=Hangul}/gu,'')))continue;
+  if(p.mode!=='domestic'&&!x.placesVerified&&!/\p{L}/u.test((localName+' '+localArea).replace(/\p{Script=Hangul}/gu,'')))continue;
   const item={name,localName,localArea,branch,areaKo:koWords(x.areaKo).slice(0,40),tag:x.tag,known:true,flags:x.flags,chain:!!x.chain};
+  if(x.placesVerified)item.placesVerified=true;
+  if(typeof x.lat==='number'&&typeof x.lng==='number'){item.lat=x.lat;item.lng=x.lng}
   if(typeof x.groundedMapsUri==='string'&&/^https:\/\//i.test(x.groundedMapsUri)){
    item.groundedMapsUri=x.groundedMapsUri.slice(0,512);
    item.groundedMapsTitle=placeText(x.groundedMapsTitle).slice(0,140);
@@ -5854,8 +6051,7 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
     item.nameChecked=true;
     item.name=cardTitle(item);
    }
-   const [score,reviews]=placeScore(x);
-   if(score>=1){item.rating=score;item.ratingSource='ai'}if(reviews)item.reviewCount=reviews;
+   // 해외 여행 카드는 별점·리뷰 수를 표시하지 않으므로 저장하지 않습니다.
   }else Object.assign(item,domesticPlaceFacts(x));
   if(!commonTitle(item))continue;
   if(placeText(x.cuisine))item.cuisine=x.cuisine.trim().slice(0,14);
@@ -6150,9 +6346,8 @@ async function replaceSpotUnlocked(button){
  const ui=wizardProgress(p);working=true;
  try{
   const actions=[['direct','직접 입력'],['cancel','취소']];
-  const proxyPlaceBlocked=isProxyKey(key)&&proxyStatus.paidExhausted;
-  if(!customCategoryKey(cat)&&key&&!proxyPlaceBlocked&&(!trial||quota.count<TRIAL_LIMIT))actions.unshift(['ai','AI로 다른 장소 찾기']);
-  const mode=await ui.ask(old.name+' 교체','이 추천 카드 한 곳만 바뀝니다. 일정 제목, 지도 경유지, 찜, 예약은 유지됩니다. '+(liveRead(LIVE_ROOMS)[rec.id]?'공유 참여자에게도 반영됩니다. ':'')+(customCategoryKey(cat)?'직접 추가한 분류는 AI 추천 없이 관리합니다.':trial?(quota.count>=TRIAL_LIMIT?TRIAL_LIMIT_MESSAGE:'AI 교체 저장 시 체험 1회 차감.'):key?'AI 요청 시 이용료가 발생할 수 있습니다.':'AI 추천은 키 등록 후 가능합니다.'),actions);
+  if(!customCategoryKey(cat)&&key&&(!trial||quota.count<TRIAL_LIMIT))actions.unshift(['ai','AI로 다른 장소 찾기']);
+  const mode=await ui.ask(old.name+' 교체','이 추천 카드 한 곳만 바뀝니다. 일정 제목, 지도 경유지, 찜, 예약은 유지됩니다. '+(liveRead(LIVE_ROOMS)[rec.id]?'공유 참여자에게도 반영됩니다. ':'')+(customCategoryKey(cat)?'직접 추가한 분류는 AI 추천 없이 관리합니다.':trial?(quota.count>=TRIAL_LIMIT?TRIAL_LIMIT_MESSAGE:'AI 교체 저장 시 체험 1회 차감.'):key?(canUsePlacesDb(key,p.mode)?'Google Places 실재 장소 DB에서 새 후보를 찾습니다.':'AI 추천으로 새 후보를 찾습니다.'):'AI 추천은 키 등록 후 가능합니다.'),actions);
   if(mode==='cancel')return;
   let list=[];
   if(mode==='direct'){
@@ -6163,9 +6358,27 @@ async function replaceSpotUnlocked(button){
   }else{
    if(isProxyKey(key)&&!(await ensureProxyReadyForAction('place')))return;
    ui.show('다른 장소를 찾고 있습니다','원래 장소는 교체를 확정할 때까지 유지됩니다.');
-   const context={category:cat,day:day?.dateLabel,time:ev?.time,area:ev?(ev.areaName||day.themeTitle):visibleHubs(rec.data)[ref.a].hubName,point:ev?.basePoint||(!ev?visibleHubs(rec.data)[ref.a].basePoint:''),route:ev?.transit?.route};
-   const raw=await callSelectedAiApi(selectedProvider,key,placeRules(p)+' 같은 지역, 같은 업종의 다른 후보 최대 2곳. 확신 없으면 빈 배열. JSON {"items":[]}만 응답. 조건 '+JSON.stringify(context),'items',p.mode);
-   list=candidatePlaces(extractJsonFromText(raw,'items')?.items,p,cat,ev,items).slice(0,2);
+   const areaLabel=ev?(ev.basePoint||ev.areaName||day.themeTitle):visibleHubs(rec.data)[ref.a].basePoint||visibleHubs(rec.data)[ref.a].hubName;
+   if(canUsePlacesDb(key,p.mode)){
+    const qLoc=buildPlacesLocationQuery(p.destination,areaLabel);
+    const dbRes=await fetchPlacesDbBatch([{key:'rep',textQuery:`${qLoc} ${PLACES_CAT_SEARCH_HINT[cat]||'인기 장소'}`,pageSize:14}]);
+    if(dbRes.ok){
+     const existingIds=new Set(items.map(x=>x?.groundedMapsPlaceId).filter(Boolean));
+     const rawDb=(dbRes.results?.rep||[]).filter(x=>x&&!existingIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},items));
+     const {catalog,byPid}=compactDbCatalog(rawDb,18);
+     if(catalog.length){
+      const curatePrompt='아래 [실제 장소 DB]에 있는 pid 중에서만 기존 장소('+old.name+')와 겹치지 않는 같은 업종('+cat+')의 대체 후보 최대 2곳을 골라 JSON {"items":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 5분","flags":[]}]}만 출력하라. DB에 없는 장소 절대 생성 금지, 별점·리뷰·영업시간 작성 금지. 조건 '+JSON.stringify({여행지:p.destination,지역:areaLabel,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' [실제 장소 DB] '+JSON.stringify(catalog);
+      const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
+      const hydrated=(Array.isArray(parsed?.items)?parsed.items:[]).map(pk=>hydrateDbPickedPlace(pk,byPid,cat)).filter(Boolean);
+      list=candidatePlaces(hydrated,p,cat,ev,items).slice(0,2);
+     }
+    }
+   }
+   if(!list.length){
+    const context={category:cat,day:day?.dateLabel,time:ev?.time,area:ev?(ev.areaName||day.themeTitle):visibleHubs(rec.data)[ref.a].hubName,point:ev?.basePoint||(!ev?visibleHubs(rec.data)[ref.a].basePoint:''),route:ev?.transit?.route};
+    const raw=await callSelectedAiApi(selectedProvider,key,placeRules(p)+' 같은 지역, 같은 업종의 다른 후보 최대 2곳. 확신 없으면 빈 배열. JSON {"items":[]}만 응답. 조건 '+JSON.stringify(context),'items',p.mode);
+    list=candidatePlaces(extractJsonFromText(raw,'items')?.items,p,cat,ev,items).slice(0,2);
+   }
    list.forEach(x=>x.tag=old.tag||cat);
   }
   if(!list.length){await ui.ask('교체할 후보가 없습니다','상호와 위치를 특정할 수 있는 새 후보가 없어 기존 장소를 유지했습니다.',[['close','닫기']]);return}
@@ -6198,7 +6411,7 @@ function placeRules(p){
    ?'[실시간 검색 검증 필수] Google 검색 도구로 실제 영업 중인 매장·정확한 지점명을 확인한 뒤 응답하라. 확인되지 않은 장소나 지점명은 절대 지어내지 말고 제외할 것. '
    :'[Google Maps 실재 검증 필수] 반드시 Google Maps 도구로 조회된 실제 영업 장소만 반환하라. localName에는 Google Maps 도구에 표시된 공식 상호명을 한 글자도 바꾸지 말고 그대로 복사하라. Google Maps 도구 결과에 없는 장소(기억으로 추측한 이름)는 절대 포함하지 말고, 확실한 곳이 적으면 적게 또는 빈 배열로 반환할 것. ')
   :'';
- return groundingLead+'정확한 지점명과 실재·영업 여부가 100% 확실한 곳만 known:true. 불확실하거나 브랜드명과 지역·공항·역명을 임의로 조합해 지점명을 지어내는 행위 절대 금지(확실한 곳이 없으면 빈 배열 반환). 한글 통용명 name(지점명 중복 금지), 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 실제 지점이 확실할 때만 chain:true와 단일 지점명 branch(name에 이미 지점명이 있으면 다른 지점명 기재 금지). 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 인증 추측 금지. areaKo는 실제 동네·역·거리 위치만, distance는 기준점에서 도보/대중교통/차량으로 이동하는 소요시간(예: 도보 약 5분), hours는 아는 영업시간만. 모르는 소요시간·영업시간은 생략, 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 각 지점의 알려진 Google 지도 별점은 rating(1~5 숫자), 리뷰 수는 reviewCount(정수). 리뷰 수를 몰라도 별점은 기재. 모르는 값만 생략하고 추측 금지.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
+ return groundingLead+'정확한 지점명과 실재·영업 여부가 100% 확실한 곳만 known:true. 불확실하거나 브랜드명과 지역·공항·역명을 임의로 조합해 지점명을 지어내는 행위 절대 금지(확실한 곳이 없으면 빈 배열 반환). 한글 통용명 name(지점명 중복 금지), 한글 지역 areaKo, 공식 상호 localName, 현지 주소 localArea 필수. 체인은 실제 지점이 확실할 때만 chain:true와 단일 지점명 branch(name에 이미 지점명이 있으면 다른 지점명 기재 금지). 음식 제한·알레르기·연령·이동 고려. 영유아는 카운터 전용·흡연·노키즈 제외. 위험시 flags(noKids,smokingOnly,counterOnly,noStroller,ageLimit,unsafe,closed,stairs,noParking,smallGroup,longWait). 평점 우선, 리뷰 수·동선 순. 장소별 가격·비용·결제수단은 작성하지 않는다. 인증 추측 금지. areaKo는 실제 동네·역·거리 위치만, distance는 기준점에서 도보/대중교통/차량으로 이동하는 소요시간(예: 도보 약 5분), hours는 아는 영업시간만. 모르는 소요시간·영업시간은 생략, 추측 금지. '+(domestic?'국내 카카오맵 4.0 이상 우선(식당 리뷰 100개+, 카페 50개+ 우대). 네이버 방문자 다수 리뷰, 블루리본·미쉐린은 보조 기준. 해당 지점에 대해 아는 평가만 별도 필드로 기재: kakaoRating(1~5 숫자), kakaoReviewCount, naverVisitorReviewCount(각 정수), blueRibbonYear(수록 연도 정수; 연도만 모르면 blueRibbonListed:true), michelinStars(1~3 정수), michelinBibGourmand 또는 michelinSelected(true). 모르는 필드는 생략. 구글 평점·네이버 별점·추정 연도/인증은 금지.':'국외 장소의 별점(rating)과 리뷰 수(reviewCount)는 작성하지 말고 생략하라.')+' 조건 '+JSON.stringify({여행지:p.destination,기간:[p.startDate,p.endDate],인원:p.guestText,테마:p.themes,교통:p.transports,선호:p.foodLike,제외:p.foodAvoid});
 }
 function placeType(x,ev={}){
  const s=x.tag||x.type||ev.badge||'';
@@ -6305,12 +6518,10 @@ function rankPlaces(items,p,category,ev={},incoming=false){
   const [score,n]=dom?[facts.kakaoRating||0,facts.kakaoReviewCount||0]:placeScore(x);
   const [min,limit]=dom?([ 'food','cafe'].includes(cat)?[4,cat==='food'?100:50]:[0,0]):placeLimits[cat];
   const [, ,floor=4,reviews=50]=placeLimits[cat]||[];
-  if(x.ratingSource!=='manual'&&score&&score<(dom?4:floor)&&min&&(!dom||incoming))continue;
-  if(x.ratingSource!=='manual'&&!dom&&n&&n<reviews&&!/소도시|외곽|농촌/.test([p.destination,p.specialNotes].join(' ')))continue;
+  if(dom&&x.ratingSource!=='manual'&&score&&score<4&&min&&incoming)continue;
   const notes=[];
-  if(!dom){
-   if(!score||!n)notes.push('영업 여부는 방문 전 확인하세요');
-   else if(score<min||n<limit)notes.push('추천 기준 완화');
+  if(!dom&&!x.placesVerified&&!x.groundedVerified){
+   notes.push('영업 여부는 지도에서 확인하세요');
   }
   if(infant&&['food','cafe'].includes(cat))notes.push('테이블석·아기의자 확인');
   if(/효도/.test(p.themes)&&has('stairs','steep'))notes.push('계단·경사 주의');
@@ -6429,11 +6640,78 @@ async function recommendDining(data,p,key,ui,mode,target=null){
   if(food||cafe)jobs.push({e,request:{...request,food,cafe}});
  }
  if(!jobs.length)return {added:0,error:null};
+ let added=0,error=null;
+ let fallbackJobs=jobs;
+
+ // 1단계: 해외 + Google Places DB 활성 시 -> 실제 영업 매장만 먼저 조회 후 무료 Gemini가 선별·설명
+ if(canUsePlacesDb(key,p.mode)){
+  const locMap=new Map();
+  for(const job of jobs){
+   const rawLoc=job.request.point||job.request.area||p.destination||'';
+   const locKey=normalizeGroundKey(rawLoc)||'main';
+   if(!locMap.has(locKey))locMap.set(locKey,{locText:buildPlacesLocationQuery(p.destination,rawLoc),needFood:false,needCafe:false,jobs:[]});
+   const entry=locMap.get(locKey);
+   if(job.request.food)entry.needFood=true;
+   if(job.request.cafe)entry.needCafe=true;
+   entry.jobs.push(job);
+  }
+  const dbQueries=[];
+  for(const [locKey,entry] of locMap.entries()){
+   if(entry.needFood&&entry.needCafe){
+    dbQueries.push({key:locKey+'__fc',textQuery:`${entry.locText} 인기 맛집 식당 카페`,pageSize:16});
+   }else if(entry.needFood){
+    dbQueries.push({key:locKey+'__f',textQuery:`${entry.locText} 인기 맛집 식당`,pageSize:14});
+   }else{
+    dbQueries.push({key:locKey+'__c',textQuery:`${entry.locText} 인기 카페 디저트`,pageSize:12});
+   }
+  }
+  ui.show('Google Places에서 실제 영업 중인 식당·카페를 조회하고 있어요',`${locMap.size}개 지역 실시간 확인 중`,2);
+  const dbRes=await fetchPlacesDbBatch(dbQueries);
+  if(dbRes.ok){
+   const remaining=[];
+   const locEntries=[...locMap.entries()];
+   let doneLocs=0;
+   await runWithConcurrency(locEntries,locEntries.length>1?2:1,async([locKey,entry])=>{
+    const rawPlaces=[...(dbRes.results[locKey+'__fc']||[]),...(dbRes.results[locKey+'__f']||[]),...(dbRes.results[locKey+'__c']||[])];
+    const {catalog,byPid}=compactDbCatalog(rawPlaces,28);
+    if(!catalog.length){remaining.push(...entry.jobs);doneLocs++;return}
+    ui.show('실제 영업 중인 식당·카페 중 일정에 맞게 고르고 있어요',`${entry.locText} (${doneLocs+1} / ${locEntries.length})`,2);
+    const slotReq=entry.jobs.map(j=>({id:j.request.id,day:j.request.day,time:j.request.time,title:j.request.title,point:j.request.point,food:j.request.food,cafe:j.request.cafe}));
+    const curatePrompt='너는 여행 큐레이터다. 반드시 아래 [실제 장소 DB]에 있는 pid만 선택해 각 id의 일정·동선·여행자 조건에 가장 잘 맞는 식당(food)과 카페(cafe)를 배정하라. DB에 없는 장소를 절대 지어내지 말고, 각 id 요청 수 이내로만 고르며 중복 배정을 피하라. 영유아·아동 동반 시 카운터 전용·노키즈·흡연 전용 매장은 제외하고, 제외 음식에 해당하는 곳도 피하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"items":[{"id":"입력 id","food":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 5분","flags":[]}],"cafe":[]}]}만 출력. 조건 '+JSON.stringify({여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' 요청 '+JSON.stringify(slotReq)+' [실제 장소 DB] '+JSON.stringify(catalog);
+    try{
+     const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
+     const rows=Array.isArray(parsed?.items)?parsed.items:[];
+     for(const {e,request:q} of entry.jobs){
+      const row=rows.find(r=>r&&r.id===q.id)||(entry.jobs.length===1&&rows.length===1?rows[0]:null);
+      if(!row){continue}
+      const list=e.places||=[];
+      for(const k of ['food','cafe']){
+       if(!q[k])continue;
+       const hydrated=(Array.isArray(row[k])?row[k]:[]).map(pk=>hydrateDbPickedPlace(pk,byPid,k)).filter(Boolean);
+       const picks=candidatePlaces(hydrated,p,k,e,list).slice(0,q[k]);
+       for(const x of picks){list.push({...x,tag:k==='food'?'식당':'카페'});added++}
+      }
+     }
+    }catch(err){
+     if(err.guideStopped)throw err;
+     if(!error)error=err;
+     remaining.push(...entry.jobs);
+    }finally{doneLocs++}
+   });
+   fallbackJobs=remaining;
+  }
+ }
+
+ if(!fallbackJobs.length){
+  if(error&&!added)throw error;
+  return {added,error};
+ }
+
+ // 2단계: 국내 여행 또는 Places DB 미설정·한도 소진 시 무료 기본 Gemini 경로
  const batches=[];
- // 식사당 최대 2곳으로 축소되었으므로 4개 슬롯씩 묶어 유료 그라운딩 호출 횟수를 최소화합니다.
- for(let i=0;i<jobs.length;i+=4)batches.push(jobs.slice(i,i+4));
+ for(let i=0;i<fallbackJobs.length;i+=4)batches.push(fallbackJobs.slice(i,i+4));
  const prompt=placeRules(p)+' 각 id의 시간·동선에 가까운 식당(food)과 카페(cafe)를 최대 요청 수 이내로 같은 형식으로 작성(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우지 말 것). 0은 빈 배열. 메뉴 다양하게, id 유지. JSON {"items":[{"id":"입력 id","food":['+placeExample+'],"cafe":[]}]}';
- let added=0,completed=0,error=null,fatalStop=false,failStreak=0;
+ let completed=0,fatalStop=false,failStreak=0;
  const concurrent=batches.length>1?2:1;
  await runWithConcurrency(batches,concurrent,async(batch)=>{
   ui.show(retry?'추천이 부족한 시간대를 한 번 더 확인하고 있어요':'일정에 맞는 식당과 카페를 찾고 있어요',batch.map(j=>j.request.title).join(' · ')+' ('+(completed+1)+' / '+batches.length+')',2);
@@ -6474,11 +6752,65 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
   if(Object.keys(count).length)jobs.push({h,request:{hubId:h.hubId,hubName:h.hubName,count}});
  }
  if(!jobs.length)return {added:0,error:null};
- // 거점당 항목 수를 간결하게 줄이고 2거점씩 묶어 유료 그라운딩 호출 횟수를 절반으로 줄입니다.
+ let added=0,error=null;
+ let fallbackJobs=jobs;
+
+ // 1단계: 해외 + Google Places DB 활성 시 -> 거점별 실제 영업 장소를 먼저 조회 후 무료 Gemini가 분류·선별
+ if(canUsePlacesDb(key,p.mode)){
+  const remaining=[];
+  let doneHubs=0,fatalDbStop=false;
+  await runWithConcurrency(jobs,jobs.length>1?2:1,async(job)=>{
+   const {h,request}=job;
+   const hubLoc=buildPlacesLocationQuery(p.destination,h.basePoint||h.hubName);
+   const qList=cat
+    ?[{key:'single',textQuery:`${hubLoc} ${PLACES_CAT_SEARCH_HINT[cat]||'인기 장소'}`,pageSize:15}]
+    :[
+      {key:'fc',textQuery:`${hubLoc} 인기 맛집 식당 카페`,pageSize:16},
+      {key:'sn',textQuery:`${hubLoc} 관광 명소 공원 박물관 체험`,pageSize:15},
+      {key:'sb',textQuery:`${hubLoc} 쇼핑 기념품 이자카야 바`,pageSize:12}
+     ];
+   ui.show('Google Places에서 거점 주변 실존 장소를 조회하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
+   try{
+    const dbRes=await fetchPlacesDbBatch(qList);
+    if(!dbRes.ok){remaining.push(job);return}
+    const existingAll=Object.values(h.categories||{}).flat();
+    const existingPlaceIds=new Set(existingAll.map(x=>x?.groundedMapsPlaceId).filter(Boolean));
+    const rawMerged=Object.values(dbRes.results||{}).flat().filter(x=>x&&!existingPlaceIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},existingAll));
+    const {catalog,byPid}=compactDbCatalog(rawMerged,34);
+    if(!catalog.length){
+     if(dbRes.quotaExhausted)remaining.push(job);
+     return;
+    }
+    ui.show('실제 영업 중인 주변 장소를 분류·정리하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
+    const curatePrompt='너는 여행 큐레이터다. 반드시 아래 [실제 장소 DB]에 있는 pid만 골라 요청한 categories(food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내·전시, shopping 쇼핑, bar 바·이자카야)에 count 상한 이내로 배정하라. DB에 없는 장소를 절대 지어내지 말고, 적합한 장소가 없는 분류는 빈 배열 []로 두라. 영유아·아동 동반 시 노키즈·흡연 전용·카운터 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"categories":{"food":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류(식당만)","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 10분","flags":[]}]}}만 출력. 조건 '+JSON.stringify({거점:h.hubName,여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid,count:request.count})+' [실제 장소 DB] '+JSON.stringify(catalog);
+    const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
+    const cats=parsed?.categories&&typeof parsed.categories==='object'?parsed.categories:(parsed?.hubPlacesData?.[0]?.categories||{});
+    for(const [k,n] of Object.entries(request.count)){
+     const list=h.categories[k];
+     const hydrated=(Array.isArray(cats[k])?cats[k]:[]).map(pk=>hydrateDbPickedPlace(pk,byPid,k)).filter(Boolean);
+     const picks=candidatePlaces(hydrated,p,k,{},list).slice(0,n);
+     list.push(...picks);added+=picks.length;
+    }
+   }catch(err){
+    if(err.guideStopped){fatalDbStop=true;throw err}
+    if([401,403].includes(err.httpStatus)){fatalDbStop=true;error=err;return}
+    if(!error)error=err;
+    remaining.push(job);
+   }finally{doneHubs++}
+  },()=>fatalDbStop);
+  fallbackJobs=remaining;
+ }
+
+ if(!fallbackJobs.length){
+  if(error&&mode!=='build'&&!added)throw error;
+  return {added,error};
+ }
+
+ // 2단계: 국내 여행 또는 Places DB 미설정·한도 소진 시 무료 기본 Gemini 경로
  const batches=[];
- for(let i=0;i<jobs.length;i+=2)batches.push(jobs.slice(i,i+2));
+ for(let i=0;i<fallbackJobs.length;i+=2)batches.push(fallbackJobs.slice(i,i+2));
  const prompt=placeRules(p)+' 입력된 각 장소에서 이동 20분 이내, 도보 우선. count는 분류별 최대 상한 수(확실한 곳이 적으면 적게, 없으면 빈 배열 반환·억지로 채우기 금지). food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내 명소, shopping 쇼핑, bar 바·야경. 요청한 분류만 작성. hubId,hubName 그대로. JSON {"hubPlacesData":[{"hubId":"","hubName":"","categories":{"food":['+placeExample+']}}]}';
- let added=0,completed=0,error=null,fatalStop=false,failStreak=0;
+ let completed=0,fatalStop=false,failStreak=0;
  const concurrent=batches.length>1?2:1;
  await runWithConcurrency(batches,concurrent,async(batch)=>{
   ui.show('선택한 거점 주변을 찾고 있어요',batch.map(j=>j.h.hubName).join(' · ')+' ('+(completed+1)+' / '+batches.length+')',3);
@@ -7560,16 +7892,12 @@ setupTripToolbars();
     }
 
 function renderRatingBadgeHtml(x,isDomestic){
- if(isDomestic){
-  const entries=domesticRatingEntries(x);
-  return entries.length?'<span class="place-rating place-rating-domestic">'+entries.map(({text,kind,stars})=>{
-   const icon=kind==='ribbon'?'<span class="place-award-ribbon" aria-hidden="true"></span>':kind==='stars'?'<span class="place-award-stars" aria-hidden="true">'+'★'.repeat(stars)+'</span>':'';
-   return '<span>'+icon+escapeHtml(text)+'</span>';
-  }).join('')+'</span>':'';
- }
- const [score,n]=placeScore(x);
- if(score<1&&!n)return '';
- return '<span class="place-rating">'+(score>=1?'⭐ '+score.toFixed(1):'')+(n?(score>=1?' · ':'')+'리뷰 '+n.toLocaleString('ko-KR')+'개':'')+'</span>';
+ if(!isDomestic)return '';
+ const entries=domesticRatingEntries(x);
+ return entries.length?'<span class="place-rating place-rating-domestic">'+entries.map(({text,kind,stars})=>{
+  const icon=kind==='ribbon'?'<span class="place-award-ribbon" aria-hidden="true"></span>':kind==='stars'?'<span class="place-award-stars" aria-hidden="true">'+'★'.repeat(stars)+'</span>':'';
+  return '<span>'+icon+escapeHtml(text)+'</span>';
+ }).join('')+'</span>':'';
 }
 const GOOGLE_SEARCH_ICON='<svg aria-hidden="true" focusable="false" viewBox="0 0 48 48" width="22" height="22"><path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-3-.4-4.5H24v8.5h11a9.4 9.4 0 0 1-4.1 6.2v5.2h6.7c3.9-3.6 6-9 6-15.4z"/><path fill="#34A853" d="M24 44c5.5 0 10.2-1.8 13.6-4.9l-6.7-5.2c-1.9 1.2-4.2 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.7v5.4A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7v-5.4H5.7a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.9-5.9A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.7 15.1l6.9 5.4C14.2 15.6 18.7 12 24 12z"/></svg>';
 const YOUTUBE_SEARCH_ICON='<svg aria-hidden="true" focusable="false" viewBox="0 0 24 18" width="24" height="18"><rect width="24" height="18" rx="5" fill="#FF0033"/><path d="M10 5l7 4-7 4z" fill="white"/></svg>';
@@ -7638,7 +7966,7 @@ async function addManualPlace(group,a,b){
    <label>위치 / 주소 (선택)<input id="manual-area" maxlength="140" placeholder="지도에 표시된 주소"></label>
    <label>이동 소요시간 (선택)<input id="manual-duration" maxlength="80" placeholder="예: 도보 약 10분"></label>
    <label>영업시간 (선택)<input id="manual-hours" maxlength="120" placeholder="예: 09:00 ~ 18:00"></label>
-   <div class="grid grid-cols-2 gap-2"><label>${dom?'카카오맵':'구글'} 별점 (선택)<input id="manual-rating" type="number" min="1" max="5" step="0.1" placeholder="4.5"></label><label>${dom?'카카오맵':'구글'} 리뷰 수 (선택)<input id="manual-reviews" type="number" min="1" step="1" placeholder="100"></label></div>
+   ${dom?'<div class="grid grid-cols-2 gap-2"><label>카카오맵 별점 (선택)<input id="manual-rating" type="number" min="1" max="5" step="0.1" placeholder="4.5"></label><label>카카오맵 리뷰 수 (선택)<input id="manual-reviews" type="number" min="1" step="1" placeholder="100"></label></div>':''}
    ${dom?'<label>네이버 방문자 리뷰 수 (선택)<input id="manual-naver" type="number" min="1" step="1"></label>':''}
    <label>메모 (선택)<textarea id="manual-note" rows="2" maxlength="500" placeholder="먹고 싶은 메뉴, 방문 목적 등"></textarea></label>
    <label class="manual-image-button" id="manual-shot-label">지도 스크린샷에서 정보 읽기 (AI)<input type="file" accept="image/*" id="manual-shot"><small>이미지에 보이는 정보만 읽습니다. 기존 스크린샷 입력처럼 체험 횟수는 차감하지 않아요.</small></label>
@@ -7671,7 +7999,7 @@ async function addManualPlace(group,a,b){
     const row=extractJsonFromText(raw);if(!row||typeof row!=='object')throw Error('정보를 읽지 못했어요.');
     if(!active||customCategoryKey($('category').value))return;
     for(const k of ['name','area','hours'])if(!$(k).value&&typeof row[k]==='string')$(k).value=placeText(row[k]);
-    const rt=Number(row.rating);if(!$('rating').value&&rt>=1&&rt<=5)$('rating').value=String(Math.round(rt*10)/10);
+    const rt=Number(row.rating);if($('rating')&&!$('rating').value&&rt>=1&&rt<=5)$('rating').value=String(Math.round(rt*10)/10);
     for(const k of ['reviews','naver']){const v=Number(String(row[k]||'').replaceAll(',',''));if($(k)&&!$(k).value&&Number.isSafeInteger(v)&&v>0)$(k).value=String(v)}
     $('shot-status').textContent='읽은 정보를 확인한 뒤 추가하세요. 기존에 입력한 정보는 유지했어요.';
    }catch(e){if(active)$('shot-status').textContent=wizardError(e)}
@@ -7683,8 +8011,8 @@ async function addManualPlace(group,a,b){
   if(!categories.some(c=>c.key===cat)||hub&&cat!==b)return;
   const item={name,localName:name,localArea:area,tag:cat,manualPlace:true,manualDetails:true,ratingSource:'manual',mapLink:map?.href||'',distance:placeText($('duration').value),hours:placeText($('hours').value),desc:$('note').value.trim().slice(0,500)};
   item.mapQuery=placeQuery(item,area||hub?.hubName||event?.basePoint||'');
-  if($('rating').value)item[dom?'kakaoRating':'rating']=Number($('rating').value);
-  if($('reviews').value)item[dom?'kakaoReviewCount':'reviewCount']=Number($('reviews').value);
+  if($('rating')?.value)item[dom?'kakaoRating':'rating']=Number($('rating').value);
+  if($('reviews')?.value)item[dom?'kakaoReviewCount':'reviewCount']=Number($('reviews').value);
   if($('naver')?.value)item.naverVisitorReviewCount=Number($('naver').value);
   let list;
   if(event)list=event.places||=[];
@@ -7710,7 +8038,7 @@ function placeMapActions(item,isDomestic){
  const urls=buildMapUrls(q);
  return '<div class="place-map-actions">'+(isDomestic?
   renderKoreanNaviButtonsHtml(q,'','','내비 바로 시작')+'<a href="'+escapeHtml(mapDetails(item.mapLink)?.brand==='네이버'?mapDetails(item.mapLink).href:urls.naverSearch)+'" target="_blank" rel="noopener noreferrer" class="place-map-link">🗺️ 네이버 지도에서 위치·상세 보기 ↗</a>':
-  '<a href="'+escapeHtml(urls.dir)+'" target="_blank" rel="noopener noreferrer" class="place-navi-link">🧭 구글 내비 바로 시작 ↗</a><a href="'+escapeHtml(mapDetails(item.mapLink)?.brand==='구글'?mapDetails(item.mapLink).href:(item.groundedMapsUri&&/^https:\/\//i.test(item.groundedMapsUri)?item.groundedMapsUri:urls.search))+'" target="_blank" rel="noopener noreferrer" class="place-map-link">📍 구글 지도에서 위치·리뷰 보기 ↗</a>')+'</div>';
+  '<a href="'+escapeHtml(item.groundedMapsPlaceId?urls.dir+'&destination_place_id='+encodeURIComponent(item.groundedMapsPlaceId):urls.dir)+'" target="_blank" rel="noopener noreferrer" class="place-navi-link">🧭 구글 내비 바로 시작 ↗</a><a href="'+escapeHtml(mapDetails(item.mapLink)?.brand==='구글'?mapDetails(item.mapLink).href:(item.groundedMapsUri&&/^https:\/\//i.test(item.groundedMapsUri)?item.groundedMapsUri:urls.search))+'" target="_blank" rel="noopener noreferrer" class="place-map-link">📍 구글 지도에서 상세·별점 보기 ↗</a>')+'</div>';
 }
 function placeInformation(x){
  const known=v=>{
