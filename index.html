@@ -66,7 +66,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=7zr550txzm"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer onload="if(typeof onGsiScriptLoaded==='function')onGsiScriptLoaded()"></script>
 
   <style id="app-styles">
     /* =========================================================================
@@ -1001,12 +1001,17 @@
     .event-note li::before { content:""; position:absolute; left:2px; top:.65em; width:4px; height:4px; border-radius:50%; background:var(--ux-muted); }
     .event-note li + li { margin-top:5px; }
     .event-transit > .event-note { margin-top:5px; }
-    .event-more-button,.event-details > button { border:1px dashed var(--ux-accent-edge); color:rgb(var(--theme-terracotta)); background:transparent; border-radius:8px; padding:9px 12px; min-height:44px; font-size:14px; font-weight:650; }
+    .event-more-button,.event-details > button { border:1px dashed var(--ux-accent-edge); color:rgb(var(--theme-terracotta)); background:transparent; border-radius:8px; padding:9px 12px; min-height:44px; font-size:13.5px; font-weight:700; cursor:pointer; }
     .event-more-button:hover,.event-details > button:hover { background:rgb(var(--theme-terracottaLight)); }
-    .place-add-actions{display:flex;gap:8px;align-items:stretch;margin-top:10px}
-    .place-add-actions .event-more-button{flex:1;min-width:0;line-height:1.35}
-    .place-add-actions .manual-place-button{flex:0 0 auto;min-width:96px;padding:9px 14px;min-height:44px;border:1px solid var(--ux-accent-edge);border-radius:8px;background:rgb(var(--theme-terracottaLight));color:rgb(var(--theme-terracotta));font-size:13.5px;font-weight:700;white-space:nowrap}
-    .place-add-actions .manual-place-button:only-child{margin-left:auto}
+    .event-pool-button { display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--ux-accent-edge); color:rgb(var(--theme-terracotta)); background:white; border-radius:8px; padding:9px 12px; min-height:44px; font-size:13.5px; font-weight:700; line-height:1.35; cursor:pointer; white-space:nowrap; }
+    .event-pool-button:hover { background:rgb(var(--theme-terracottaLight)); }
+    .place-add-actions,.event-bottom-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:10px}
+    .event-bottom-actions:empty{display:none}
+    .place-add-actions .event-more-button,.event-bottom-actions .event-more-button{flex:1 1 170px;min-width:0;line-height:1.35}
+    .event-bottom-actions .event-pool-button{flex:1 1 170px;min-width:0}
+    .place-add-actions .manual-place-button,.event-bottom-actions .manual-place-button{flex:0 0 auto;min-width:96px;padding:9px 14px;min-height:44px;border:0;border-radius:8px;background:rgb(var(--theme-terracottaLight));color:rgb(var(--theme-terracotta));font-size:13.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+    .place-add-actions .manual-place-button:hover,.event-bottom-actions .manual-place-button:hover{background:rgb(var(--theme-terracotta));color:white}
+    .place-add-actions .manual-place-button:only-child,.event-bottom-actions .manual-place-button:only-child{margin-left:auto}
     .event-insert{position:relative;height:22px;margin:0!important;display:flex;align-items:center}
     .event-insert.is-top{height:24px;margin-bottom:2px!important}
     .event-insert-axis-btn{position:absolute;left:78.5px;top:50%;transform:translateY(-50%);z-index:4;padding:7px;margin:0;border:0;background:transparent;min-height:36px!important;height:36px;display:inline-flex;align-items:center;cursor:pointer}
@@ -1039,10 +1044,21 @@
     .manual-place-form label{display:block;font-size:13px;font-weight:650}
     .manual-place-form :is(input,select,textarea){width:100%;font-size:15px;color:rgb(var(--theme-navy));border:1px solid var(--ux-accent-edge);border-radius:8px;background:white;padding:8px;box-sizing:border-box}
     .manual-place-form small{font-size:12px;line-height:1.5;color:rgb(var(--theme-sage))}
-    .manual-place-form .manual-image-button{display:block;cursor:pointer;background:rgb(var(--theme-terracottaLight));border-radius:8px;padding:9px;color:rgb(var(--theme-terracotta));text-align:center}
-    .manual-place-form .manual-image-button input{display:block;margin-top:5px;padding:3px;font-size:12px}
-    .event-kind-custom[hidden],.manual-image-button[hidden]{display:none!important}
-    @media(max-width:420px){.place-add-actions .event-more-button{font-size:12px;padding:8px 5px}.place-add-actions .manual-place-button{font-size:12px;min-width:73px;padding:8px}}
+    .manual-place-form .manual-image-button{display:block;cursor:pointer;background:rgb(var(--theme-terracottaLight));border-radius:12px;padding:11px;color:rgb(var(--theme-terracotta));text-align:center}
+    .manual-place-form .manual-image-button input{display:block;margin-top:6px;padding:3px;font-size:12px}
+    .manual-shot-pc{border:2px dashed var(--ux-accent-edge);border-radius:14px;background:rgb(var(--theme-ivory));padding:13px 12px;text-align:center;display:grid;gap:8px;transition:background .15s,border-color .15s;outline:none}
+    .manual-shot-pc.is-dragover,.manual-shot-pc:focus-visible{border-color:rgb(var(--theme-terracotta));background:rgb(var(--theme-terracottaLight))}
+    .manual-shot-pc-title{font-size:13.5px;font-weight:800;color:rgb(var(--theme-navy))}
+    .manual-shot-pc-desc{font-size:12px;color:var(--ux-muted);line-height:1.5}
+    .manual-shot-pc-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .manual-shot-pc-btns button{min-height:38px!important;padding:6px 10px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid var(--ux-accent-edge);background:white;color:rgb(var(--theme-navy))}
+    .manual-shot-pc-btns button.is-primary{background:rgb(var(--theme-terracotta));border-color:rgb(var(--theme-terracotta));color:white}
+    .manual-shot-pc-btns button:hover{filter:brightness(.96)}
+    .glogin-inapp-warn{background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:14px;padding:12px;text-align:left;display:grid;gap:8px;font-size:12.5px;line-height:1.55;color:#78350F}
+    .glogin-inapp-warn[hidden]{display:none!important}
+    .glogin-inapp-warn b{color:#92400E}
+    .event-kind-custom[hidden],.manual-image-button[hidden],.manual-shot-pc[hidden]{display:none!important}
+    @media(max-width:420px){.place-add-actions .event-more-button,.event-bottom-actions .event-more-button,.event-bottom-actions .event-pool-button{font-size:12px;padding:8px 6px}.place-add-actions .manual-place-button,.event-bottom-actions .manual-place-button{font-size:12px;min-width:76px;padding:8px 10px}}
     .place-group { margin-top:10px; }
     .place-group-title { font-size:15px; font-weight:750; color:var(--place-ink); margin-bottom:10px; }
     .place-card { border-radius:12px; background:var(--place-bg); padding:15px 16px; gap:9px; box-shadow:none; }
@@ -2042,8 +2058,16 @@
         <div id="glogin-user-email" class="text-xs text-gray-500"></div>
         <div id="glogin-quota-line" class="text-xs font-bold text-terracotta mt-1"></div>
       </div>
+      <div id="glogin-inapp-warn" hidden class="glogin-inapp-warn">
+        <div><b>⚠️ 앱 내 브라우저에서는 Google 로그인이 차단될 수 있어요</b><br/>카카오톡·네이버·인스타그램 등 앱 내 화면에서는 Google 보안 정책으로 로그인이 막힙니다. 아래 버튼으로 <b>Chrome 또는 Safari</b>에서 열어 주세요.</div>
+        <div class="flex gap-2">
+          <button type="button" onclick="openInExternalBrowser()" class="flex-1 dialog-choice dialog-choice-primary text-xs">🌐 외부 브라우저로 열기</button>
+          <button type="button" onclick="copyTextValue(location.href,'주소가 복사되었습니다. Safari/Chrome 주소창에 붙여넣어 주세요!')" class="dialog-choice text-xs px-3">📋 주소 복사</button>
+        </div>
+      </div>
       <div id="glogin-btn-host" class="glogin-btn-host"></div>
       <p id="glogin-status" class="text-xs font-semibold text-terracotta m-0"></p>
+      <button type="button" id="glogin-retry-btn" hidden onclick="retryLoadGsiAndRender()" class="dialog-choice text-xs">🔄 로그인 버튼 다시 불러오기</button>
       <div class="flex gap-2 justify-center">
         <button type="button" id="glogin-logout-btn" hidden onclick="signOutGoogleProxy()" class="flex-1 dialog-choice text-xs">로그아웃</button>
         <button type="button" onclick="closeGoogleLoginDialog()" class="flex-1 dialog-choice text-xs">닫기</button>
@@ -2072,7 +2096,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v53</div>
+    <div class="mt-2" aria-label="앱 버전">v54</div>
   </footer>
 
   <script>
@@ -2143,7 +2167,33 @@
       } catch { return null; }
     }
 
+    let inMemoryGoogleAuth = null;
+    let gsiPollTimer = null;
+
+    function isInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      return /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|BAND\/|DaumApps|everytimeApp/i.test(ua);
+    }
+
+    function openInExternalBrowser() {
+      const url = location.href;
+      const ua = navigator.userAgent || '';
+      if (/KAKAOTALK/i.test(ua)) {
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+        return;
+      }
+      if (/Android/i.test(ua)) {
+        const stripped = url.replace(/^https?:\/\//i, '');
+        location.href = `intent://${stripped}#Intent;scheme=https;package=com.android.chrome;end`;
+        return;
+      }
+      copyTextValue(url, '주소가 복사되었습니다! Safari 또는 Chrome 주소창에 붙여넣어 열어 주세요.');
+    }
+
     function getStoredGoogleAuth() {
+      if (inMemoryGoogleAuth && inMemoryGoogleAuth.exp * 1000 > Date.now() + 30000) {
+        return inMemoryGoogleAuth;
+      }
       try {
         const raw = sessionStorage.getItem(PROXY_AUTH_STORAGE_KEY) || localStorage.getItem(PROXY_AUTH_STORAGE_KEY);
         if (!raw) return null;
@@ -2153,6 +2203,7 @@
           clearStoredGoogleAuth();
           return null;
         }
+        inMemoryGoogleAuth = obj;
         return obj;
       } catch { return null; }
     }
@@ -2166,6 +2217,7 @@
         name: String(payload.name || payload.email.split('@')[0]),
         exp: Number(payload.exp)
       };
+      inMemoryGoogleAuth = auth;
       const serialized = JSON.stringify(auth);
       try { sessionStorage.setItem(PROXY_AUTH_STORAGE_KEY, serialized); } catch {}
       try { localStorage.setItem(PROXY_AUTH_STORAGE_KEY, serialized); } catch {}
@@ -2173,6 +2225,7 @@
     }
 
     function clearStoredGoogleAuth() {
+      inMemoryGoogleAuth = null;
       try { sessionStorage.removeItem(PROXY_AUTH_STORAGE_KEY); } catch {}
       try { localStorage.removeItem(PROXY_AUTH_STORAGE_KEY); } catch {}
     }
@@ -2331,44 +2384,104 @@
         }
       }
 
+      const inAppEl = document.getElementById('glogin-inapp-warn');
+      const retryBtn = document.getElementById('glogin-retry-btn');
+      const inApp = !auth && isInAppBrowser();
+      if (inAppEl) inAppEl.hidden = !inApp;
+      if (retryBtn) retryBtn.hidden = true;
+
       if (btnHost) {
         btnHost.innerHTML = '';
         if (!auth) {
           if (!clientId) {
             if (statusEl) statusEl.textContent = 'Google OAuth 클라이언트 ID가 설정되지 않았습니다. 관리자에게 문의하세요.';
           } else if (typeof google !== 'undefined' && google.accounts?.id) {
-            if (statusEl) statusEl.textContent = '';
-            if (gisInitializedClientId !== clientId) {
-              google.accounts.id.initialize({
-                client_id: clientId,
-                callback: handleGoogleCredentialResponse,
-                auto_select: false
+            if (statusEl) statusEl.textContent = inApp ? '위 버튼으로 Safari/Chrome에서 열면 바로 로그인할 수 있어요.' : '';
+            try {
+              if (gisInitializedClientId !== clientId) {
+                google.accounts.id.initialize({
+                  client_id: clientId,
+                  callback: handleGoogleCredentialResponse,
+                  auto_select: false,
+                  ux_mode: 'popup',
+                  itp_support: true
+                });
+                gisInitializedClientId = clientId;
+              }
+              const btnWidth = Math.min(280, Math.max(220, (btnHost.clientWidth || 260) - 8));
+              google.accounts.id.renderButton(btnHost, {
+                theme: 'outline',
+                size: 'large',
+                shape: 'pill',
+                text: 'signin_with',
+                locale: 'ko',
+                width: btnWidth
               });
-              gisInitializedClientId = clientId;
+            } catch (e) {
+              if (statusEl) statusEl.textContent = '구글 로그인 버튼 표시에 실패했습니다. 아래 다시 불러오기를 누르거나 Chrome/Safari에서 열어 주세요.';
+              if (retryBtn) retryBtn.hidden = false;
             }
-            google.accounts.id.renderButton(btnHost, {
-              theme: 'outline',
-              size: 'large',
-              shape: 'pill',
-              text: 'signin_with',
-              locale: 'ko',
-              width: 260
-            });
           } else {
-            if (statusEl) statusEl.textContent = '구글 로그인 스크립트를 불러오는 중입니다. 잠시 후 다시 열어 주세요.';
+            if (statusEl) statusEl.textContent = '구글 로그인 스크립트를 불러오는 중입니다… 잠시만 기다려 주세요.';
+            if (retryBtn) retryBtn.hidden = false;
+            scheduleGsiDialogRetry();
           }
         }
       }
     }
 
+    function onGsiScriptLoaded() {
+      if (gsiPollTimer) { clearInterval(gsiPollTimer); gsiPollTimer = null; }
+      const dlg = document.getElementById('google-login-dialog');
+      if (dlg?.open) renderGoogleLoginDialogContent();
+    }
+
+    function scheduleGsiDialogRetry() {
+      if (gsiPollTimer) return;
+      let tries = 0;
+      gsiPollTimer = setInterval(() => {
+        tries++;
+        const dlg = document.getElementById('google-login-dialog');
+        if (!dlg?.open) { clearInterval(gsiPollTimer); gsiPollTimer = null; return; }
+        if (typeof google !== 'undefined' && google.accounts?.id) {
+          clearInterval(gsiPollTimer); gsiPollTimer = null;
+          renderGoogleLoginDialogContent();
+        } else if (tries >= 20) {
+          clearInterval(gsiPollTimer); gsiPollTimer = null;
+          const st = document.getElementById('glogin-status');
+          if (st) st.textContent = '구글 로그인 스크립트가 차단되었거나 지연되고 있어요. 광고 차단기를 끄거나 Chrome/Safari에서 열어 주세요.';
+        }
+      }, 300);
+    }
+
+    function retryLoadGsiAndRender() {
+      if (typeof google !== 'undefined' && google.accounts?.id) {
+        renderGoogleLoginDialogContent();
+        return;
+      }
+      const st = document.getElementById('glogin-status');
+      if (st) st.textContent = '구글 로그인 스크립트를 다시 불러오는 중입니다…';
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.defer = true;
+      s.onload = onGsiScriptLoaded;
+      s.onerror = () => {
+        if (st) st.textContent = '네트워크 또는 브라우저 설정으로 구글 로그인을 불러오지 못했습니다. Chrome/Safari에서 열어 주세요.';
+      };
+      document.head.appendChild(s);
+    }
+
     function openGoogleLoginDialog() {
       const dlg = document.getElementById('google-login-dialog');
       if (!dlg) return;
-      renderGoogleLoginDialogContent();
+      // 모바일 브라우저에서 숨겨진 <dialog> 안에 GIS iframe이 0px로 렌더되는 문제를 막기 위해 먼저 showModal() 호출 후 렌더
       if (!dlg.open) dlg.showModal();
+      requestAnimationFrame(() => renderGoogleLoginDialogContent());
     }
 
     function closeGoogleLoginDialog() {
+      if (gsiPollTimer) { clearInterval(gsiPollTimer); gsiPollTimer = null; }
       const dlg = document.getElementById('google-login-dialog');
       if (dlg?.open) dlg.close();
     }
@@ -7608,7 +7721,7 @@ function poolLink(e,info){
  const hubs=visibleHubs(currentTripData),idx=hubs.findIndex(h=>diningName(h.hubName)===diningName(e.basePoint));
  if(idx<0)return '';
  const h=hubs[idx];
- return '<button type="button" class="w-full text-sage font-bold p-3 rounded-xl bg-sageLight" onclick="viewPool('+idx+','+(info.cafe?1:0)+')">'+escapeHtml(h.hubName)+(info.cafe?' 식당·카페':' 주변 장소')+' 전체 보기 →</button>';
+ return '<button type="button" class="event-pool-button" onclick="viewPool('+idx+','+(info.cafe?1:0)+')">'+escapeHtml(h.hubName)+(info.cafe?' 식당·카페':' 주변 장소')+' 전체 보기 →</button>';
 }
 function viewPool(idx,dining){
  const h=visibleHubs(currentTripData)[idx];
@@ -7968,7 +8081,16 @@ async function addManualPlace(group,a,b){
  try{
   const pending=ui.ask('장소 직접 추가',event?event.title:hub.hubName+' · '+categories.find(c=>c.key===b).label,[['ok','장소 추가',true],['cancel','취소']]);
   const form=document.createElement('div');form.className='manual-place-form';
-  form.innerHTML=`<label class="manual-image-button" id="manual-shot-label">지도 스크린샷에서 정보 읽기 (무료 API 사용)<input type="file" accept="image/*" id="manual-shot"><small>이미지에 보이는 정보만 읽으며 무료 API를 사용합니다.</small></label>
+  const isPcShot=isDesktopScreenshotEnv();
+  form.innerHTML=`${isPcShot?`<div class="manual-shot-pc" id="manual-shot-label" tabindex="0" role="region" aria-label="지도 스크린샷 붙여넣기 또는 파일 드래그">
+    <div class="manual-shot-pc-title">📋 지도 스크린샷 붙여넣기 (<span class="shot-kbd">Ctrl+V</span>) · 드래그 (무료 API)</div>
+    <div class="manual-shot-pc-desc">캡처 후 <b>Ctrl+V</b> (Mac: ⌘+V)로 바로 붙여넣거나, 이미지 파일을 여기로 <b>드래그</b>해 주세요.</div>
+    <div class="manual-shot-pc-btns">
+      <button type="button" class="is-primary" id="manual-shot-paste-btn">📋 클립보드 붙여넣기</button>
+      <button type="button" id="manual-shot-file-btn">📁 파일 선택</button>
+    </div>
+    <input type="file" accept="image/*" id="manual-shot" hidden>
+   </div>`:`<label class="manual-image-button" id="manual-shot-label">📷 지도 스크린샷에서 정보 읽기 (무료 API 사용)<input type="file" accept="image/*" id="manual-shot"><small>이미지에 보이는 정보만 읽으며 무료 API를 사용합니다.</small></label>`}
    <small id="manual-shot-status" role="status"></small>
    <label>분류<select id="manual-category" ${hub?'disabled':''}>${categories.map(c=>'<option value="'+escapeHtml(c.key)+'" '+(initial===c.key?'selected':'')+'>'+escapeHtml(c.label)+'</option>').join('')}</select></label>
    <label>장소 이름<input id="manual-name" maxlength="100" placeholder="상호 또는 장소명"></label>
@@ -7996,12 +8118,14 @@ async function addManualPlace(group,a,b){
   $('map').oninput=()=>{const map=manualMapData($('map').value,dom);if(map?.title&&(!$('name').value||$('name').value===autoName)){$('name').value=map.title;autoName=map.title}validate()};
   form.addEventListener('input',validate);
   $('category').onchange=validate;
-  $('shot').onchange=async()=>{
-   const file=$('shot').files?.[0];if(!file||reading||customCategoryKey($('category').value))return;
-   reading=true;validate();$('shot-status').textContent='스크린샷을 읽고 있어요…';
+  async function readManualShotFile(file){
+   if(!file||reading||customCategoryKey($('category').value))return;
+   if(file.type&&!file.type.startsWith('image/')){$('shot-status').textContent='이미지 파일(PNG, JPG, WebP 등)만 인식할 수 있어요.';return}
+   reading=true;validate();$('shot-status').textContent='스크린샷을 읽고 있어요… (무료 API)';
    try{
     const key=await guideActionKey('edit',rec.id);
     if(!key)throw Error('API 키가 없어 자동 입력을 사용할 수 없어요. 직접 입력해 주세요.');
+    if(isProxyKey(key)&&!(await ensureProxyReadyForAction('utility')))return;
     const {base64Data,mimeType}=await readImageFileCompressed(file);
     const prompt='지도 화면에 명시적으로 보이는 한 장소의 정보만 추출한다. 절대 추측하지 않으며 읽을 수 없는 값은 빈 문자열. '+(dom?'카카오맵 별점 및 리뷰 수는 카카오맵 화면일 때만 넣고 네이버 리뷰와 구분한다.':'구글 지도 평점과 리뷰 수만 넣는다.')+' JSON {"name":"","area":"","hours":"","rating":"","reviews":"","naver":""}만 응답.';
     const raw=await callSelectedAiVisionApi(selectedProvider,key,prompt,base64Data,mimeType,'manual-place-shot');
@@ -8010,12 +8134,45 @@ async function addManualPlace(group,a,b){
     for(const k of ['name','area','hours'])if(!$(k).value&&typeof row[k]==='string')$(k).value=placeText(row[k]);
     const rt=Number(row.rating);if($('rating')&&!$('rating').value&&rt>=1&&rt<=5)$('rating').value=String(Math.round(rt*10)/10);
     for(const k of ['reviews','naver']){const v=Number(String(row[k]||'').replaceAll(',',''));if($(k)&&!$(k).value&&Number.isSafeInteger(v)&&v>0)$(k).value=String(v)}
-    $('shot-status').textContent='읽은 정보를 확인한 뒤 추가하세요. 기존에 입력한 정보는 유지했어요.';
+    $('shot-status').textContent='✅ 읽은 정보를 반영했어요. 확인 후 추가하세요.';
    }catch(e){if(active)$('shot-status').textContent=wizardError(e)}
    finally{reading=false;if(active)validate()}
-  };
-  validate();$('map').focus();
-  const action=await pending;active=false;if(action!=='ok'||!validate())return;
+  }
+  $('shot').onchange=()=>{const f=$('shot').files?.[0];$('shot').value='';if(f)readManualShotFile(f)};
+  let onManualPaste=null;
+  if(isPcShot){
+   const dropEl=$('shot-label');
+   const pasteBtn=$('shot-paste-btn');
+   const fileBtn=$('shot-file-btn');
+   if(fileBtn)fileBtn.onclick=()=>$('shot').click();
+   if(pasteBtn)pasteBtn.onclick=async()=>{
+    if(!navigator.clipboard||typeof navigator.clipboard.read!=='function'){$('shot-status').textContent='이 브라우저는 버튼 붙여넣기를 지원하지 않아요. 키보드에서 Ctrl+V (Mac: ⌘+V)를 눌러 주세요.';return}
+    try{
+     const items=await navigator.clipboard.read();
+     for(const it of items){
+      const imgType=it.types.find(t=>t.startsWith('image/'));
+      if(imgType){const blob=await it.getType(imgType);await readManualShotFile(blob);return}
+     }
+     $('shot-status').textContent='클립보드에 이미지가 없어요. 스크린샷을 캡처한 뒤 다시 눌러 주세요.';
+    }catch{$('shot-status').textContent='클립보드 권한이 필요해요. 키보드에서 Ctrl+V (Mac: ⌘+V)를 바로 눌러 주세요.'}
+   };
+   if(dropEl){
+    ['dragenter','dragover'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.add('is-dragover')}));
+    dropEl.addEventListener('dragleave',e=>{if(e.target===dropEl)dropEl.classList.remove('is-dragover')});
+    dropEl.addEventListener('drop',e=>{e.preventDefault();dropEl.classList.remove('is-dragover');const f=e.dataTransfer?.files?.[0];if(f)readManualShotFile(f)});
+   }
+   onManualPaste=(e)=>{
+    if(!active||reading||customCategoryKey($('category').value))return;
+    const items=[...(e.clipboardData?.items||[])];
+    const imgItem=items.find(it=>it.type&&it.type.startsWith('image/'));
+    if(imgItem){e.preventDefault();const f=imgItem.getAsFile();if(f)readManualShotFile(f)}
+   };
+   window.addEventListener('paste',onManualPaste);
+  }
+  validate();(isPcShot?$('shot-label'):$('name'))?.focus();
+  let action='cancel';
+  try{action=await pending;}finally{active=false;if(onManualPaste)window.removeEventListener('paste',onManualPaste);}
+  if(action!=='ok'||!validate())return;
   const map=manualMapData($('map').value,dom),name=placeText($('name').value),area=placeText($('area').value),cat=$('category').value;
   if(!categories.some(c=>c.key===cat)||hub&&cat!==b)return;
   const naviQuery=[name,area].filter(Boolean).join(' ').trim();
@@ -9144,7 +9301,6 @@ const dining=diningInfo({...ev,places});
           </div>`;
           headerActionsHtml=`
           <div class="event-actions">
-            ${canEdit?`<button type="button" class="manual-place-button" onclick="addManualPlace('day',${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+'에 장소 직접 추가')}">장소 직접 추가</button>`:''}
             ${canEdit?`<button type="button" class="event-edit-button" onclick="openTimelineEventEditor(${currentDayIndex},${evIdx})" aria-label="${escapeHtml((ev.title||'일정')+' 수정하기')}">이 일정 수정</button>`:''}
             <button type="button" class="event-collapse-button" onclick="toggleEventCollapse(${evIdx})" aria-expanded="true" aria-controls="ev-body-${evIdx}" id="ev-toggle-btn-${evIdx}">접기 ▴</button>
           </div>`;
@@ -9166,8 +9322,7 @@ const dining=diningInfo({...ev,places});
                 ${!isInlineEditing?transitHtml:''}
                 ${!isInlineEditing?tipsHtml:''}
                 ${placesHtml}
-                ${poolLink(ev,dining)}
-                ${canEdit&&(dining.restaurants||dining.cafes)?'<div class="place-add-actions"><button type="button" class="event-more-button" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button></div>':''}
+                ${(()=>{const pl=poolLink(ev,dining),mr=canEdit&&(dining.restaurants||dining.cafes)?'<button type="button" class="event-more-button" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button>':'',mn=canEdit?'<button type="button" class="manual-place-button" onclick="addManualPlace(\'day\','+currentDayIndex+','+evIdx+')" aria-label="'+escapeHtml((ev.title||'일정')+'에 장소 직접 추가')+'">장소 직접 추가</button>':'';return (pl||mr||mn)?'<div class="event-bottom-actions">'+pl+mr+mn+'</div>':''})()}
               </div>
             </div>
           </article>${betweenInsertHtml}`;
